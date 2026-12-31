@@ -1,7 +1,9 @@
 # Velocity Bucks · Telemetría
 La licencia MIT cubre el código del analizador web y su API. No incluye la marca, el logo, los registros ni el software del robot. Las dependencias y fuentes conservan sus propias licencias.
 
-Con Node 24, instala con npm ci y prueba con npm test. Añade tu propia imagen public/logo.webp. Para desplegar en Vercel usa public como directorio de salida y conecta un almacén privado Vercel Blob exclusivo para datos públicos. Define TELEMETRY_KEY como secreto largo y aleatorio para publicar. Usa vercel dev para desarrollo.
+La web oficial se publica en [telemetria.manuelrodz.work](https://telemetria.manuelrodz.work/). El proyecto de Vercel `biobuzz-telemetria` está conectado a la rama `main` de este repositorio privado. La [versión para otros equipos](https://github.com/manu2w2/ftc-telemetry-lab) se mantiene por separado.
+
+Con Node 24, ejecuta `npm ci` y `npm test`. Usa `npm start` para ver recorridos de prueba y `vercel dev` para probar la API con tu configuración local. Vercel sirve `public/` y las funciones de `api/`. Los registros se conservan en el almacén privado de Vercel Blob y se distribuyen desde la API de lectura pública. Define `TELEMETRY_KEY` como secreto de entorno para autorizar las publicaciones. Nunca guardes claves en Git ni en archivos de `public/`.
 
 GET /api/files devuelve files y cursor. Usa ?cursor= para paginar. GET /api/files?id= devuelve el CSV comprimido. La lectura es pública. POST requiere autorización Bearer, X-Public: yes, X-Name con nombre CSV y cuerpo gzip de hasta 4.2 MB. Máximo 32 MB descomprimido.
 
