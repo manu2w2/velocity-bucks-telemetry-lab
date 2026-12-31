@@ -31,7 +31,7 @@ export function presets(plots,render){
   const bar=$('presetBar')
   bar.replaceChildren()
   const templates=[
-    ['Voltaje y ciclo','hub_v','loop_ms'],['Posición X/Y','pivot_x_in','pivot_y_in'],['Centro X/Y','center_x_in','center_y_in'],
+    ['Voltaje y ciclo','hub_v','loop_ms'],['Objetivo y control','effective_target_ticks_s','control_ticks_s'],['Salida y FF','applied_v','ff_v'],['Posición X/Y','pivot_x_in','pivot_y_in'],['Centro X/Y','center_x_in','center_y_in'],
     ['Velocidad X/Y','vx_ips','vy_ips'],['Rumbo y giro','heading_deg','turn_dps'],
     ['Tiempos de lectura','pinpoint_ms','drive_ms']
   ]

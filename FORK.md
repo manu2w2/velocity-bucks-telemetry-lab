@@ -77,3 +77,9 @@ Para pasar a AdvantageScope, abre un ensayo, elige los dos canales y el estado, 
 4. Comprueba en una prueba corta las unidades, el rumbo y el impacto del registro en el tiempo de ciclo. En Comparar, cada CSV local puede tener su propio perfil. En la instalación pública se utiliza la geometría del equipo para el catálogo compartido.
 
 La navegación de la guía incluye un índice, búsqueda con Ctrl+K o ⌘K, enlaces entre capítulos y secciones enlazables. Las modificaciones del editor se guardan en el navegador. Los enlaces de descarga apuntan al código base en GitHub. Para ofrecer tu propia distribución ejecuta python package_source.py y cambia los enlaces ZIP de public/index.html a /analizador.zip. Revisa site.example.js y las reglas de exclusión antes de distribuir una versión personalizada.
+
+## Gráficas y diagnóstico de control
+
+Las vistas #charts y #control comparten con Replay el intervalo, el cursor y los estados. En Comparar también se puede ocultar la cancha. Para estudiar el seguimiento hacen falta dos columnas numéricas con unidades compatibles, además del tiempo. La selección de canales es editable. Se reconocen setpoint y measurement, target y actual, y las columnas de control efectivo en ticks por segundo. El ejemplo `seconds,setpoint,measurement,applied_v,ff_v,p_v,i_v,d_v` incluye términos opcionales de salida en voltios. Usa los aportes por muestra en lugar de las ganancias.
+
+Los indicadores describen las muestras válidas del intervalo. Probar ajustes recalcula la suma ponderada de los términos registrados sin simular la planta ni mandar órdenes. Consulta /#guide-control para conocer los criterios de escalón, bandas y cobertura. Los cálculos independientes de la vista están en public/control.js y se prueban con npm test.

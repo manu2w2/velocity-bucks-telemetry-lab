@@ -243,7 +243,7 @@ export function replay(d,get,move,refreshPlots){
     button.textContent='Reproducir'
   }
   function draw(force=false){
-    if(!force&&playing&&performance.now()-lastDraw<45)return
+    if($('replay').hidden||(!force&&playing&&performance.now()-lastDraw<45))return
     lastDraw=performance.now()
     const {pos,start,end,zone,reference}=get(),pt=p.points[pos]&&center(p.points[pos])
     const heat=$('layer').value==='heat'&&p.valid>0

@@ -8,11 +8,18 @@ const demo=new Map()
 for(let k=0;k<2;k++){
   const date=1700000000000+k*600000
   const id=date+'-00000000-0000-4000-8000-00000000000'+k+'-teleop-'+(k?'blue':'red')+'-'+date+'.csv.gz'
-  const lines=['seconds,pivot_x_in,pivot_y_in,heading_deg,hub_v,loop_ms,fault,synthetic']
+  const lines=['seconds,pivot_x_in,pivot_y_in,heading_deg,hub_v,loop_ms,fault,synthetic,setpoint,measurement,ff_v,p_v,i_v,d_v,requested_v,applied_v']
   for(let j=0;j<=800;j++){
     const t=j/40,angle=t*.4
     const x=70+(40+k*8)*Math.cos(angle),y=72+38*Math.sin(angle)
-    lines.push([t,x,y,90+angle*180/Math.PI,12.6-.035*t-.1*Math.sin(t),j===480?60:25,j===480?'DEMO':'',1].join(','))
+    // Illustrative signals only, independent of the synthetic route above.
+    const phase=Math.floor(j/160),dt=(j%160)/40
+    const target=phase%2?60:20,change=phase?(phase%2?40:-40):0
+    const measured=target-change*Math.exp(-(2+k)*dt)*Math.cos(4*dt)+.25*Math.sin(t*5)
+    const ff=target*.08,p=(target-measured)*.05,i=.1*Math.sin(dt*2),d=-.05*Math.cos(dt*3)
+    const output=ff+p+i+d
+    lines.push([t,x,y,90+angle*180/Math.PI,12.6-.035*t-.1*Math.sin(t),j===480?60:25,j===480?'DEMO':'',1,
+      target,measured,ff,p,i,d,output,Math.max(0,Math.min(6,output))].join(','))
   }
   demo.set(id,gzipSync(lines.join('\n')))
 }

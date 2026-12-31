@@ -1,4 +1,5 @@
 import {zoneCenter,zoneSizes,zoneStays} from './geometry.js'
+import {instrument} from './instrument.js'
 import {brush,histogram,intervalRows} from './interval.js'
 import {subsystemView} from './configure.js'
 import {wpilog} from './wpilog.js'
@@ -26,7 +27,7 @@ export function show(data,download,params){
   const history=[]
   const distances=distanceIndex(analysis.points,cuts)
   const states=stateTrack(data,analysis,move)
-  let reference=null
+  let reference=null,mode,controller
   $('logStatus').textContent=''
   $('layer').value='trace'
   $('field').onclick=e=>{
@@ -56,6 +57,8 @@ export function show(data,download,params){
   }
   const player=replay(data,()=>({pos,start,end,reference,zone:showZone?zone:null}),i=>move(i,true),()=>plots.forEach(p=>{p.draw();p.mark()}))
   if(['route','trail','heat'].includes(params?.get('view')))$('layer').value=params.get('view')
+  const at=ratio=>time(start)===time(end)?Math.round(start+ratio*(end-start)):
+    nearest(rows,t,start,end,time(start)+ratio*(time(end)-time(start)))
   const rail=timeline(data,event=>{
     const k=groups.findIndex(g=>g.start<=event.at&&g.end>=event.at)
     history.length=0
@@ -92,8 +95,7 @@ export function show(data,download,params){
     indicator.hidden=true
     canvas.after(indicator)
     const histogramView=histogram(box,move)
-    brush(canvas,ratio=>time(start)===time(end)?Math.round(start+ratio*(end-start)):
-      nearest(rows,t,start,end,time(start)+ratio*(time(end)-time(start))),move,applyRange,player.pause)
+    brush(canvas,at,move,applyRange,player.pause)
     function draw(){
       const i=Number(select.value),s=summarize(rows,i,start,end,stats[i].name)
       histogramView(rows,i,start,end,stats[i].name)
@@ -162,7 +164,7 @@ export function show(data,download,params){
     move(bounds.worst)
     $('replay').scrollIntoView()
   }
-  const columns=()=>plots.map(p=>Number(p.select.value))
+  const columns=()=>mode==='control'?controller.columns():plots.map(p=>Number(p.select.value))
   $('pin').onclick=()=>{reference=pos;move(pos)}
   $('unpin').onclick=()=>{reference=null;move(pos)}
   $('wpilog').onclick=()=>{
@@ -193,12 +195,13 @@ export function show(data,download,params){
     $('play').disabled=start===end
     $('prev').disabled=pos===start
     $('next').disabled=pos===end
-    plots.forEach(p=>p.mark())
+    if(mode==='control')controller.mark(pos,fraction(pos))
+    else plots.forEach(p=>p.mark())
     states.mark(pos)
     updateValues(pos)
     $('unpin').hidden=reference===null
     $('pin').textContent=reference===null?'Fijar referencia':'Mover referencia'
-    $('pinRead').textContent=reference===null?'Fija un instante y mueve el cursor para medir el cambio.':
+    if(mode!=='control')$('pinRead').textContent=reference===null?'Fija un instante y mueve el cursor para medir el cambio.':
       'R '+fmt(time(reference))+' s   ·   '+deltaRead(data,columns(),distances,reference,pos)
     player.draw()
     inspect()
@@ -226,7 +229,8 @@ export function show(data,download,params){
     $('period').textContent=fmt(time(start))+' – '+fmt(time(end))+' s · '+(end-start+1)+' muestras visibles'
     $('zoom').disabled=end-start<=1
     $('out').disabled=start===first&&end===last
-    plots.forEach(p=>p.draw())
+    if(mode==='control')controller.draw(start,end)
+    else plots.forEach(p=>p.draw())
     move(pos)
   }
   function applyRange(a,b){
@@ -274,12 +278,37 @@ export function show(data,download,params){
     const csv=[data.original.map(name=>'"'+name.replaceAll('"','""')+'"').join(','),...source.slice(start,end+1).map(i=>lines[i])]
     download(new Blob([csv.join('\r\n')],{type:'text/csv'}),'filas-'+(source[start]+2)+'-'+(source[end]+2)+'.csv')
   }
+  function setMode(next){
+    if(next==='scope'&&!analysis.valid)next='charts'
+    if(mode===next)return
+    mode=next
+    const pid=mode==='control'
+    $('scope').classList.remove('wide')
+    $('expand').textContent='Ampliar campo'
+    $('expand').setAttribute('aria-pressed','false')
+    $('scope').classList.toggle('chartsOnly',mode==='charts')
+    $('scopeTitle').textContent=pid?'PID / Feedforward':mode==='charts'?'Gráficas':'Replay y señales'
+    $('plotTools').hidden=$('pinBar').hidden=$('replayWorkspace').hidden=pid
+    $('replay').hidden=mode!=='scope'
+    $('fieldMode').hidden=!analysis.valid
+    $('control').hidden=!pid
+    for(const a of $('modeBar').querySelectorAll('a')){
+      if(a.hash==='#'+mode)a.setAttribute('aria-current','page')
+      else a.removeAttribute('aria-current')
+    }
+    if(pid&&!controller)controller=instrument(data,cuts,params,{at,move,zoom:applyRange,pause:player.pause,refresh:redraw})
+  }
   function redraw(){
     if(!$('scope').clientWidth)return
     states.draw(start,end)
     states.mark(pos)
-    plots.forEach(p=>{p.draw();p.mark()})
-    player.draw(true)
+    if(mode==='control'){
+      controller.draw(start,end)
+      controller.mark(pos,fraction(pos))
+    }else{
+      plots.forEach(p=>{p.draw();p.mark()})
+      player.draw(true)
+    }
   }
   window.onbeforeprint=window.onafterprint=window.onresize=redraw
   function goVisit(index){
@@ -301,6 +330,8 @@ export function show(data,download,params){
   $('stayView').onclick=()=>goVisit(visit)
   $('stayLongest').onclick=()=>goVisit(longest)
   $('stayClose').onclick=()=>{showZone=false;$('stayPanel').hidden=true;player.draw(true)}
+  const initial=params?.get('panel')
+  setMode(['charts','control'].includes(initial)?initial:'scope')
   const row=source.indexOf(Number(params?.get('row'))-2)
   if(showZone&&row<0)goVisit(longest)
   else if(row>=0){
@@ -321,7 +352,8 @@ export function show(data,download,params){
       $('discrete').value=stats.find(s=>s.name===params.get('state')).i
     render()
   }else group.onchange()
-  return {pause:player.pause,redraw,state:()=>({
+  return {pause:player.pause,redraw,setMode,mode:()=>mode,state:()=>({
+    panel:mode,...(mode==='control'?controller.state():{}),
     ...(reference===null?{}:{ref:source[reference]+2}),
     ...($('discrete').value?{state:$('discrete').selectedOptions[0].text}:{}),
     ...(showZone?{...mapState,visit,cell:zone.cell,zone:zone.cell,size,omit:Number(omit)}:{}),

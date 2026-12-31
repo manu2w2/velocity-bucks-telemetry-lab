@@ -177,8 +177,8 @@ export function setup(retrieve,session,onSelection){
         }
       })
       const hasRoutes=routeMode.options.length>2
-      $('routes').hidden=!hasRoutes
-      panel.classList.toggle('signalsOnly',!hasRoutes)
+      $('compareMap').hidden=!hasRoutes
+      setGraphsOnly(!hasRoutes)
       panel.hidden=false
       $('compareStatus').textContent=''
       $('alignZero').hidden=!['motion','event'].includes(mode)
@@ -293,12 +293,26 @@ export function setup(retrieve,session,onSelection){
       const i=active.channels[signal.value].summaries[k].i
       add($('legend'),'div',letter(k)+' · '+fmt(rows[j][i])+' a '+fmt(rows[j][t]-start)+' s · '+name).style.color=colors[k]
     })
+    if($('routes').hidden)return
     field($('multiField'),tracks,heat)
     $('multiNote').textContent=heat?'Mapa de la sesión '+letter(Number(routeMode.value.slice(4)))+' · Centro del chasis':tracks.length+' recorridos · '+tracks.filter(track=>!track.hideMarker&&track.points[track.marker]).length+' con posición en este instante'
   }
   routeMode.onchange=()=>{
     $('routeKeys').hidden=routeMode.value.startsWith('heat')
     mark()
+  }
+  function setGraphsOnly(only){
+    panel.classList.remove('wide')
+    $('expandCompare').textContent='Ampliar campo'
+    $('expandCompare').setAttribute('aria-pressed','false')
+    $('compareMap').setAttribute('aria-pressed',String(only))
+    $('compareMap').textContent=only?'Mostrar mapa':'Solo gráficas'
+    $('routes').hidden=$('routeKeys').hidden=only
+    panel.classList.toggle('signalsOnly',only)
+  }
+  $('compareMap').onclick=()=>{
+    setGraphsOnly(!$('routes').hidden)
+    draw()
   }
   $('expandCompare').onclick=()=>{
     const wide=panel.classList.toggle('wide')

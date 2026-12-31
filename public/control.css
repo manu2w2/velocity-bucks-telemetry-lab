@@ -1,0 +1,73 @@
+/* Analysis modes share the interval, time ruler and transport. */
+#quickViews{margin-top:14px;gap:8px 18px;font:600 14px var(--tech)}
+#quickViews span{color:var(--muted);font-size:13px}
+#quickViews a{text-decoration:none}
+#quickViews a:hover{text-decoration:underline}
+#modeBar{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.viewSwitch{display:inline-flex;background:var(--deep);padding:4px;border-radius:5px;border:1px solid var(--line)}
+.viewSwitch a{display:grid;place-items:center;padding:9px 18px;min-height:38px;color:#dfe2e3;font:600 15px var(--tech);border-radius:3px;text-align:center;text-decoration:none}
+.viewSwitch a:hover{color:#fff;background:#3c3b36}
+.viewSwitch a[aria-current],#compareMap[aria-pressed=true]{background:var(--gold);color:#191919;font-weight:700}
+#scope.chartsOnly .workspace,#scope.chartsOnly #plots,#comparison.signalsOnly #comparePlots{display:block}
+#scope.chartsOnly #plots .graph canvas,#comparison.signalsOnly #comparePlots .graph canvas{height:clamp(210px,31vh,380px)}
+#scope.chartsOnly .plot .graph,#comparison.signalsOnly .plot .graph{background:var(--deep);border-radius:4px}
+#control{font-variant-numeric:tabular-nums}
+#control h3{margin:2px 0;font:700 22px/1.2 var(--display);letter-spacing:.025em;text-transform:none}
+.controlIntro{border-top:1px solid var(--line);padding:14px 0}
+#control label{display:grid;gap:5px;min-width:0;min-height:auto;background:none;border:0;padding:0;font:600 14px var(--tech);color:#d2d7da}
+#control label:focus-within{outline:0}
+#control :is(select,input):focus-visible{outline:2px solid #6ae2d8}
+#trackingInputs,#effortInputs{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(125px,.43fr);margin-bottom:8px}
+#control label :is(select,input){width:100%;min-width:0;font-weight:500}
+#control #pidActiveFilter{display:flex;align-items:center;gap:8px;min-height:34px;color:#efdc97}
+#control #pidActive{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--gold)}
+#pidGoal{border-left:3px solid #efd05e}
+#pidActual{border-left:3px solid #6ae2d8}
+#effortInputs{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}
+#pidChannels{padding:0;border:0;background:none;margin:10px 0 15px}
+#pidChannels summary{font:600 14px var(--tech)}
+#pidNotice{border-left:2px solid var(--gold);color:#efdfad;background:#332f24;padding:10px 14px}
+#controlStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);overflow:hidden;border:1px solid var(--line);border-radius:4px}
+#controlStats div{background:#212121;padding:11px 15px;font:500 13px var(--tech);color:#c2c7ca;overflow-wrap:anywhere}
+#controlStats strong{display:block;margin-top:5px;font:700 26px/1 var(--display);color:#fff}
+#controlStats div:nth-child(4) strong{color:#7fe6d6}
+.controlPlot{--signal:var(--gold);margin-top:20px}
+.controlPlot .graph{background:var(--deep);border-radius:4px}
+.controlPlot canvas{touch-action:pan-y;user-select:none;height:clamp(185px,25vh,300px)}
+#effortChart{height:clamp(162px,20vh,230px)}
+.traceKey{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 14px var(--tech)}
+.traceKey span{display:inline-flex;align-items:center;gap:6px}
+.traceKey span:before{content:'';width:18px;border-top:2px solid}
+.traceKey span:first-child:not(:last-child):before{border-top-style:dashed}
+.traceKey b{color:white;font-family:Consolas,monospace}
+#trial{background:#212121;padding:12px 15px;margin:10px 0}
+#trial p{margin:0 0 8px;font-size:13px}
+#pidWeights{align-items:end}
+#control #pidWeights input{width:100px;max-width:100%}
+#stepPanel{margin:15px 0 20px;padding:16px 0;border-block:1px solid var(--line)}
+#stepPanel .tools{margin-top:10px}
+#stepRead{white-space:pre-wrap;margin-right:auto;font:500 15px/1.7 var(--tech)}
+#pidRead{max-width:80ch;line-height:1.6}
+@media(max-width:760px){
+ #quickViews{font-size:13px;gap:9px 14px}
+ #quickViews span{display:none}
+ .viewSwitch{display:grid;width:100%;grid-template-columns:1.1fr 1fr .8fr}
+ .viewSwitch a{padding:6px 3px;font-size:13px}
+ #modeBar{gap:8px}
+ #viewLink{font-size:13px;margin-left:auto;min-height:32px;padding:5px 10px}
+ #trackingInputs{grid-template-columns:minmax(0,1fr);gap:8px}
+ #effortInputs,#controlStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #controlStats div:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+ #controlStats div{padding:10px}
+ #controlStats strong{font-size:23px}
+ #control .bar,.traceKey{gap:8px}
+ #control :is(input,select){font-size:16px}
+ #pidWeights label{width:42%}
+ .traceKey{font-size:12px}
+ .traceKey span:before{width:11px}
+ #stepRead{font-size:14px;width:100%}
+}
+@media print{
+ #modeBar,#quickViews,#pidWorst,#stepGo,#stepZoom{display:none}
+ .controlPlot,#controlStats{break-inside:avoid}
+}

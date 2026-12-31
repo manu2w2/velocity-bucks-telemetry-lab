@@ -40,6 +40,9 @@ export function banner(ids,metrics){
   $('example').hidden=false
   $('example').textContent='Abrir sesión de '+duration+' ↗'
   $('example').href=$('previewLink').href='?session='+encodeURIComponent(id)+'&view=route#scope'
+  $('quickViews').hidden=false
+  $('quickCharts').href='?session='+encodeURIComponent(id)+'#charts'
+  $('quickControl').href='?session='+encodeURIComponent(id)+'#control'
   $('guideExample').hidden=false
   $('guideExample').href=$('example').href
   $('previewLink').setAttribute('aria-label','Ver recorrido de '+duration+' en Replay')

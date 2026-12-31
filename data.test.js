@@ -271,3 +271,55 @@ const centered=analyze('seconds,center_x_in,center_y_in,heading_deg\n0,20,20,0\n
 centered.robot=custom
 assert.deepEqual(profile(centered).points.map(p=>center(p).slice(0,2)),[[20,20],[20,20]])
 console.log('OK · perfiles, subsistemas, selección Java, punto de seguimiento y límites del chasis')
+
+import {tracking,detectSignals,termSum,activeSamples} from './public/control.js'
+{
+  const sample=analyze('seconds,setpoint,measurement,ff_v,p_v,requested_v,applied_v\n'+
+    ['0,0,0,1,0,1,1','.1,0,0,1,0,1,1','.2,0,0,1,0,1,1',
+     '.3,10,4,2,3,5,4','.4,10,12,2,-1,1,1','.5,10,10,2,0,2,2',
+     '.6,10,10,2,0,2,2','.7,10,10,2,0,2,2','.8,10,10,2,0,2,2',
+     '.9,0,-2,0,0,0,0','1,0,0,0,0,0,0','1.1,0,0,0,0,0,0','1.2,0,0,0,0,0,0','1.3,0,0,0,0,0,0'].join('\n'))
+  const map=detectSignals(sample.stats,sample.t)
+  assert.deepEqual([map.goal,map.actual,map.ff,map.p,map.i,map.d],[1,2,3,4,-1,-1])
+  const analyzeRange=(a,b,band,cuts=new Set([0]))=>tracking(sample,cuts,a,b,map,band)
+  const m=analyzeRange(0,13)
+  assert.equal(m.count,14)
+  assert.equal(m.worst,3)
+  assert.equal(m.peak,6)
+  assert.equal(m.tolerance,.5)
+  assert.equal(m.mae,10/14)
+  assert.equal(m.rmse,Math.sqrt(44/14))
+  assert.equal(m.bias,6/14)
+  assert.equal(m.inside,11)
+  assert.equal(m.limited,1)
+  assert.equal(m.ffCount,14)
+  assert.equal(m.steps.length,2)
+  assert.equal(m.steps[0].overshoot,20)
+  assert.equal(m.steps[1].overshoot,20)
+  assert.equal(m.steps[0].settle,.2)
+  assert.equal(analyzeRange(3,4,2).inside,1)
+  assert.equal(analyzeRange(0,6,0).steps[0].settle,null)
+  assert.equal(analyzeRange(0,8,.5,new Set([0,3])).steps.length,0)
+  assert.equal(analyzeRange(0,8,.5,new Set([0,5])).steps.length,0)
+  assert.equal(analyzeRange(0,13,10).steps.length,0)
+  assert.equal(tracking(sample,new Set(),0,13,{...map,goal:map.actual}),null)
+  assert.equal(termSum(sample.rows[3],map),5)
+  assert.equal(termSum(sample.rows[3],map,{ff:0,p:.5}),1.5)
+  assert(Number.isNaN(termSum(sample.rows[3],{})))
+  assert(Number.isNaN(termSum([],map)))
+  sample.rows[4][map.actual]=NaN
+  assert.equal(analyzeRange(4,4).count,0)
+  assert.equal(analyzeRange(0,8).steps.length,0)
+  const custom=analyze('seconds,lift_target_in,lift_actual_in\n0,4,2')
+  assert.equal(detectSignals(custom.stats,0).actual,2)
+  assert.equal(detectSignals(analyze('seconds,a,b\n0,1,2').stats,0).goal,-1)
+  const priority=analyze('seconds,target_rpm,measured_rpm,effective_target_ticks_s,control_ticks_s\n0,10,5,15,14')
+  assert.equal(detectSignals(priority.stats,0).goal,3)
+  const filtered=analyze('seconds,target,actual,standby,valid\n0,10,2,true,true\n1,5,0,false,false\n2,12,11,false,true\n3,14,13,0,1\n4,2,2,,')
+  const mask=activeSamples(filtered)
+  const active=tracking(filtered,new Set(),0,4,detectSignals(filtered.stats,0),null,mask)
+  assert.equal(active.count,2)
+  assert.equal(active.mae,1)
+  assert.equal(activeSamples(priority),null)
+}
+console.log('OK · PID/FF, escalones en ambos sentidos, huecos, tolerancia, recorte y suma de aportes')

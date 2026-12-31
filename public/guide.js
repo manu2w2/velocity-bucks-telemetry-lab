@@ -9,9 +9,11 @@ const link=(title,id)=>{
 
 export function guide(){
   const search=$('guideSearch'),nav=$('chaptersNav')
-  const entries=Array.from(document.querySelectorAll('#docs .chapters>details'),(details,i)=>{
+  let part
+  const sections={'guide-start':'Primeros pasos','guide-control':'Análisis','guide-export':'Desarrollo'}
+  const entries=Array.from(document.querySelectorAll('#docs .chapters>details'),details=>{
     const title=details.querySelector('summary').textContent.trim()
-    const part=i<2?'Primeros pasos':i<6?'Análisis':'Desarrollo'
+    if(sections[details.id])part=sections[details.id]
     const article=document.createElement('article')
     article.id=details.id
     const heading=document.createElement('h2')
@@ -20,7 +22,7 @@ export function guide(){
     article.append(heading,...details.childNodes)
     details.replaceWith(article)
     const a=link(title,article.id)
-    if([0,2,6].includes(i)){
+    if(sections[article.id]){
       const h=document.createElement('h3')
       h.textContent=part
       nav.append(h)

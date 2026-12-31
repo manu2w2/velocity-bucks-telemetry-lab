@@ -10,6 +10,7 @@ FILES = """
 site.example.js FORK.md package.json package-lock.json
 package_source.py vercel.json preview.js data.test.js api.test.js history.test.js
 catalog.test.js download.js api/files.js public/style.css public/app.js public/data.js
+public/control.js public/instrument.js public/control.css
 public/robots.js public/java.js public/configure.js public/guide.js public/team.css
 public/banner.js public/studio.js public/studio.css public/wpilog.js
 public/scope.js public/interval.js public/comparison.js public/diagnostics.js public/lab.css public/lab.js

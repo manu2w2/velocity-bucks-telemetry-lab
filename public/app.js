@@ -34,6 +34,7 @@ if(site.logo){
 }else brand.querySelector('img').hidden=true
 const params=new URLSearchParams(location.search)
 const session=params.get('session')
+const analysisAnchors=['report','scope','charts','control','timeline','inspect']
 const generalMap=overview()
 const archive=library(id=>compare.toggle(id),saveCSV,files=>compare.update(files))
 const compare=setup(retrieve,session,archive.sync)
@@ -55,18 +56,18 @@ async function openFile(input,id=null,restore=null){
     current=file;data=result;publicId=id
     if(!id&&!restore)history.replaceState(null,'',location.pathname)
     $('reportTab').hidden=false
-    $('copy').hidden=!id
+    $('copy').hidden=$('viewLink').hidden=!id
     $('sessionTag').textContent=id?'ARCHIVO PÚBLICO · '+(sessionInfo(file.name).stamp||'CSV'):'ANÁLISIS LOCAL'
     $('name').textContent=file.name
     $('report').hidden=false
     $('cloud').hidden=!site.publicUploads||Boolean(id)||!!data.skipped||!data.stats.some(s=>s.i!==data.t&&s.count)
     $('key').value=''
     $('publishStatus').textContent=''
-    if(!restore&&(!id||!location.hash||['#report','#scope','#timeline','#inspect'].includes(location.hash)))switchPane('report',false)
+    if(!restore&&(!id||!location.hash||analysisAnchors.includes(location.hash.slice(1))))switchPane('report',false)
     dashboard(data)
     playback=show(data,download,restore||(id?params:null))
     notify(data.skipped?data.skipped+' filas omitidas. Revisa el formato antes de publicar.':'')
-    if(!restore&&(!id||!location.hash||['#report','#scope','#timeline','#inspect'].includes(location.hash)))
+    if(!restore&&(!id||!location.hash||analysisAnchors.includes(location.hash.slice(1))))
       switchPane(id?(location.hash.slice(1)||(params.has('row')?'scope':'report')):'report')
     else if($('analysisView').hidden)playback.pause()
   }catch(e){
@@ -78,11 +79,11 @@ $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('drag')}
 $('drop').ondragleave=()=>$('drop').classList.remove('drag')
 $('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('drag');openFile(e.dataTransfer.files[0])}
 $('print').onclick=()=>{playback.pause();window.print()}
-$('copy').onclick=async()=>{
+$('viewLink').onclick=$('copy').onclick=async()=>{
   const url=new URL(location.origin)
   url.searchParams.set('session',publicId)
   for(const [k,v] of Object.entries(playback.state()))url.searchParams.set(k,v)
-  url.hash='scope'
+  url.hash=playback.mode()
   try{await navigator.clipboard.writeText(url.href);notify('Enlace al instante copiado.')}
   catch{window.prompt('Copia este enlace al instante seleccionado',url.href)}
 }
@@ -188,7 +189,7 @@ async function retrieve(id){
 }
 const views=['library','heatmap','comparePanel','analysisView','docs','robots']
 function switchPane(anchor,scroll=true){
-  const pane=['scope','report','timeline','inspect'].includes(anchor)&&!$('report').hidden?'analysisView':
+  const pane=analysisAnchors.includes(anchor)&&!$('report').hidden?'analysisView':
     anchor.startsWith('guide-')?'docs':['heatmap','comparePanel','docs','robots'].includes(anchor)?anchor:'library'
   for(const id of views)$(id).hidden=id!==pane
   for(const link of $('workTabs').children){
@@ -197,6 +198,7 @@ function switchPane(anchor,scroll=true){
   }
   if(pane==='analysisView'){
     if(anchor==='inspect')$('inspect').open=true
+    if(['scope','charts','control'].includes(anchor))playback?.setMode(anchor)
     playback?.redraw()
   }else playback?.pause()
   if(pane==='comparePanel')compare.draw()
@@ -205,7 +207,7 @@ function switchPane(anchor,scroll=true){
   if(pane==='robots')$('robotOpen').setAttribute('aria-current','page')
   else $('robotOpen').removeAttribute('aria-current')
   if(scroll){
-    const target=$(anchor)
+    const target=['control','charts'].includes(anchor)?$('scope'):$(anchor)
     const dest=pane==='docs'?chapter:target&&$(pane).contains(target)&&!target.hidden?target:$(pane)
     dest.scrollIntoView({block:'start'})
   }
@@ -217,7 +219,7 @@ function route(){
     switchPane(current?'report':'library',false)
     return
   }
-  if(['report','scope','inspect','timeline'].includes(anchor)&&$('report').hidden&&session)return
+  if(analysisAnchors.includes(anchor)&&$('report').hidden&&session)return
   switchPane(anchor)
 }
 window.addEventListener('hashchange',route)
