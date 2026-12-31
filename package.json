@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vercel/blob": "^3.0.1"
+  },
+  "scripts": {
+    "test": "node data.test.js && node api.test.js",
+    "start": "node preview.js"
+  }
+}

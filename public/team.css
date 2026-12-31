@@ -1,0 +1,112 @@
+/* Team palette and editorial type scale */
+:root{--gold:#d0b549;--muted:#b6bcc0;--line:#aeb3b83a;--panel:#292929;--base:#222;--deep:#1a1a1a;--display:Rajdhani,system-ui,sans-serif}
+body{background:var(--base);color:#fff;max-width:1440px}
+header{min-height:72px}
+header img{width:40px;height:40px;object-fit:cover;clip-path:polygon(0 0,96% 0,100% 4%,100% 100%,4% 100%,0 96%)}
+.identityText{display:grid;gap:2px}
+#brandName{font:700 18px/1 var(--display);letter-spacing:.08em}
+#brandNumber{display:block;font:600 12px/1.15 var(--tech);letter-spacing:.12em}
+header .manual{font:600 14px var(--tech);color:#fff;letter-spacing:.04em}
+#robotOpen{display:grid;gap:1px}
+#robotOpen[aria-current]{color:var(--gold)}
+#robotLabel{color:var(--muted);font:500 12px var(--tech);max-width:165px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#workTabs{background:#222222fb}
+#workTabs a{font-weight:600;letter-spacing:.03em}
+.hero{background:radial-gradient(ellipse at 90% 110%,#b6993526,transparent 46%),linear-gradient(112deg,#303030,#1b1b1b 65%);border-color:var(--line)}
+.eyebrow{letter-spacing:.15em;color:var(--gold)}
+h2,h3{font-family:var(--display);letter-spacing:.045em}
+button,input,select,label,textarea{background:#303030;border-color:#aeb3b850;border-radius:4px}
+section,details,.chapters details,#metrics{border-radius:6px}
+.primary,#runCompare,#review:enabled{font:700 14px var(--tech);letter-spacing:.035em;color:#191919;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));border-radius:0}
+:is(.primary,#runCompare,#review):focus-visible{clip-path:none}
+#filters>*,.archiveHead,#metrics>div{background:var(--panel)}
+#metrics{background:var(--line)}
+#filters input,#filters select{padding-inline:12px}
+#pinBar,.heatFocus,#mapModes,#stateTrack,.plot .distribution,#rail,#eventList button{background-color:#1b1b1b}
+.record:not(:has(:checked)):hover{background:#2b2b2b}
+#eventList button:hover{background:#363326}
+#robots{margin:0;padding:0;border:0;background:transparent}
+#robots p{max-width:88ch}
+#robots .robotActions{padding:16px 0;margin:10px 0;border-block:1px solid var(--line)}
+#robotDelete{margin-left:auto;color:#ffaaa0}
+#robotSelect{border-left:3px solid var(--gold)}
+#robotForm label,.profileLine label{display:grid;gap:5px;min-height:0;padding:0;border:none;background:none;font-size:14px;color:#d5d9db;cursor:default}
+#robotForm input,#robotForm textarea{width:100%;min-width:0;font-weight:500;color:#fff;padding:10px 12px;border:1px solid #aeb3b84d;background:#1b1b1b}
+#robotForm textarea{resize:vertical;min-height:64px;font:13px/1.65 Consolas,monospace}
+.setupGrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,1fr);align-items:center;gap:40px;padding:22px 0 28px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.formGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.full{grid-column:1/-1}
+.chassisDiagram{position:relative;display:grid;justify-items:center;margin:0;padding:18px;border:1px solid var(--line);background:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px),var(--deep);background-size:24px 24px}
+.chassisDiagram svg{width:min(100%,325px);font:600 11px var(--tech)}
+.chassisDiagram figcaption{position:static;transform:none;background:#191919;border:0;display:flex;gap:18px;flex-wrap:wrap;font-size:11px}
+.chassisDiagram span+span{color:#81e7e6}
+.systemRow{display:grid;grid-template-columns:90px minmax(160px,.65fr) 2fr auto;gap:20px;align-items:center;border-top:1px solid var(--line);padding:16px 0}
+#robotForm .include{display:flex;align-items:center;gap:9px;cursor:pointer}
+#robotForm [type=checkbox]{width:20px;height:20px;min-height:0;margin:0}
+#robotForm label:focus-within{outline:none}
+#robotForm input:focus-visible,#robotForm textarea:focus-visible{outline:2px solid #84deda}
+.saveTools{border-top:1px solid var(--line);padding:20px 0}
+#profileMessage{flex-basis:100%;color:#f1e5ae}
+.profileLine{margin:14px 0 8px}
+#systemValues{gap:6px;margin:10px 0}
+#systemValues button{font-size:13px;color:var(--muted)}
+#systemValues strong{display:inline;font-size:15px;color:#fff;margin:0 0 0 6px}
+#boundInfo{display:grid;gap:7px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px;line-height:1.55}
+#boundInfo b{font:600 14px/1.6 var(--tech);white-space:pre-wrap;color:#e3e6e8}
+#boundInfo .tools{font-size:13px}
+#boundJump{font-size:13px}
+.guideGrid{grid-template-columns:minmax(210px,22%) minmax(0,1fr) minmax(150px,18%);gap:clamp(22px,3vw,44px)}
+#docs aside{gap:6px;max-height:calc(100dvh - 108px);overflow:auto;padding:4px 6px}
+#docs aside h3{font:700 12px var(--tech);letter-spacing:.14em;color:#f1e5ae;margin:18px 0 7px}
+#docs aside a{display:block;padding:7px 10px;border-bottom:0;border-left:2px solid var(--line);color:#c9cfd2;font:500 15px/1.35 var(--tech)}
+#docs aside a:hover{color:white;background:#ffffff0a}
+#docs aside a[aria-current]{background:#d0b54912;color:var(--gold);border-color:var(--gold)}
+#docs #onPage h3{margin-top:0}
+#docs #onPage a{font-size:14px;padding-right:0}
+#guideCount{font-size:12px}
+.chapters{min-width:0;padding:4px 0}
+.chapters article{display:block;border-bottom:1px solid var(--line);padding:0 0 16px;overflow-wrap:anywhere}
+.chapters article h2{font:700 clamp(30px,3.2vw,46px)/1.05 var(--display);margin:10px 0 20px;text-transform:none;letter-spacing:.01em}
+.chapters article h3{font-size:23px;letter-spacing:.02em;text-transform:none;margin:26px 0 8px}
+.chapters article p{margin:10px 0 16px}
+.chapters pre{max-width:100%;max-height:420px;overflow:auto;border:1px solid var(--line);background:#181818;color:#cfe4eb;font:13px/1.7 Consolas,monospace;tab-size:4;white-space:pre}
+.chapters article code{color:#f1e5ae;font-size:.95em}
+#chapterPager{margin-top:20px}
+#chapterPager a{font:600 15px var(--tech);max-width:46%;text-decoration:none;line-height:1.45}
+#guideNext{margin-left:auto;text-align:right}
+#javaProfile{font:600 15px var(--tech);border-left:3px solid var(--gold);padding:12px;background:#1a1a1a}
+#copyJavaNote{color:#85e4da}
+#guideMobile{display:none}
+@media(max-width:1080px){
+ .guideGrid{grid-template-columns:230px minmax(0,1fr)}
+ #docs #onPage{display:none}
+}
+@media(max-width:940px){
+ .guideGrid,.setupGrid{grid-template-columns:minmax(0,1fr);gap:16px}
+ #docs aside{max-height:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;position:static;padding:4px}
+ #docs aside>a,#chaptersNav{display:none}
+ #docs #guideSearch,#guideMobile{display:block;width:100%;min-width:0;grid-column:1/-1}
+ #guideCount{grid-row:1;grid-column:2}
+ .chassisDiagram svg{max-width:210px}
+ .systemRow{grid-template-columns:1fr auto;gap:10px}
+ .systemRow label:nth-child(2){grid-column:1/-1;grid-row:2}
+ .systemRow label:nth-child(3){grid-column:1/-1;grid-row:3}
+ #robotDelete{margin-left:0}
+}
+@media(max-width:650px){
+ header .tools{gap:8px;flex-direction:column;align-items:flex-end}
+ header .manual{font-size:12px;line-height:1.2}
+ #robotLabel{display:none}
+ #brandName{font-size:16px}
+ #brandNumber{font-size:10px}
+ #workTabs a{letter-spacing:0}
+ #robots button,#robots .robotActions label{font-size:13px;padding:8px}
+ #robots input,#robots textarea,#robots select,#guideMobile{font-size:16px}
+ .formGrid{gap:12px 8px}
+ #robotForm label{font-size:13px}
+ .primary,#runCompare,#review:enabled{font-size:13px}
+ .profileLine .tools,.profileLine select{max-width:100%}
+ #docs article .tools button{font-size:13px}
+}
+@media(max-width:370px){#brandName{font-size:14px}header img{width:32px;height:32px}header a{gap:6px}}
+@media print{#boundJump,#profileTag,.profileLine,.saveTools,.robotActions,#onPage,#chapterPager{display:none!important}}
