@@ -63,13 +63,14 @@ export function analyze(csv,config=site){
     ['pivot_x_in','pivot_y_in','center_x_in','center_y_in'].includes(name)?config.positionScale:name==='heading_deg'?config.headingScale:1)
   const conversions=factors.flatMap((x,i)=>x===1?[]:[i])
   if(conversions.some(i=>!Number.isFinite(factors[i])||!factors[i]))throw Error('Conversión de unidades inválida.')
-  const rows=[],source=[],groups=[]
+  const rows=[],source=[],groups=[],hasText=names.map(()=>false)
   let skipped=0
   for(const [i,line] of lines.entries()){
     if(line.length>65536)throw Error('Fila demasiado larga en la línea '+(i+2))
     const parts=fields(line)
     const row=parts.map(x=>x.trim()?Number(x):NaN)
     if(row.length!==names.length||!Number.isFinite(row[t])){skipped++;continue}
+    for(let j=0;j<row.length;j++)if(!Number.isFinite(row[j])&&parts[j].trim())hasText[j]=true
     for(const col of conversions)row[col]*=factors[col]
     const label=parts[trial]||''
     if(!rows.length||groups.at(-1).label!==label||row[t]<rows.at(-1)[t]){
@@ -83,7 +84,7 @@ export function analyze(csv,config=site){
   if(!rows.length)throw Error('Sin muestras válidas.')
   const initialZero=v>=0&&rows[0][v]===0&&rows[1]?.[v]>0
   if(initialZero)rows[0][v]=NaN
-  const stats=names.map((name,i)=>({name,...summarize(rows,i,0,rows.length-1,name)}))
+  const stats=names.map((name,i)=>({name,hasText:hasText[i],...summarize(rows,i,0,rows.length-1,name)}))
   const loops=rows.map(r=>r[l]).filter(Number.isFinite).sort((a,b)=>a-b)
   return {rows,original,stats,t,v,initialZero,skipped,groups,source,lines,p95:loops[Math.ceil(loops.length*.95)-1]}
 }

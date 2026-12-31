@@ -1,4 +1,5 @@
 import {starter,validate,enabled,registry} from './robots.js'
+import {fields} from './data.js'
 import {javaSource,opMode} from './java.js'
 
 const $=id=>document.getElementById(id)
@@ -17,7 +18,7 @@ function systemRow(item){
   el.querySelector('textarea').value=item.channels.join(', ')
   el.querySelector('button').onclick=()=>{
     el.remove()
-    $('profileMessage').textContent='Guarda para aplicar el cambio.'
+    $('robotForm').dispatchEvent(new Event('input'))
   }
   $('systems').append(el)
   return name
@@ -67,7 +68,7 @@ export function configure(download,changed){
     $('robotDelete').disabled=robots().length<2
     $('javaProfile').textContent=robot.name+' · '+systems.length+' subsistemas · '+systems.flatMap(s=>s.channels).length+' canales'
     $('javaPreview').textContent=javaSource(robot)
-    $('opPreview').textContent=opMode
+    $('opPreview').textContent=opMode(robot)
     fill(robot)
     tell(msg)
   }
@@ -101,8 +102,8 @@ export function configure(download,changed){
     await changed()
   })
   $('addSystem').onclick=()=>{
-    dirty=true
     systemRow({name:'',channels:[]}).focus()
+    $('robotForm').dispatchEvent(new Event('input'))
   }
   $('robotForm').onsubmit=e=>{
     e.preventDefault()
@@ -153,7 +154,7 @@ export function configure(download,changed){
 export function subsystemView(d,plots,render){
   const select=$('systemFilter')
   const groups=enabled(d.layout||activeRobot()).map(s=>{
-    const matches=s.channels.map(name=>d.stats.find(c=>c.name===name&&c.count&&c.i!==d.t)).filter(Boolean)
+    const matches=s.channels.map(name=>d.stats.find(c=>c.name===name&&(c.count||c.hasText)&&c.i!==d.t)).filter(Boolean)
     return {...s,matches}
   }).filter(s=>s.matches.length)
   $('signalSystems').hidden=!groups.length
@@ -163,20 +164,34 @@ export function subsystemView(d,plots,render){
   select.onchange=()=>{
     const entries=select.value===''?[]:groups[select.value].matches
     $('systemValues').replaceChildren()
-    targets=entries.map((s,i)=>{
+    let plot=0,state=false
+    targets=entries.map(s=>{
       const button=document.createElement('button')
       const value=document.createElement('strong')
       button.append(s.name+' ',value)
-      button.title='Mostrar en la primera gráfica'
-      button.onclick=()=>{plots[0].select.value=s.i;render()}
+      const text=!s.count
+      button.title=text?'Mostrar en la banda de estados':'Mostrar en la primera gráfica'
+      button.onclick=()=>{
+        const target=text?$('discrete'):plots[0].select
+        target.value=s.i
+        render()
+      }
       $('systemValues').append(button)
-      if(plots[i])plots[i].select.value=s.i
-      return {value,i:s.i}
+      if(text&&!state){$('discrete').value=s.i;state=true}
+      if(!text&&plots[plot])plots[plot++].select.value=s.i
+      return {value,i:s.i,text}
     })
     render()
   }
   return pos=>{
+    let raw
     for(const item of targets){
+      if(item.text){
+        raw??=fields(d.lines[d.source[pos]])
+        const label=raw[item.i]?.trim()||'—'
+        item.value.textContent=label.length>60?label.slice(0,59)+'…':label
+        continue
+      }
       const x=d.rows[pos][item.i]
       item.value.textContent=Number.isFinite(x)?String(+x.toPrecision(5)):'—'
     }

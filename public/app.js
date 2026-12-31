@@ -237,6 +237,13 @@ configure(download,async()=>{
   if(current&&playback)await openFile(current,publicId,new URLSearchParams(playback.state()))
 })
 route()
+// Direct fragment navigation may run after modules and hide the chapter title behind the sticky tabs.
+const initialHash=location.hash
+if(initialHash.startsWith('#guide-')||initialHash==='#robots'){
+  window.addEventListener('load',()=>{
+    if(location.hash===initialHash)requestAnimationFrame(()=>{if(location.hash===initialHash)route()})
+  },{once:true})
+}
 $('reload').onclick=refresh
 document.addEventListener('visibilitychange',()=>{if(document.hidden){playback?.pause();compare.pause()}})
 refresh()

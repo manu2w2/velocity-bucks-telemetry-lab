@@ -49,7 +49,7 @@ section,details,.chapters details,#metrics{border-radius:6px}
 #profileMessage{flex-basis:100%;color:#f1e5ae}
 .profileLine{margin:14px 0 8px}
 #systemValues{gap:6px;margin:10px 0}
-#systemValues button{font-size:13px;color:var(--muted)}
+#systemValues button{min-width:0;max-width:100%;font-size:13px;color:var(--muted);white-space:normal;overflow-wrap:anywhere}
 #systemValues strong{display:inline;font-size:15px;color:#fff;margin:0 0 0 6px}
 #boundInfo{display:grid;gap:7px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px;line-height:1.55}
 #boundInfo b{font:600 14px/1.6 var(--tech);white-space:pre-wrap;color:#e3e6e8}
@@ -69,7 +69,7 @@ section,details,.chapters details,#metrics{border-radius:6px}
 .chapters article h2{font:700 clamp(30px,3.2vw,46px)/1.05 var(--display);margin:10px 0 20px;text-transform:none;letter-spacing:.01em}
 .chapters article h3{font-size:23px;letter-spacing:.02em;text-transform:none;margin:26px 0 8px}
 .chapters article p{margin:10px 0 16px}
-.chapters pre{max-width:100%;max-height:420px;overflow:auto;border:1px solid var(--line);background:#181818;color:#cfe4eb;font:13px/1.7 Consolas,monospace;tab-size:4;white-space:pre}
+.chapters pre{max-width:100%;max-height:420px;overflow:auto;border:1px solid var(--line);background:#181818;color:#cfe4eb;font:13px/1.7 Consolas,monospace;tab-size:4;white-space:pre-wrap;overflow-wrap:anywhere}
 .chapters article code{color:#f1e5ae;font-size:.95em}
 #chapterPager{margin-top:20px}
 #chapterPager a{font:600 15px var(--tech);max-width:46%;text-decoration:none;line-height:1.45}

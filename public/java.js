@@ -102,22 +102,29 @@ public final class RobotLog implements Closeable {
 `
 }
 
-export const opMode=String.raw`package org.firstinspires.ftc.teamcode;
+export function opMode(robot){
+  const keys=enabled(robot).flatMap(s=>s.channels)
+  const voltage=keys.includes('hub_v')
+  const samples=keys.filter(k=>k!=='loop_ms'&&k!=='hub_v').map(k=>{
+    const variable='value_'+k.replace(/[^a-zA-Z0-9_]/g,'_')
+    return '                // log.put("'+k+'", '+variable+');'
+  })
+  if(samples.length)samples.unshift('                // Sustituye cada value_ por un dato ya disponible en tu OpMode.')
+  if(voltage)samples.unshift('                if (battery != null) log.put("hub_v", battery.getVoltage());')
+  return String.raw`package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.VoltageSensor;
-import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
+`+(voltage?'import com.qualcomm.robotcore.hardware.VoltageSensor;\n':'')+String.raw`import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 import java.io.File;
 import java.io.IOException;
-import java.util.Iterator;
-
+`+(voltage?'import java.util.Iterator;\n':'')+String.raw`
 @TeleOp(name = "Telemetry Lab - Registro", group = "Diagnostico")
 public final class TelemetryExample extends LinearOpMode {
     @Override public void runOpMode() throws InterruptedException {
-        Iterator<VoltageSensor> sensors = hardwareMap.voltageSensor.iterator();
+`+(voltage?String.raw`        Iterator<VoltageSensor> sensors = hardwareMap.voltageSensor.iterator();
         VoltageSensor battery = sensors.hasNext() ? sensors.next() : null;
-        waitForStart();
+`:'')+String.raw`        waitForStart();
         if (isStopRequested()) return;
         File file = new File(AppUtil.ROBOT_DATA_DIR, "practice-" +
                 System.currentTimeMillis() + ".csv");
@@ -126,14 +133,7 @@ public final class TelemetryExample extends LinearOpMode {
             telemetry.update();
             while (opModeIsActive()) {
                 long now = System.nanoTime();
-                if (battery != null && log.tracks("hub_v"))
-                    log.put("hub_v", battery.getVoltage());
-                // Sustituye estos ejemplos con datos ya disponibles en tu OpMode.
-                // log.put("pivot_x_in", xInches);
-                // log.put("pivot_y_in", yInches);
-                // log.put("heading_deg", headingDegrees);
-                // log.put("intake_power", intakePower);
-                log.sample(now);
+`+(samples.length?samples.join('\n')+'\n':'')+String.raw`                log.sample(now);
                 sleep(25); // Solo en esta demostración de registro.
             }
         } catch (IOException error) {
@@ -143,3 +143,4 @@ public final class TelemetryExample extends LinearOpMode {
     }
 }
 `
+}

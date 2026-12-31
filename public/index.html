@@ -296,7 +296,7 @@
 <details id="guide-robot"><summary>Perfiles y subsistemas</summary>
 <h3>Configurar un robot</h3><p>Abre <a href="#robots">Mis robots</a>, elige «Nuevo robot» y escribe un nombre. El ancho es la distancia entre los lados y el largo va del frente a la parte trasera. Mide en pulgadas. El diagrama representa la vista superior.</p>
 <h3>Decidir qué registrar</h3><p>El perfil incluye Drivetrain, Shooter, Intake y Control Hub. Renombra los grupos o añade uno. Por ejemplo, en «Elevador» escribe <code>altura_in, elevador_estado</code>. Cada columna debe tener un nombre único y respetar las mayúsculas del CSV. «Activo» incluye el grupo en la plantilla y en los accesos rápidos. Pulsa «Guardar y aplicar».</p>
-<h3>Trabajar con los perfiles</h3><p>En Replay, el selector de subsistemas muestra grupos con señales numéricas disponibles. Al elegir uno se cargan sus primeros canales y puedes tocar otro valor para llevarlo a la primera gráfica. Las columnas de texto se consultan en Datos. En Comparar, cada CSV local puede usar un perfil diferente. Los registros públicos conservan la geometría del equipo.</p>
+<h3>Trabajar con los perfiles</h3><p>En Replay, elige un subsistema para cargar sus primeras señales numéricas y su primer estado de texto. Pulsa un valor para verlo en la primera gráfica o en la banda de estados. En Datos puedes consultar el texto completo. En Comparar, cada CSV local puede usar un perfil diferente. Los registros públicos conservan la geometría del equipo.</p>
 <p>Los perfiles se almacenan en este navegador. Para compartirlos exporta JSON, impórtalo en el otro equipo y guarda con un nombre único. El JSON no contiene las muestras.</p></details>
 <details id="guide-geometry"><summary>Pinpoint y límites del campo</summary>
 <h3>Identificar el origen</h3>
@@ -322,7 +322,7 @@ log.put("elevador_estado", estadoActual);
 log.sample(now);</pre>
 <p><code>seconds</code> se genera automáticamente desde la primera lectura. <code>loop_ms</code> usa el intervalo entre muestras si lo seleccionaste y no pasaste un valor propio. Una columna ausente queda vacía, incluso si antes tenía un valor. <code>put</code> devuelve false si el nombre no está configurado. Los booleanos se escriben como 1 o 0.</p>
 <h3>3. Prueba un OpMode de ejemplo</h3>
-<p>Esta segunda clase usa el FTC SDK 12.0.0. Registra tiempo, intervalo y voltaje si hay sensor y el perfil incluye esas columnas. Los demás canales requieren tus lecturas reales. No activa motores. El retardo de 25 ms pertenece a esta demostración y no se debe copiar al ciclo de control.</p>
+<p>Esta segunda clase usa el FTC SDK 12.0.0. Registra tiempo, intervalo y voltaje si hay sensor y el perfil incluye esas columnas. Los demás canales aparecen como líneas comentadas. Sustituye cada variable que empieza por <code>value_</code> por una lectura real de tu robot y quita las dos barras de esa línea. No activa motores. El retardo de 25 ms pertenece a esta demostración y no se debe copiar al ciclo de control.</p>
 <div class="tools"><button id="opPreviewSave">TelemetryExample.java ↓</button><button id="opPreviewCopy">Copiar ejemplo</button></div>
 <pre tabindex="0" id="opPreview"></pre>
 <output id="copyJavaNote" role="status"></output>

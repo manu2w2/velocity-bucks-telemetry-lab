@@ -63,6 +63,7 @@ for old, new in [
     ('https://manu2w2.github.io/VelocityBucks/', '/'),
     ('Velocity Bucks', 'FTC Team'), ('VELOCITY BUCKS', 'FTC TEAM'),
     ('#39347', '#00000'), (' href="/logo.webp"', ''), (' src="/logo.webp"', ''),
+    ('href="/analizador.zip"', 'href="https://github.com/manu2w2/ftc-telemetry-lab/archive/refs/heads/main.zip"'),
     ('Ciudad de México', 'UTC'), ('id="referenceRuns">30', 'id="referenceRuns">0')
 ]:
     index = index.replace(old, new)
