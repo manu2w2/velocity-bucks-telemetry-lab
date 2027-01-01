@@ -1,3 +1,4 @@
+import {desk,label} from './desk.js'
 import {zoneCenter,zoneSizes,zoneStays} from './geometry.js'
 import {instrument} from './instrument.js'
 import * as plot from './plot.js'
@@ -65,7 +66,7 @@ export function show(data,download,params){
     const back=new URLSearchParams({...mapState,map:mapState.map||'seconds',zone:zone.cell,size,omit:Number(omit)})
     $('stayMap').href='?'+back+'#heatmap'
   }
-  const player=replay(data,()=>({pos,start,end,reference,zone:showZone?zone:null}),i=>move(i,true),()=>plots.forEach(p=>{p.draw();p.mark()}))
+  const player=replay(data,()=>({pos,start,end,reference,zone:showZone?zone:null}),i=>move(i,true),()=>ui.used().forEach(p=>{p.draw();p.mark()}))
   if(['route','trail','heat'].includes(params?.get('view')))$('layer').value=params.get('view')
   function jump(event){
     const k=groups.findIndex(g=>g.start<=event.at&&g.end>=event.at)
@@ -80,6 +81,7 @@ export function show(data,download,params){
     while(start>first&&time(start)>time(event.start)-2)start--
     while(end<last&&time(end)<time(event.end)+2)end++
     render()
+    if(!document.body.classList.contains('working'))location.hash=mode
     $('play').focus({preventScroll:true})
     $('scope').scrollIntoView()
   }
@@ -87,16 +89,14 @@ export function show(data,download,params){
   const read=()=>({first,last,start,end,pos,time,index:seconds=>nearest(rows,t,first,last,seconds)})
   function signals(){
     if(mode==='control')return controller.signals()
-    return plots.filter(p=>plot.visible(p.canvas)).map(p=>{
-      const i=Number(p.select.value)
-      return {name:stats[i].name,get:row=>row[i]}
-    })
+    return ui.visible().flatMap(p=>p.view.signals())
   }
   const nav=navigation({rows,source,analysis,read,move,pause:player.pause,preview,commit,signals,jump})
   nav.signal.addEventListener('abort',clearHistory)
   $('plotSettings').replaceChildren()
   $('plots').replaceChildren()
-  const plots=channels.slice(0,2).map((_,k)=>{
+  $('channelStats').replaceChildren()
+  const plots=channels.slice(0,4).map((_,k)=>{
     const box=document.createElement('div')
     box.className='plot'
     box.style.setProperty('--signal',k?'#70d9e5':'#e7c952')
@@ -106,7 +106,11 @@ export function show(data,download,params){
     const select=find('select'),canvas=find('canvas'),[low,high]=box.querySelectorAll('button')
     select.setAttribute('aria-label','Canal '+(k+1))
     grouped(select,channels.map(s=>[s.name,s.i]),data.layout)
-    const preferred=channels.find(s=>s.name===(k?'loop_ms':'hub_v'))||channels[k]
+    for(const o of select.options){
+      o.title=o.text
+      o.text=label(o.title)
+    }
+    const preferred=channels.find(s=>s.name===['hub_v','loop_ms','pivot_x_in','pivot_y_in'][k])||channels[k]
     const prior=box.previousElementSibling?.querySelector('select').value
     select.value=String(preferred.i)===prior?channels.find(s=>String(s.i)!==prior).i:preferred.i
     select.onchange=render
@@ -114,10 +118,17 @@ export function show(data,download,params){
     indicator.className='pinned'
     indicator.hidden=true
     canvas.after(indicator)
-    const histogramView=histogram(box,move)
+    const enlarge=document.createElement('button')
+    enlarge.className='maximize'
+    const card=document.createElement('section'),title=document.createElement('b'),mean=find('small')
+    card.className='statCard'
+    card.style.setProperty('--signal',['#efce60','#70d9e5','#ff9882','#b9a6ff'][k])
+    card.append(title,low.parentElement)
+    $('channelStats').append(card)
+    const histogramView=histogram(card,move)
     nav.attach(canvas)
     const view=plot.view(canvas,'Canal '+(k+1),k,redraw)
-    plot.fold(low.parentElement,'Estadísticas del intervalo')
+    find('.bar').append(enlarge)
     function draw(preview=false){
       const i=Number(select.value),name=stats[i].name
       if(!preview){
@@ -128,22 +139,37 @@ export function show(data,download,params){
         low.disabled=high.disabled=!s.count
         low.onclick=()=>move(s.low)
         high.onclick=()=>move(s.high)
-        find('small').textContent=(name==='heading_deg'?'Media circular ':'Media ')+fmt(s.mean)+' · Sin dato '+s.missing
+        title.textContent=label(name);title.title=name
+        let n=0,avg=0,m2=0
+        for(let j=start;j<=end;j++){
+          const v=rows[j][i]
+          if(!Number.isFinite(v))continue
+          const delta=v-avg
+          avg+=delta/++n
+          m2+=delta*(v-avg)
+        }
+        mean.textContent=(name==='heading_deg'?'Media circular ':'Media ')+fmt(s.mean)+' · σ '+fmt(Math.sqrt(m2/n))+' · Sin dato '+s.missing
         canvas.setAttribute('aria-label',name+' por tiempo en segundos')
       }
-      view.draw([{name,color:box.style.getPropertyValue('--signal'),get:row=>row[i]}],data,cuts,start,end)
+      const list=k===0&&ui.layout()==='overlay'?ui.used():[plots[k]]
+      view.draw(list.map(p=>{
+        const col=Number(p.select.value)
+        return {name:stats[col].name,color:p.box.style.getPropertyValue('--signal'),get:row=>row[col]}
+      }),data,cuts,start,end)
     }
 
     function mark(){
+      view.mark(rows[pos],fraction(pos))
       find('strong').textContent=fmt(rows[pos][Number(select.value)])
       indicator.hidden=reference===null||reference<start||reference>end
       if(!indicator.hidden)indicator.style.left=(72+fraction(reference)*(canvas.clientWidth-84))+'px'
       find('i').style.left=(72+fraction(pos)*(canvas.clientWidth-84))+'px'
     }
-    return {draw,mark,select,canvas}
+    return {draw,mark,select,canvas,box,card,view,enlarge}
   })
-  const syncPreset=presets(plots,render)
-  const updateValues=subsystemView(data,plots,render)
+  const ui=desk({plots,data,channels,render,redraw,signal:nav.signal,params})
+  const syncPreset=presets(plots.slice(0,2),render)
+  const updateValues=subsystemView(data,plots.slice(0,2),render)
   const {bounds,robot}=analysis
   $('profileTag').textContent=(data.layout?.name||'Perfil')+' · Configurar'
   $('boundInfo').hidden=!analysis.valid
@@ -159,7 +185,7 @@ export function show(data,download,params){
     move(bounds.worst)
     $('replay').scrollIntoView()
   }
-  const columns=()=>mode==='control'?controller.columns():plots.map(p=>Number(p.select.value))
+  const columns=()=>mode==='control'?controller.columns():ui.used().map(p=>Number(p.select.value))
   $('pin').onclick=()=>{reference=pos;move(pos)}
   $('unpin').onclick=()=>{reference=null;move(pos)}
   $('wpilog').onclick=()=>{
@@ -186,13 +212,14 @@ export function show(data,download,params){
     if(!playing)player.pause()
     pos=clamp(index,start,end)
     nav.cursor()
+    ui.readout(signals(),rows[pos])
     slider.value=pos
     $('stamp').textContent=fmt(time(pos))+' s · Fila '+(source[pos]+2)
     $('play').disabled=start===end
     $('prev').disabled=pos===start
     $('next').disabled=pos===end
     if(mode==='control')controller.mark(pos,fraction(pos))
-    else plots.forEach(p=>p.mark())
+    else ui.used().forEach(p=>p.mark())
     states.mark(pos)
     updateValues(pos)
     $('unpin').hidden=reference===null
@@ -217,6 +244,7 @@ export function show(data,download,params){
     $('rangeTo').value=+time(end).toFixed(6)
     $('undoZoom').disabled=!history.length
     $('redoZoom').disabled=!future.length
+    ui.sync()
     syncPreset()
     $('logStatus').textContent=''
     note()
@@ -227,7 +255,7 @@ export function show(data,download,params){
     $('zoom').disabled=end-start<=1
     $('out').disabled=start===first&&end===last
     if(mode==='control')controller.draw(start,end)
-    else plots.forEach(p=>p.draw())
+    else ui.used().forEach(p=>p.draw())
     nav.draw()
     move(pos)
   }
@@ -244,7 +272,7 @@ export function show(data,download,params){
       if(mode==='control'){
         controller.preview(start,end)
         controller.mark(pos,fraction(pos))
-      }else plots.forEach(p=>{p.draw(true);p.mark()})
+      }else ui.visible().forEach(p=>{p.draw(true);p.mark()})
     })
   }
   function commit(){
@@ -313,8 +341,10 @@ export function show(data,download,params){
   function setMode(next){
     if(next==='scope'&&!analysis.valid)next='charts'
     if(mode===next)return
+    player.pause()
     mode=next
     const pid=mode==='control'
+    ui.mode(mode)
     $('scope').classList.remove('wide')
     $('expand').textContent='Ampliar campo'
     $('expand').setAttribute('aria-pressed','false')
@@ -334,13 +364,15 @@ export function show(data,download,params){
     if(!$('scope').clientWidth)return
     states.draw(start,end)
     states.mark(pos)
+    ui.sync()
     if(mode==='control'){
       controller.draw(start,end)
       controller.mark(pos,fraction(pos))
     }else{
-      plots.forEach(p=>{p.draw();p.mark()})
+      ui.used().forEach(p=>{p.draw();p.mark()})
       player.draw(true)
     }
+    ui.readout(signals(),rows[pos])
     nav.invalidate()
     nav.draw()
   }
@@ -387,7 +419,7 @@ export function show(data,download,params){
     render()
   }else group.onchange()
   return {pause:player.pause,redraw,setMode,mode:()=>mode,state:()=>({
-    panel:mode,...(mode==='control'?controller.state():{}),
+    panel:mode,layout:ui.layout(),...(mode==='control'?controller.state():{}),
     ...(reference===null?{}:{ref:source[reference]+2}),
     ...($('discrete').value?{state:$('discrete').selectedOptions[0].text}:{}),
     ...(showZone?{...mapState,visit,cell:zone.cell,zone:zone.cell,size,omit:Number(omit)}:{}),

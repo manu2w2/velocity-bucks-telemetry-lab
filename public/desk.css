@@ -1,0 +1,289 @@
+/* Analysis uses the available viewport. Reading views keep their own line length. */
+:root{--base:#101214;--panel:#191c20;--deep:#101417;--line:#343a40;--gold:#e6c75b;--muted:#afbac4;--raised:#22262b;--mono:Consolas,ui-monospace,monospace}
+body{max-width:none;padding-inline:clamp(12px,1.6vw,40px);background:var(--base)}
+button,input,select,textarea,label{background:var(--raised);border-color:#414953;border-radius:5px}
+button:not(:disabled):hover{border-color:#9c8c50}
+#workTabs{background:var(--base)}
+body:not([data-pane="library"]) .hero,body:has(#report:not([hidden])) .hero{display:none}
+body:not(.working) #scope{display:none}
+body:not(:has(#report:not([hidden]))) #anotherCsv{display:none}
+#pidResult:has(.expanded) .controlPlot:not(.expanded){display:none}
+#scope:has(#pidResult[hidden])[data-view=control] #pidOptions #trial{display:none}
+body.working{padding:0;overflow:hidden}
+.working :is(header,footer),.working #report>:not(#scope){display:none}
+.working #main{display:grid;height:100dvh;grid-template-rows:auto minmax(0,1fr)}
+.working #workTabs{position:static;display:flex;gap:22px;padding:0 16px;margin:0;overflow:auto;flex-wrap:nowrap;z-index:auto}
+.working #workTabs:before{content:"VELOCITY BUCKS  /  LAB";font:700 16px var(--display);color:var(--gold);white-space:nowrap;letter-spacing:.07em}
+.working #workTabs a{min-height:38px;padding:6px 0;font-size:13px}
+.working #msg{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:40;pointer-events:none;margin:0}
+.working #analysisView,.working #report{margin:0;min-height:0;min-width:0;height:100%}
+.working #scope{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;height:100%;padding:0;margin:0;border:0;border-radius:0;background:var(--base);min-width:0;grid-template-columns:minmax(0,1fr)}
+#scope .deskHelp,#scopeTitle{display:none}
+#deskHead,#navTools{display:flex;align-items:center;gap:12px;min-width:0;padding:6px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+#deskHead{font:600 14px var(--tech)}
+#deskHead a{text-decoration:none;white-space:nowrap}
+#deskName{color:#bac7d0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;flex:1;font:13px var(--mono)}
+#scope #modeBar{gap:14px;flex-wrap:nowrap;margin:0;padding:0;border:0}
+#scope #modeBar .viewSwitch{flex-wrap:nowrap;gap:3px}
+#scope #modeBar a,#scope :is(button,input,select){font:600 13px var(--tech);min-height:32px;padding:5px 9px}
+#scope #modeBar a{display:flex;align-items:center}
+#scope #navTools{position:static;flex-wrap:nowrap;overflow-x:auto;margin:0;gap:12px;z-index:auto}
+#navTools>div{flex-wrap:nowrap;gap:4px}
+#navTools>*{flex:none;white-space:nowrap}
+#scope #navTools :is(#zoom,#out,#undoZoom,#redoZoom){font-size:18px;width:33px;height:32px;padding:0}
+#scope #navTools :is(#toggleLeft,#toggleRight)[aria-expanded=true]{color:#8be4e9;background:#172c30;border-color:#406369}
+#deskBody{position:relative;display:flex;min-height:0;min-width:0}
+#leftDock,#rightDock{position:relative;flex:none;background:var(--panel);min-height:0;overflow:hidden}
+#leftDock{width:var(--left);border-right:1px solid var(--line)}
+#rightDock{width:var(--right);border-left:1px solid var(--line)}
+.dockBody{height:100%;overflow:auto;padding:0 13px 20px;scrollbar-width:thin;scrollbar-color:#474f56 transparent;overscroll-behavior:contain}
+.dockTitle{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;padding:9px 0;background:var(--panel);font:700 18px var(--display);letter-spacing:.05em;text-transform:uppercase;color:#f0f4f6}
+#scope .hideDock{background:none;border:0;color:var(--muted);font-size:20px;line-height:1;min-height:28px}
+.grip{position:absolute;inset:0 0 0 auto;width:6px;cursor:col-resize;touch-action:none;z-index:4}
+#rightDock .grip{left:0;right:auto}
+.grip:hover,.grip:focus-visible,.grip:active{background:#70d9e580}
+#scope .dockBody :is(section,details){margin:8px 0;padding:9px 0;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0}
+#scope .dockBody summary{font:600 14px/1.4 var(--tech);cursor:pointer;color:#ccd6df;overflow-wrap:anywhere}
+#scope .dockBody details[open]>summary{color:var(--gold);margin-bottom:7px}
+#scope .dockBody :is(select,input:not([type=checkbox])){width:100%;min-width:0;margin:3px 0}
+#scope .dockBody .tools,#scope .dockBody .bar{gap:6px}
+#scope .dockBody :is(#rangeForm,#trackingInputs,#effortInputs,#signalSystems){display:grid;grid-template-columns:minmax(0,1fr);width:100%}
+#scope .dockBody label{font:500 13px var(--tech);min-height:0;background:none;border:0;padding:0}
+#scope .dockBody h3{font-size:16px;margin:10px 0}
+#scope .dockBody :is(p,small,output){font:13px/1.5 var(--tech);overflow-wrap:anywhere}
+#scope #presetBar{margin-top:6px;padding-top:6px}
+#scope #presetBar button{width:100%;text-align:left}
+#scope #signalTree details{padding:7px 0;margin:0}
+#signalTree{margin-bottom:12px}
+#signalTree details>div{display:flex;align-items:center;margin-top:2px}
+#scope #signalTree button{border:0;text-align:left;background:transparent;display:flex;align-items:center;gap:7px;overflow-wrap:anywhere;min-width:0;padding:5px;color:#bdc7d1}
+#scope #signalTree button:first-child{flex:1;cursor:grab}
+#scope #signalTree button:last-child{font-size:17px}
+#scope #signalTree button:hover,#scope #signalTree button[aria-pressed=true]{background:#242a30;color:white}
+#scope #signalTree button:last-child[aria-pressed=true]{color:var(--gold)}
+#signalTree [data-col]:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dot);flex:none}
+#stage{min-width:0;flex:1;overflow:auto;display:flex;flex-direction:column;padding:8px 10px;gap:6px;overscroll-behavior:contain}
+#layoutNote:empty{display:none}
+#layoutNote,#pidNotice{font:14px var(--tech);color:#ffcb83;margin:0}
+#overlayChoice{display:flex;align-items:center;gap:8px}
+#overlayChoice label{background:none;border:none;min-height:0;padding:0}
+#overlayChoice select{max-width:62%}
+#scope #replayWorkspace,#scope #control{flex:1;min-height:0;margin:0}
+#scope #replayWorkspace{display:grid;grid-template-columns:minmax(260px,38%) minmax(0,1fr);gap:10px;align-items:stretch}
+#scope #replay{overflow:auto;min-width:0;padding:8px;background:var(--panel)}
+#scope #replay .field{max-width:min(100%,calc(100dvh - 425px));margin:8px auto}
+#scope.wide #replay .field{max-width:min(100%,calc(100dvh - 330px))}
+#scope #replay h3{font-size:15px;margin:3px}
+#scope #replay .bar{gap:6px}
+#scope.chartsOnly #replayWorkspace,#scope.wide #replayWorkspace{grid-template-columns:minmax(0,1fr)}
+#scope #plots,#scope #pidResult{min-height:0;min-width:0;display:grid;gap:8px;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(175px,1fr);align-self:stretch}
+#scope #control{display:flex;flex-direction:column}
+#scope #pidResult{flex:1}
+#scope:is([data-layout=split],[data-layout=quad]):not(.maxPlot) #plots{grid-template-columns:repeat(2,minmax(0,1fr))}
+#scope.wide #plots{display:none}
+#scope #stage :is(.plot,.controlPlot){min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);margin:0;padding:6px 10px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+#scope #stage .plot.dropHere{border-color:var(--gold)}
+#scope #stage :is(.plot,.controlPlot)>.bar{gap:6px;min-width:0;padding-bottom:5px}
+#scope #stage .plot select{width:min(48%,320px);min-width:0}
+#scope #stage .plot strong{font:600 17px var(--mono);margin-left:auto}
+#scope #stage .graph{min-height:0;min-width:0;margin:0}
+#scope #stage :is(#plots,#control) .graph canvas{width:100%;height:100%;display:block;position:absolute;inset:0}
+#scope #stage .traceKey{display:flex;flex-wrap:wrap;gap:4px}
+#scope #stage .traceKey button{font-size:12px;padding:3px 7px;min-height:28px;max-width:100%;overflow-wrap:anywhere}
+#scope #stage .traceKey b{font-family:var(--mono)}
+#scope[data-layout=overlay] #plots strong{display:none}
+#scope[data-layout=overlay] #plots .traceKey b{display:inline}
+#scope .controlPlot h3{font-size:16px;margin:0}
+#scope #controlStats{grid-template-columns:1fr 1fr}
+#scope #controlStats div{padding:8px;font-size:12px}
+#scope #controlStats strong{font:600 17px var(--mono)}
+#readout>div{display:flex;justify-content:space-between;gap:6px;align-items:center;border-top:1px solid var(--line);padding:9px 0;font:14px var(--tech)}
+#readout span{overflow-wrap:anywhere}
+#readout b{font:600 16px var(--mono)}
+#inspectTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0}
+#inspectTabs button[aria-pressed=true]{color:var(--gold);border-color:#9a8740;background:#322e20}
+.statCard>b{display:block;color:var(--signal);font:600 15px var(--tech);margin-bottom:8px;overflow-wrap:anywhere}
+#scope #channelStats .statCard .distribution{margin:4px 0;padding:4px 0;border:0}
+#scope #channelStats .distribution summary{font:13px/1.6 var(--mono)}
+#scope #timeline h2{display:none}
+#scope #eventList{max-height:none}
+#scope #eventList button{grid-template-columns:minmax(0,1fr);gap:4px;padding:9px;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+#scope #eventList small{text-align:left}
+#scope #inspect table{table-layout:fixed;width:100%;font:13px var(--mono)}
+#scope #inspect :is(td,th){overflow-wrap:anywhere;padding:7px}
+#inspect thead{position:sticky;top:45px;background:var(--raised);z-index:1}
+#scope #measureTable tr{display:grid;grid-template-columns:1fr 1fr;margin-bottom:10px}
+#scope #measureTable tr:first-child{display:none}
+#scope #measureTable td{padding:5px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#scope #measureTable td:first-child{grid-column:1/-1;color:var(--gold)}
+#scope #measureTable td:before{content:attr(data-label);display:block;font:12px var(--tech);color:var(--muted)}
+#scope #measureTable table{table-layout:fixed}
+#scope #measureTable tbody{display:block}
+#scope #settingsPanel{z-index:50}
+#scope.focusTime{height:100dvh;grid-template-rows:auto minmax(0,1fr) auto}
+#scope.focusTime :is(#deskHead,#leftDock,#rightDock){display:none}
+#scope.focusTime :is(#toggleLeft,#toggleRight){display:none}
+#scope[data-layout=single] .regularAxis:not([data-axis="0"]),#scope[data-layout=overlay] .regularAxis:not([data-axis="0"]),#scope:not([data-layout=quad]) :is([data-axis="2"],[data-axis="3"]){display:none}
+/* One transport shared by every chart layout */
+#timeDock{display:grid;grid-template-columns:minmax(330px,26%) minmax(0,1fr) minmax(290px,22%);grid-template-areas:"play overview states" "play rail events";align-items:center;gap:5px 16px;padding:8px 16px;background:var(--panel);border-top:1px solid var(--line);position:relative}
+#timeDock #visibleTime{position:absolute;top:8px;left:16px;font:13px var(--mono);color:#b1bfc9}
+#timeDock #stickyPlayer{grid-area:play;position:static;padding:20px 0 0;border:0;background:none}
+#timeDock #controls{display:grid;gap:3px}
+#timeDock #controls .tools,#timeDock #controls .bar{gap:5px;justify-content:space-between;max-width:none}
+#timeDock #controls button,#timeDock #controls select,#timeDock #bandKey button,#timeDock #stateTrack :is(button,select){min-height:27px;padding:3px 8px;font-size:13px}
+#timeDock #stamp{font:13px var(--mono)}
+#timeDock #cursor{padding:0;margin:0;height:17px;min-height:17px}
+#timeDock #overviewTime{grid-area:overview;margin:0;min-width:0}
+#timeDock #overviewTime .bar{font:12px var(--tech);gap:2px}
+#timeDock #overviewName{max-width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#timeDock #overviewTime .bar:last-child{display:none}
+#timeDock #miniTrack{height:45px;margin:3px 0 0}
+#timeDock #rail{grid-area:rail;margin:0;min-width:0}
+#timeDock #rail button{min-height:0;padding:0}
+#timeDock #bandKey{grid-area:events;gap:5px;justify-content:space-between;margin:0}
+#timeDock #bandKey span{font:11px var(--tech)}
+#timeDock #stateTrack{grid-area:states;padding:0;margin:0;background:transparent}
+#stateTrack .bar label{display:none}
+#timeDock #stateTrack .bar{gap:4px;flex-wrap:nowrap}
+#timeDock #discrete{max-width:37%}
+#timeDock #stateRead{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+#timeDock #stateLine{margin:4px 0 0}
+#timeDock #stateChart{height:25px}
+#scope #timeDock #bandKey button{flex:1 0 42%}
+#scope.focusTime #timeDock{grid-template-columns:minmax(330px,26%) 1fr;grid-template-areas:"play overview" "play rail"}
+#scope #stage #plots .plot:has(canvas){min-height:0}
+#scope[style*="--chart-height"] #stage :is(#plots,#pidResult){grid-auto-rows:calc(var(--chart-height) + 58px)}
+#scope #stage :is(#control,#plots){min-width:0}
+#scope[data-view=scope] #replayWorkspace:has(#plots .plot:not([hidden])){container-type:inline-size}
+#scope #stage #plots .plot>.bar{flex-wrap:nowrap}
+#scope #stage .plot>.bar select{flex:1}
+#scope .dockBody .bars button{padding:0;min-height:0}
+#scope button:disabled{opacity:.45}
+#scope #leftDock #group{font-family:var(--mono);font-size:12px}
+#scope #leftDock #group:has(option:only-child){display:none}
+#scope #leftDock #channelBrowser{margin-top:4px}
+#scope #exactTime #rangeForm label{width:100%}
+#scope #pinBar{margin:0}
+#scope #plotTools #systemValues button{overflow-wrap:anywhere}
+#scope #stage #control .controlPlot .bar select{width:auto;min-width:0}
+#scope #scopeTitle{display:none}
+#scope #navTools>div:last-child{margin-left:auto}
+#scope #navTools button:focus-visible{outline-offset:-2px}
+#scope .statCard .tools{justify-content:flex-start}
+#scope .statCard small{display:block;width:100%}
+#scope .statCard .tools button{font-family:var(--mono)}
+#scope .dockBody #trial p{margin-top:4px}
+#scope .dockBody #pidWeights label{width:42%}
+#scope #stage .plot .maximize{color:#d6e1eb}
+#scope #stage .plot .maximize:hover{color:var(--gold)}
+#scope[data-layout=overlay] #stage #plots .plot>.bar{flex-wrap:wrap}
+#scope[data-layout=overlay] #stage #plots .traceKey{max-width:100%}
+#scope .dockBody #eventList button:hover{background:var(--raised)}
+#scope .dockBody #stepPanel{padding:8px 0}
+#scope .dockBody #stepPanel .tools{display:flex;flex-wrap:wrap}
+#scope .dockBody #stepPanel select{width:100%}
+#scope #stage #control .controlPlot .traceKey{max-width:100%}
+#scope #stage #plots .plot select{max-width:100%}
+#scope #stage #plots .plot .traceKey button{white-space:normal}
+#scope #stage #plots .plot .traceKey button b{margin-left:4px}
+#scope #stage #plots .plot .traceKey button b:empty{margin:0}
+#scope #stage #plots .plot .traceKey button:not([aria-pressed=true]){text-decoration:line-through}
+#scope #stage #plots .plot .traceKey button:before{width:10px}
+#scope .dockBody .profileLine{margin-top:0}
+#scope .dockBody #profileTag{font-size:13px}
+#scope .dockBody #channelStats .statCard{margin:0}
+#scope #dataPane #filter{position:sticky;top:45px;z-index:3}
+#scope #dataPane thead{top:80px}
+#scope #stage #replay .field{display:block}
+#scope #stage #replay #pose{font-family:var(--mono)}
+#scope #stage .graph canvas:focus-visible{outline-offset:0}
+@media(min-width:1100px){
+ #library{display:grid;grid-template-columns:clamp(225px,18vw,305px) minmax(0,1fr);gap:10px 24px;align-items:start}
+ #library>.bar:first-child{grid-column:1/-1}
+ #sessionFilters{position:sticky;top:74px;grid-row:2/6;max-height:calc(100dvh - 90px);overflow:auto;background:var(--panel);padding:14px;border:1px solid var(--line);border-radius:8px}
+ #library #filters,#library #pools{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+ #library #pools button{text-align:left}
+ #library #archive,#library>small,#library>.bar:not(:first-child){grid-column:2}
+ #library .record{grid-template-columns:minmax(185px,2fr) repeat(4,minmax(76px,1fr)) minmax(194px,auto);gap:8px}
+ #library .record .tools{gap:5px}
+ #heatmap{display:grid;grid-template-columns:clamp(220px,18vw,310px) minmax(0,1fr);align-items:start;gap:12px 22px}
+ #heatmap>:not(#heatLayout,#mapConfig){grid-column:1/-1}
+ #heatmap #mapConfig{grid-column:1;grid-row:4;position:sticky;top:80px}
+ #heatmap #heatLayout{grid-column:2;grid-row:4;margin:0;grid-template-columns:minmax(0,1fr) minmax(265px,28%)}
+ #heatField{max-width:min(100%,78vh)}
+ #mapConfig :is(#mapModes,#mapFilters,#pair){grid-template-columns:1fr}
+ #mapConfig label{min-width:0}
+ #comparison .workspace{grid-template-columns:minmax(300px,36%) minmax(0,1fr)}
+ #comparison #comparePlots canvas{height:clamp(220px,32vh,490px)}
+ #comparison.signalsOnly #comparePlots{grid-template-columns:1fr}
+ #robots #systems{display:grid;grid-template-columns:repeat(auto-fit,minmax(465px,1fr));gap:14px}
+ #systems .systemRow{padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:6px;grid-template-columns:90px 1fr auto;gap:12px}
+ #systems .systemRow label:has(textarea){grid-column:1/-1;grid-row:2}
+ #docs{max-width:1400px;margin-inline:auto}
+ #docs article{max-width:85ch}
+ #docs aside{max-height:calc(100dvh - 100px)}
+ #report>#inspect{max-height:70vh;overflow:auto}
+ #report>#inspect thead{top:0}
+}
+@media(max-width:1279px){
+ #deskBody>aside{position:absolute;inset:0 auto 0 0;z-index:8;width:min(88vw,330px);box-shadow:8px 0 32px #0007}
+ #deskBody #rightDock{left:auto;right:0}
+ .grip{display:none}
+ #scope #navTools{gap:6px;padding-inline:8px}
+ #scope #navTools :is(button,select){padding-inline:6px}
+ #timeDock{grid-template-columns:260px minmax(0,1fr) 240px;gap:5px 12px}
+ #timeDock #bandKey span{font-size:10px}
+ #timeDock #visibleTime{font-size:12px}
+}
+@media(max-width:1023px){
+ .working #workTabs:before,#deskName,#summaryBack,#scope #modeBar #viewLink{display:none}
+ #scope #deskHead{padding:3px 7px}
+ #scope #modeBar{width:100%;justify-content:center}
+ #scope #navTools{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:4px}
+ #scope #navTools>div:last-child{display:contents}
+ #scope #toggleRight{grid-column:3;grid-row:1}
+ #scope #toggleLeft{grid-row:1;grid-column:1}
+ #scope #navTools>div:first-of-type{grid-row:1;grid-column:2;justify-content:center}
+ #scope #navTools>div:nth-of-type(2){grid-row:2;grid-column:1/3}
+ #scope #navTools>div:nth-of-type(3){grid-row:2;grid-column:3;justify-content:end}
+ #scope #navTools #arrange{grid-column:1/2;min-width:0;max-width:28vw}
+ #timeDock{grid-template-columns:minmax(200px,1fr) minmax(0,1fr);grid-template-areas:"play overview" "play rail";gap:5px;padding:5px 10px}
+ #timeDock #visibleTime{left:10px}
+ #timeDock :is(#bandKey,#stateTrack),#timeDock #overviewTime small{display:none}
+ #scope #stage{padding:5px}
+ #scope #replayWorkspace{grid-template-columns:1fr;grid-auto-rows:minmax(310px,auto)}
+ #scope #replay .field{max-width:340px}
+ #scope #stage #replay{overflow:visible}
+ #scope #stage #replayWorkspace:not(:has(#replay[hidden])){display:block}
+ #scope #stage #plots,#scope #stage #pidResult{grid-auto-rows:minmax(210px,1fr)}
+ #scope #stage #plots .plot>.bar{flex-wrap:wrap}
+ .working #workTabs{gap:16px;padding-inline:10px}
+ #scope .dockBody :is(button,select,input){min-height:38px}
+}
+@media(max-width:650px){
+ #scope #navTools :is(button,select){font-size:12px;padding:4px 5px}
+ #scope #navTools :is(#undoZoom,#redoZoom,#zoom,#out){width:29px}
+ #scope #navTools>div{gap:2px}
+ #scope #stage #plots{grid-template-columns:minmax(0,1fr)}
+ #timeDock,#scope.focusTime #timeDock{grid-template-columns:minmax(0,1fr);grid-template-areas:"overview" "play";padding:4px 8px}
+ #timeDock #overviewTime .bar,#timeDock #rail,#timeDock #cursor,#timeDock #visibleTime,#timeDock #controls #repeat{display:none}
+ #timeDock #miniTrack{height:30px}
+ #timeDock #stickyPlayer{padding:0}
+ #timeDock #controls{display:flex;flex-wrap:nowrap;gap:4px}
+ #timeDock #controls #stamp{font-size:11px}
+ #timeDock #controls .tools{flex-wrap:nowrap}
+ #timeDock #controls .bar{flex-wrap:nowrap}
+ #timeDock #controls button,#timeDock #controls select{padding-inline:5px}
+ #scope #modeBar a{font-size:12px;padding:4px 6px}
+ #scope #navTools #arrange{max-width:26vw}
+ #scope #stage .plot>.bar strong{font-size:14px}
+ #scope.focusTime #navTools{display:flex;flex-wrap:wrap}
+}
+@media print{
+ body.working{overflow:visible}
+ .working #main,.working #report,.working #scope,#deskBody{display:block;height:auto}
+ #deskHead,#navTools,#timeDock,#leftDock,#rightDock{display:none}
+ #stage{overflow:visible}
+ #scope #stage .graph{height:240px}
+ body:not(.working) #scope{display:block}
+}

@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="/plot.css">
 <link rel="stylesheet" href="/favorites.css">
 <link rel="stylesheet" href="/navigation.css">
+<link rel="stylesheet" href="/desk.css">
 </head><body>
 <a class="skip" href="#main">Saltar al contenido</a>
 <header><a href="/" aria-label="Velocity Bucks · Inicio"><img src="/logo.webp" alt=""><span class="identityText"><span id="brandName">VELOCITY BUCKS</span><span id="brandNumber">FTC &nbsp; #39347</span></span></a>
@@ -83,7 +84,7 @@
 <section id="heatmap" hidden>
 <div class="bar"><h2>Mapa de calor general</h2><a class="guideLink" href="#guide-map">Cómo leer el mapa ↗</a></div>
 <div id="heatBadge"></div>
-<div id="mapFilters">
+<div id="mapConfig"><div id="mapFilters">
 <select id="heatPool" aria-label="Registros del mapa"><option value="all">Todos los CSV</option><option value="recent">Últimos 20 TeleOp</option><option value="moving">Movimiento sostenido · últimos 20</option></select>
 <select id="heatSide" aria-label="Alianza del mapa"><option value="">Todas las alianzas</option><option value="red">Roja</option><option value="blue">Azul</option></select>
 <select id="heatSize" aria-label="Tamaño de zona"><option value="3">Zonas de 3 in</option><option value="6">Zonas de 6 in</option><option value="12">Zonas de 12 in</option><option value="24">Zonas de 24 in</option></select>
@@ -98,7 +99,7 @@
 <button id="swapPair" aria-label="Intercambiar A y B" title="Intercambiar A y B">⇄</button>
 <label><b>B</b><select id="mapB" aria-label="Sesión B del mapa"></select></label>
 </div>
-<p id="heatStatus" role="status">Preparando el mapa…</p>
+</div><p id="heatStatus" role="status">Preparando el mapa…</p>
 <div id="heatLayout" hidden>
 <div>
 <canvas class="field" id="heatField" width="1152" height="1152" tabindex="0" aria-label="Mapa de calor del centro del robot. Usa las flechas para explorar las celdas." aria-describedby="heatPoint"></canvas>
@@ -173,20 +174,22 @@
 <section class="bar" id="metrics"></section>
 <div id="baseline"></div>
 <details><summary>Cómo interpretar el resumen</summary><p>La cobertura mide tiempo entre filas consecutivas sin huecos mayores a tres veces la mediana del intervalo. La frecuencia usa el número de intervalos y la duración de los tramos. El voltaje medio se pondera por tiempo. <span id="referenceNote">La referencia histórica usa las medianas de <span id="referenceRuns">30</span> sesiones originales, sin ajustar por batería, configuración o duración. Un valor fuera del rango histórico no confirma una avería.</span></p></details>
-<section id="scope">
+<section id="scope" aria-label="Laboratorio de señales">
+<div id="deskHead"><a href="#report" id="summaryBack">← Resumen</a><b id="deskName"></b>
 <div class="bar" id="modeBar">
 <div class="viewSwitch" role="group" aria-label="Vista de análisis">
 <a href="#scope" id="fieldMode">Mapa y gráficas</a><a href="#charts" id="charts">Solo gráficas</a><a href="#control" id="controlMode">PID / FF</a>
 </div><button id="viewLink">Copiar instante</button></div>
-<div class="bar"><h2 id="scopeTitle">Replay y señales</h2><select id="group" aria-label="Ensayo o tramo"></select>
 </div>
 <div id="navTools" role="group" aria-label="Navegar por las gráficas">
+<button id="toggleLeft" aria-controls="leftDock" aria-expanded="true">◧ Señales</button>
 <div><button id="dragTime" aria-pressed="true">Mover</button><button id="boxTime" aria-pressed="false" title="Shift + arrastrar">Seleccionar</button></div>
 <div><button id="out" aria-label="Alejar">−</button><button id="zoom" aria-label="Acercar">+</button>
 <select id="spanTime" aria-label="Duración visible"><option value="">Ventana</option><option>0.5 s</option><option>1 s</option><option>5 s</option><option>10 s</option><option>30 s</option></select>
 <button id="reset" title="Restablecer vista">Todo</button></div>
 <div><button id="undoZoom" title="Deshacer (Ctrl Z)" aria-label="Deshacer" disabled>↶</button><button id="redoZoom" title="Rehacer (Ctrl Shift Z)" aria-label="Rehacer" disabled>↷</button></div>
-<div><button id="openSettings" aria-controls="settingsPanel">Ajustes</button><button id="focusTime" aria-pressed="false" title="Pantalla completa">⛶ Ampliar</button></div>
+<select id="arrange" aria-label="Distribución de gráficas"><option value="stack">Dos filas</option><option value="single">Una gráfica</option><option value="split">Dos columnas</option><option value="quad">Cuadrícula 2 × 2</option><option value="overlay">Superponer</option></select>
+<div><button id="openSettings" aria-controls="settingsPanel">Ajustes</button><button id="focusTime" aria-pressed="false" title="Pantalla completa">⛶ Ampliar</button><button id="toggleRight" aria-controls="rightDock" aria-expanded="true">Inspector ◨</button></div>
 </div>
 <dialog id="settingsPanel" aria-labelledby="settingsTitle">
 <div class="bar"><h3 id="settingsTitle">Ajustes de gráficas</h3><button id="closeSettings">Cerrar</button></div>
@@ -196,21 +199,45 @@
 <p>Con la gráfica activa, usa ← y → para cambiar de muestra, + y − para el zoom, Ctrl Z para deshacer y Ctrl Shift Z para rehacer.</p>
 <p>Selecciona una muestra y pulsa A. Repite con B. La desviación es poblacional y la pendiente se calcula entre los extremos.</p>
 </dialog>
-<div id="stayPanel" hidden><div class="bar"><div><b id="zoneLabel"></b><output id="stayNote"></output></div>
-<div class="tools"><a href="#heatmap" id="stayMap">Volver al mapa</a><div class="visits" role="group" aria-label="Recorrer visitas"><button id="stayPrev" aria-label="Visita anterior">←</button><button id="stayView">Centrar visita</button><button id="stayNext" aria-label="Visita siguiente">→</button></div>
-<button id="stayLongest">Más larga</button><button id="stayClose">Cerrar zona</button></div></div></div>
-<div class="bar" id="rangeBar"><p id="period"></p>
+<div id="deskBody">
+<aside id="leftDock" aria-label="Canales y configuración"><div class="dockBody">
+<div class="dockTitle">Explorador <button class="hideDock" aria-label="Cerrar explorador">×</button></div>
+<div class="bar"><h2 id="scopeTitle">Replay y señales</h2><select id="group" aria-label="Ensayo o tramo"></select>
+</div>
+<div id="channelBrowser">
+<input id="searchSignal" type="search" placeholder="Buscar señal o unidad" aria-label="Buscar señal">
+<select id="destination" aria-label="Asignar al canal"></select>
+<details id="pairs"><summary>Pares de señales</summary><div id="plotTools"><div class="bar profileLine"><div class="tools" id="signalSystems"><label for="systemFilter">Señales</label><select id="systemFilter" aria-label="Subsistema del replay"></select></div><a id="profileTag" href="#robots"></a></div>
+<div class="tools" id="systemValues"></div>
+<div id="presetBar" class="tools" role="group" aria-label="Pares de señales"></div></div>
+</details>
+<div id="signalTree"></div></div>
+<div id="pidOptions" hidden><div class="bar controlIntro"><div><b class="eyebrow">Respuesta del controlador</b><h3>Seguimiento y esfuerzo</h3></div><a href="#guide-control" class="guideLink">Cómo leer PID y FF ↗</a></div>
+<div id="trackingInputs">
+<label>Objetivo<select id="pidGoal"></select></label>
+<label>Medición<select id="pidActual"></select></label>
+<label>Tolerancia ±<input id="pidBand" type="number" min="0" step="any" placeholder="Auto" aria-describedby="pidBandNote"></label>
+</div>
+<div class="bar"><small id="pidBandNote"></small><label id="pidActiveFilter" hidden><input id="pidActive" type="checkbox">Solo control activo</label></div>
+<details id="pidChannels"><summary>Configurar salida y aportes P, I, D y FF</summary>
+<div id="effortInputs"></div><small>Usa señales en la misma unidad de salida. Selecciona el aporte registrado de cada término, no su ganancia.</small></details>
+<div id="trial" hidden><p>Multiplica los aportes registrados y compara su suma en las mismas filas. Un factor de 1 conserva el aporte. Esta prueba no predice la respuesta física ni envía cambios al robot.</p>
+<div class="tools" id="pidWeights"><button id="pidReset">Restablecer factores</button></div></div>
+</div>
+<details id="exactTime"><summary>Intervalo exacto</summary><div class="bar" id="rangeBar"><p id="period"></p>
 <form id="rangeForm" class="tools">
 <label>Desde (s)<input type="number" step="any" required id="rangeFrom"></label>
 <label>Hasta (s)<input type="number" step="any" required id="rangeTo"></label>
 <button type="submit">Aplicar rango</button>
 </form></div><p role="status" class="stat" id="rangeError"></p>
-<div id="plotTools"><div class="bar profileLine"><div class="tools" id="signalSystems"><label for="systemFilter">Señales</label><select id="systemFilter" aria-label="Subsistema del replay"></select></div><a id="profileTag" href="#robots"></a></div>
-<div class="tools" id="systemValues"></div>
-<div id="presetBar" class="tools" role="group" aria-label="Pares de señales"></div></div>
-<div id="pinBar" class="tools"><button id="pin">Fijar referencia</button><button id="unpin" hidden>Quitar</button><output id="pinRead">Fija un instante y mueve el cursor para medir el cambio.</output></div>
-<div id="measureBar"><button id="pointA">Fijar A</button><button id="pointB">Fijar B</button><button id="clearAB" hidden>Limpiar</button><output id="measureRead">Elige dos muestras para medir el cambio.</output></div>
-<div id="measureTable" hidden></div>
+</details>
+<details><summary>Exportar selección</summary><div class="tools exports"><button id="clip">Recorte CSV ↓</button><button id="wpilog">AdvantageScope · WPILOG ↓</button><a href="#guide-export">Qué incluye ↗</a><output id="logStatus" role="status"></output></div>
+</details></div>
+<div class="grip" role="separator" aria-label="Ancho del explorador" aria-orientation="vertical" tabindex="0"></div></aside>
+<div id="stage"><div id="layoutNote" role="status"></div>
+<div id="overlayChoice" hidden><label for="overlaySelect">Segunda señal</label><select id="overlaySelect"></select></div><div id="stayPanel" hidden><div class="bar"><div><b id="zoneLabel"></b><output id="stayNote"></output></div>
+<div class="tools"><a href="#heatmap" id="stayMap">Volver al mapa</a><div class="visits" role="group" aria-label="Recorrer visitas"><button id="stayPrev" aria-label="Visita anterior">←</button><button id="stayView">Centrar visita</button><button id="stayNext" aria-label="Visita siguiente">→</button></div>
+<button id="stayLongest">Más larga</button><button id="stayClose">Cerrar zona</button></div></div></div>
 <div id="replayWorkspace" class="workspace"><div id="replay">
 <div class="bar"><h3>BIOBUZZ · 2026–27</h3><button id="expand" aria-controls="field" aria-pressed="false">Ampliar campo</button><select aria-label="Vista de recorrido" id="layer"><option value="trace">Recorrido</option><option value="route">Ruta completa</option><option value="trail">Estela de 3 s</option><option value="heat">Permanencia</option></select></div>
 <canvas class="field" id="field" aria-label="Posición y orientación registradas"></canvas>
@@ -222,35 +249,39 @@
 <div class="tools"><button id="boundJump"></button><a href="#guide-geometry">Interpretar límites ↗</a></div></div>
 </div><div id="plots"></div></div>
 <div id="control" hidden>
-<div class="bar controlIntro"><div><b class="eyebrow">Respuesta del controlador</b><h3>Seguimiento y esfuerzo</h3></div><a href="#guide-control" class="guideLink">Cómo leer PID y FF ↗</a></div>
-<div id="trackingInputs">
-<label>Objetivo<select id="pidGoal"></select></label>
-<label>Medición<select id="pidActual"></select></label>
-<label>Tolerancia ±<input id="pidBand" type="number" min="0" step="any" placeholder="Auto" aria-describedby="pidBandNote"></label>
-</div>
-<div class="bar"><small id="pidBandNote"></small><label id="pidActiveFilter" hidden><input id="pidActive" type="checkbox">Solo control activo</label></div>
-<details id="pidChannels"><summary>Configurar salida y aportes P, I, D y FF</summary>
-<div id="effortInputs"></div><small>Usa señales en la misma unidad de salida. Selecciona el aporte registrado de cada término, no su ganancia.</small></details>
 <p id="pidNotice" role="status"></p>
 <div id="pidResult">
-<div id="controlStats"></div>
 <div class="controlPlot">
 <div class="bar"><h3>Objetivo y medición</h3><div id="trackingValues" class="traceKey"></div></div>
 <div class="graph"><canvas id="trackingChart" aria-label="Objetivo y medición por tiempo, con banda de tolerancia"></canvas><i></i></div>
 </div>
 <div class="controlPlot">
 <div class="bar"><select id="pidTrace" aria-label="Gráfica de diagnóstico"><option value="error">Error de seguimiento</option><option value="output">Salida y feedforward</option><option value="terms">Aportes PID y FF</option><option value="trial">Probar ajustes</option></select><div id="effortValues" class="traceKey"></div></div>
-<div id="trial" hidden><p>Multiplica los aportes registrados y compara su suma en las mismas filas. Un factor de 1 conserva el aporte. Esta prueba no predice la respuesta física ni envía cambios al robot.</p>
-<div class="tools" id="pidWeights"><button id="pidReset">Restablecer factores</button></div></div>
 <div class="graph"><canvas id="effortChart" aria-label="Diagnóstico del controlador por tiempo"></canvas><i></i></div>
 </div>
+
+</div>
+</div>
+</div>
+<aside id="rightDock" aria-label="Inspector"><div class="grip" role="separator" aria-label="Ancho del inspector" aria-orientation="vertical" tabindex="0"></div>
+<div class="dockBody"><div class="dockTitle">Inspector <button class="hideDock" aria-label="Cerrar inspector">×</button></div>
+<div id="readout"></div>
+<div id="inspectTabs" role="group" aria-label="Herramientas de inspección">
+<button data-page="statsPane">Estadísticas</button><button data-page="measurePane">Medir</button>
+<button data-page="eventsPane">Incidentes</button><button data-page="dataPane">Datos</button></div>
+<div id="statsPane"><div id="pidStats" hidden><div id="controlStats"></div>
 <div class="bar controlFoot"><small id="pidRead"></small><button id="pidWorst">Ir al mayor error ↗</button></div>
 <div id="stepPanel">
 <div class="bar"><h3>Respuesta a escalones</h3><select id="pidStep" aria-label="Cambio de objetivo"></select></div>
 <div class="tools"><output id="stepRead"></output><button id="includeIdle" hidden>Incluir espera</button><button id="stepGo">Ir al cambio</button><button id="stepZoom">Aislar escalón</button></div>
+</div></div><div id="channelStats"></div></div>
+<div id="measurePane" hidden><div id="pinBar" class="tools"><button id="pin">Fijar referencia</button><button id="unpin" hidden>Quitar</button><output id="pinRead">Fija un instante y mueve el cursor para medir el cambio.</output></div>
+<div id="measureBar"><button id="pointA">Fijar A</button><button id="pointB">Fijar B</button><button id="clearAB" hidden>Limpiar</button><output id="measureRead">Elige dos muestras para medir el cambio.</output></div>
+<div id="measureTable" hidden></div>
 </div>
-</div>
-</div>
+<div id="eventsPane" hidden></div><div id="dataPane" hidden></div>
+</div></aside></div>
+<div id="timeDock"><output id="visibleTime"></output>
 <div id="overviewTime">
 <div class="bar"><b id="overviewName"></b><small>Arrastra la ventana o sus extremos</small></div>
 <div id="miniTrack"><canvas id="miniTime" aria-label="Vista general del tramo"></canvas><div id="miniWindow"><span></span><span></span></div><div id="miniCursor"></div></div>
@@ -261,12 +292,11 @@
 <div class="tools"><button id="statePrev" aria-label="Estado anterior">←</button><button id="stateNext" aria-label="Estado siguiente">→</button></div></div>
 <div id="stateLine"><canvas id="stateChart" aria-label="Cambios de estado en el intervalo"></canvas><i></i></div>
 </div>
-<div id="bandKey" class="tools"><button id="eventBack">← Incidente</button><button id="eventForward">Incidente →</button><span class="fault">● Registro</span><span class="stat">● Extremo</span><span class="shift">● Cambio</span><span class="data">● Datos</span></div><div id="rail" aria-label="Incidentes en el intervalo visible"></div>
+<div id="bandKey" class="tools"><button id="eventBack" aria-label="Incidente anterior">← Incidente</button><button id="eventForward" aria-label="Incidente siguiente">Incidente →</button><span class="fault">● Registro</span><span class="stat">● Extremo</span><span class="shift">● Cambio</span><span class="data">● Datos</span></div><div id="rail" aria-label="Incidentes en el intervalo visible"></div>
 <div id="stickyPlayer"><div id="controls"><div class="tools"><button class="primary" id="play">Reproducir</button><button id="repeat" aria-pressed="false" title="Repetir intervalo visible">Repetir</button><select aria-label="Velocidad de reproducción" id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option></select> ×</div>
 <div class="bar"><button id="prev" aria-label="Muestra anterior">←</button><output id="stamp"></output><button id="next" aria-label="Muestra siguiente">→</button></div>
-</div><input id="cursor" type="range" aria-label="Muestra seleccionada" min="0"></div>
-<small>Toca una gráfica para ir a una muestra. Arrastra para recorrer el tiempo. Usa la rueda o pellizca para ajustar el zoom. Las estadísticas corresponden al intervalo visible. En la cancha, toca una ruta para ir a la muestra más cercana.</small>
-<div class="tools exports"><button id="clip">Recorte CSV ↓</button><button id="wpilog">AdvantageScope · WPILOG ↓</button><a href="#guide-export">Qué incluye ↗</a><output id="logStatus" role="status"></output></div>
+</div><input id="cursor" type="range" aria-label="Muestra seleccionada" min="0"></div></div>
+<small class="deskHelp">Toca una gráfica para ir a una muestra. Arrastra para recorrer el tiempo. Usa la rueda o pellizca para ajustar el zoom. Las estadísticas corresponden al intervalo visible. En la cancha, toca una ruta para ir a la muestra más cercana.</small>
 </section>
 <section id="timeline">
 <div class="bar"><h2>Incidentes</h2><select id="kind" aria-label="Filtrar incidentes"><option value="all">Todos</option><option value="fault">Avisos del registro</option><option value="stat">Extremos locales</option><option value="shift">Cambios sostenidos</option><option value="data">Calidad de datos</option></select></div>
@@ -284,8 +314,8 @@
 <button id="save">Publicar CSV</button></div><p id="publishStatus" role="status"></p></details>
 </div>
 <div id="library">
-<div class="bar"><div><b class="eyebrow">DATOS PÚBLICOS</b><h2 id="archiveTitle">Sesiones</h2></div><div class="tools"><a href="/api/files">Índice JSON ↗</a><button id="reload">Actualizar</button></div></div>
-<div id="pools" class="tools" role="group" aria-label="Conjunto de sesiones">
+<div class="bar"><div><b class="eyebrow">DATOS PÚBLICOS</b><h2 id="archiveTitle">Sesiones</h2></div><div class="tools"><a href="/api/files">Índice JSON ↗</a><label for="file" id="anotherCsv">+ Abrir CSV</label><button id="reload">Actualizar</button></div></div>
+<aside id="sessionFilters"><div id="pools" class="tools" role="group" aria-label="Conjunto de sesiones">
 <button data-pool="moving" aria-pressed="true">Movimiento sostenido</button>
 <button data-pool="recent" aria-pressed="false">Últimos 20 TeleOp</button>
 <button data-pool="all" aria-pressed="false">Archivo completo</button>
@@ -298,7 +328,7 @@
 <select id="condition" aria-label="Estado"><option value="">Todos los registros</option><option value="fault">Con avisos fault</option><option value="pose">Con recorrido</option><option value="missing">Sin posición</option></select>
 <select id="sort" aria-label="Ordenar"><option value="date">Más recientes</option><option value="duration">Mayor duración</option><option value="coverage">Mayor cobertura</option><option value="faults">Más avisos</option></select>
 </div>
-<div class="bar"><p role="status" id="count">Cargando sesiones…</p><button id="review" disabled>Selecciona de 2 a 5 para comparar</button></div>
+</aside><div class="bar"><p role="status" id="count">Cargando sesiones…</p><button id="review" disabled>Selecciona de 2 a 5 para comparar</button></div>
 <div class="archiveHead"><span>Selección y sesión</span><span>Duración</span><span>Voltaje mín.</span><span>Cobertura</span><span>Fault</span><span>Acciones</span></div>
 <div id="archive"></div>
 <small>Hora de <span id="clockZone">Ciudad de México</span> según el nombre de archivo. El tiempo en movimiento se estima con desplazamientos del centro del chasis de 4 a 100 in/s en ventanas de 0.25 a 0.5 s, sin cruzar huecos. El trazo muestra los mínimos de voltaje por bloque. «—» indica datos no disponibles. Los CSV nuevos se pueden abrir de inmediato, incluso antes de actualizar sus métricas.</small></div>
@@ -323,7 +353,7 @@
 <li>En la gráfica de <code>hub_v</code> pulsa «Mín». El cursor, el chasis y las otras señales se sitúan en esa misma fila. Acerca la vista y revisa <code>loop_ms</code> antes y después. Una coincidencia temporal no confirma una avería.</li></ol>
 <h3>Conservar la selección</h3><p>La pestaña Análisis aparece cuando hay una sesión abierta. Puedes consultar la guía y regresar sin perder el instante.</p></details>
 <details id="guide-replay"><summary>Replay, señales y referencia</summary>
-<h3>Mover el cursor</h3><p>Elige un par de señales o cambia cada canal por separado. Una línea blanca sigue la muestra actual. Toca una gráfica o usa las flechas junto al tiempo para moverte una lectura. Arrastra para desplazarte o usa Shift al arrastrar para ampliar. «Deshacer» recupera el intervalo anterior. «Repetir» vuelve al principio del intervalo al llegar al final.</p>
+<h3>Mover el cursor</h3><p>Elige un par de señales o cambia cada canal por separado. Una línea blanca sigue la muestra actual. Toca una gráfica o usa las flechas junto al tiempo para moverte una lectura. Arrastra para desplazarte o usa Shift al arrastrar para ampliar. En Señales puedes buscar por nombre o unidad, marcar favoritas y arrastrar un canal sobre su gráfica. El inspector reúne estadísticas, mediciones, incidentes y datos. Las flechas sobre los separadores ajustan el ancho de los paneles. «Deshacer» recupera el intervalo anterior. «Repetir» vuelve al principio del intervalo al llegar al final.</p>
 <h3>Medir cambios</h3><p>Pulsa «Fijar referencia» y mueve el cursor. La línea turquesa y el contorno discontinuo marcan la referencia. Cada Δ resta el valor de referencia al actual. El rumbo usa la diferencia angular más corta. El recorrido suma las distancias entre centros válidos de muestras consecutivas. Se marca como parcial al encontrar huecos. El ruido de posición puede aumentar el resultado.</p>
 <h3>Explorar la cancha</h3><p>«Ruta completa» dibuja el intervalo visible y «Estela de 3 s» muestra el pasado inmediato. Toca un punto a menos de 6 pulgadas del trazo para buscar la muestra más cercana. Si hubo varias pasadas, usa las visitas del mapa para distinguirlas. La barra dorada marca el frente del robot.</p>
 <h3>Leer los estados</h3><p>La banda de estados muestra valores discretos del CSV. Cada cambio o interrupción inicia un tramo. Las flechas saltan al principio de los tramos adyacentes. El gris identifica un valor vacío. «Datos» permite buscar el texto original de cada columna.</p></details>

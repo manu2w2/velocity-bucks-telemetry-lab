@@ -26,7 +26,7 @@ test('overview, markers and incident navigation integrate with the session marku
   const element=()=>Object.assign(new EventTarget(),{
     style:{},classList:{toggle(){}},clientWidth:420,clientHeight:60,
     append(){},replaceChildren(){},remove(){},setAttribute(){},getContext:()=>ctx,
-    insertRow:()=>({insertCell:()=>({})})
+    insertRow:()=>({insertCell:()=>({setAttribute(){}})})
   })
   const ids=new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],element()]))
   const get=id=>ids.get(id)

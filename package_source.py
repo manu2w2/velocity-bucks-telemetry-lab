@@ -13,7 +13,7 @@ catalog.test.js download.js api/files.js public/style.css public/app.js public/d
 public/control.js public/instrument.js public/control.css
 public/robots.js public/java.js public/configure.js public/guide.js public/team.css
 public/banner.js public/studio.js public/studio.css public/wpilog.js
-public/navigation.js public/navigation.css public/gestures.js gestures.test.js navigation.test.js public/plot.js public/plot.css public/favorites.css
+public/desk.js public/desk.css public/navigation.js public/navigation.css public/gestures.js gestures.test.js navigation.test.js public/plot.js public/plot.css public/favorites.css
 public/scope.js public/interval.js public/comparison.js public/diagnostics.js public/lab.css public/lab.js
 public/geometry.js public/overview.js public/movement.js public/library.js
 public/process.js public/worker.js public/biobuzz-dark.webp public/visualizer-license.txt

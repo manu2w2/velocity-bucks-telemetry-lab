@@ -50,7 +50,7 @@ export function timeline(d,jump){
     const button=append($('counts'),'button',label+' · '+n)
     button.className=key
     button.disabled=!n
-    button.onclick=()=>{kind.value=kind.value===key?'all':key;kind.onchange()}
+    button.onclick=()=>{kind.value=kind.value===key?'all':key;kind.dispatchEvent(new Event('change'))}
   }
   const rail=$('rail')
   let visible,start,end

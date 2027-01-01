@@ -1,3 +1,4 @@
+import {workspace} from './desk.js'
 import {configure,activeRobot} from './configure.js'
 import {guide} from './guide.js'
 import {site} from './site.js'
@@ -71,6 +72,7 @@ async function openFile(input,id=null,restore=null){
     if(!restore&&(!id||!location.hash||analysisAnchors.includes(location.hash.slice(1))))
       switchPane(id?(location.hash.slice(1)||(params.has('row')?'scope':'report')):'report')
     else if($('analysisView').hidden)playback.pause()
+    else if(restore)route()
   }catch(e){
     if(ticket===loadId)notify(e.message+(current?' Sigue abierta la sesión anterior.':''))
   }finally{if(ticket===loadId)$('report').removeAttribute('aria-busy')}
@@ -192,6 +194,9 @@ const views=['library','heatmap','comparePanel','analysisView','docs','robots']
 function switchPane(anchor,scroll=true){
   const pane=analysisAnchors.includes(anchor)&&!$('report').hidden?'analysisView':
     anchor.startsWith('guide-')?'docs':['heatmap','comparePanel','docs','robots'].includes(anchor)?anchor:'library'
+  const working=pane==='analysisView'&&['scope','charts','control'].includes(anchor)
+  workspace(working)
+  document.body.dataset.pane=pane
   for(const id of views)$(id).hidden=id!==pane
   for(const link of $('workTabs').children){
     if(link.dataset.pane===pane)link.setAttribute('aria-current','page')
@@ -207,6 +212,7 @@ function switchPane(anchor,scroll=true){
   const chapter=pane==='docs'?openGuide(anchor):null
   if(pane==='robots')$('robotOpen').setAttribute('aria-current','page')
   else $('robotOpen').removeAttribute('aria-current')
+  if(working){window.scrollTo(0,0);return}
   if(scroll){
     const target=['control','charts'].includes(anchor)?$('scope'):$(anchor)
     const dest=pane==='docs'?chapter:target&&$(pane).contains(target)&&!target.hidden?target:$(pane)

@@ -18,8 +18,8 @@ export function instrument(data,cuts,params,actions){
   const inputs={goal:$('pidGoal'),actual:$('pidActual')}
   const weights={},trace=$('pidTrace'),band=$('pidBand'),step=$('pidStep')
   fold($('controlStats'),'Estadísticas de seguimiento')
-  const upper=view($('trackingChart'),'Seguimiento',2,actions.refresh,$('trackingValues'))
-  const lower=view($('effortChart'),'Diagnóstico',3,actions.refresh,$('effortValues'))
+  const upper=view($('trackingChart'),'Seguimiento',4,actions.refresh,$('trackingValues'))
+  const lower=view($('effortChart'),'Diagnóstico',5,actions.refresh,$('effortValues'))
   for(const id of ['trackingChart','effortChart']){
     const canvas=$(id)
     canvas.parentElement.querySelector('.brush')?.remove()
@@ -103,7 +103,7 @@ export function instrument(data,cuts,params,actions){
     const map=mapping(),active=terms.filter(k=>map[k]>=0)
     const notice=$('pidNotice')
     const hide=message=>{
-      $('pidResult').hidden=true
+      $('pidStats').hidden=$('trial').hidden=$('pidResult').hidden=true
       notice.hidden=false
       notice.textContent=message
     }
@@ -116,7 +116,7 @@ export function instrument(data,cuts,params,actions){
     result=tracking(data,cuts,start,end,map,band.valueAsNumber,mask)
     if(!result?.count&&mask)return hide('Sin pares activos en el intervalo. Desmarca «Solo control activo» o amplía el rango.')
     if(!result?.count)return hide('No hay pares de lecturas válidas en este rango. Amplía el intervalo o cambia las señales.')
-    $('pidResult').hidden=false
+    $('pidStats').hidden=$('pidResult').hidden=false
     const {count,tolerance,mae,rmse,bias,inside,peak,steps}=result
     band.placeholder='Auto · '+fmt(tolerance)
     const summary=$('controlStats')

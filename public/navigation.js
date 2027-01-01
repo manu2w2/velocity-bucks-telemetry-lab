@@ -71,7 +71,7 @@ export function navigation({rows,source,analysis,read,move,pause,preview,commit,
     }
   },{signal})
   scope.onkeydown=e=>{
-    if(e.target.matches('input,select,textarea,[contenteditable]')||e.altKey||$('settingsPanel').open)return
+    if(e.target.matches('input,select,textarea,[contenteditable],.grip')||e.altKey||$('settingsPanel').open)return
     const ctrl=e.ctrlKey||e.metaKey
     if(ctrl&&e.key.toLowerCase()==='z')$(e.shiftKey?'redoZoom':'undoZoom').click()
     else if(ctrl)return
@@ -131,11 +131,16 @@ export function navigation({rows,source,analysis,read,move,pause,preview,commit,
     if(table.hidden)return
     const grid=document.createElement('table')
     table.append(grid)
+    const headers=['Señal','Δ B − A','Pendiente / s','Mín','Máx','Media','Desv. est.','Muestras']
     const add=list=>{
       const row=grid.insertRow()
-      for(const value of list)row.insertCell().textContent=value
+      list.forEach((value,i)=>{
+        const cell=row.insertCell()
+        cell.textContent=value
+        if(i&&list!==headers)cell.setAttribute('data-label',headers[i])
+      })
     }
-    add(['Señal','Δ B − A','Pendiente / s','Mín','Máx','Media','Desv. est.','Muestras'])
+    add(headers)
     for(const s of signals())add([s.name,...measure(rows,s.get,a,b,time(b)-time(a)).map(fmt)])
   }
   $('pointA').onclick=()=>{pause();a=read().pos;measurement()}
@@ -152,7 +157,8 @@ export function navigation({rows,source,analysis,read,move,pause,preview,commit,
     $('eventForward').disabled=!filtered.length||pos>=filtered.at(-1).at
   }
   function update(){
-    const {start,end}=read()
+    const {start,end,time}=read()
+    $('visibleTime').textContent=time(start).toFixed(3)+' – '+time(end).toFixed(3)+' s · '+(end-start+1).toLocaleString('es-MX')+' muestras'
     win.classList.toggle('narrow',(globalRatio(end)-globalRatio(start))*track.clientWidth<45)
     win.style.left=pct(globalRatio(start))
     win.style.right=pct(1-globalRatio(end))

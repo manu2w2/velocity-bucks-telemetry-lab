@@ -36,19 +36,19 @@ export function presets(plots,render){
     ['Tiempos de lectura','pinpoint_ms','drive_ms']
   ]
   const options=Array.from(plots[0].select.options)
-  const available=templates.filter(row=>plots.length===2&&row.slice(1).every(name=>options.some(o=>o.text===name)))
+  const available=templates.filter(row=>plots.length===2&&row.slice(1).every(name=>options.some(o=>(o.title||o.text)===name)))
   bar.hidden=!available.length
   for(const [title,...names] of available){
     const button=document.createElement('button')
     button.textContent=title
     button.onclick=()=>{
-      plots.forEach(({select},k)=>select.value=options.find(o=>o.text===names[k]).value)
+      plots.forEach(({select},k)=>select.value=options.find(o=>(o.title||o.text)===names[k]).value)
       render()
     }
     bar.append(button)
   }
   return ()=>available.forEach((row,i)=>{
-    const match=plots.every(({select},k)=>select.selectedOptions[0].text===row[k+1])
+    const match=plots.every(({select},k)=>(select.selectedOptions[0].title||select.selectedOptions[0].text)===row[k+1])
     bar.children[i].setAttribute('aria-pressed',String(match))
   })
 }
