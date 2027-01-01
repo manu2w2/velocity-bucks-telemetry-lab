@@ -1,5 +1,7 @@
 # Telemetry Log 1.0.0
 
+Telemetry Log has its own version number. Telemetry Lab v0.2.0 uses the 1.0.0 library shown below.
+
 Write one UTF-8 CSV per practice session from Java 8. The library has no external dependencies. It runs offline and leaves sensor access, file placement and sampling frequency to your OpMode.
 
 ## Install with Gradle
