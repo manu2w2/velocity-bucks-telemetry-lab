@@ -15,10 +15,8 @@ h3{font:700 23px Rajdhani,sans-serif;text-transform:uppercase;margin:0}
 #rail{position:relative;height:36px;margin:18px 4px;background:repeating-linear-gradient(90deg,#ffffff18 0 1px,#111519 1px 5%)}
 #rail button{position:absolute;border:none;padding:0;min-width:4px;height:8px;border-radius:1px;background:currentColor}
 #rail .fault{top:1px}#rail .stat{top:10px}#rail .shift{top:19px}#rail .data{top:28px}
-#rail button:hover{outline:2px solid white;z-index:1}
 #eventList{max-height:390px;overflow:auto}
-#eventList button{display:grid;grid-template-columns:170px 1fr 210px;width:100%;gap:10px;text-align:left;border:none;border-bottom:1px solid #414548;border-radius:0;background:#181b1e;align-items:center;font-weight:500;overflow-wrap:anywhere}
-#eventList button:hover{background:#38382c}
+#eventList button{display:grid;grid-template-columns:170px 1fr 210px;width:100%;gap:10px;text-align:left;border-radius:4px;align-items:center;font-weight:500;overflow-wrap:anywhere}
 #eventList small{text-align:right}
 #chosen:not(.manual) input{display:none}
 #chosen input{width:115px}
@@ -56,8 +54,8 @@ h3{font:700 23px Rajdhani,sans-serif;text-transform:uppercase;margin:0}
  :is(#replay,#routes) .bar{gap:6px}
  :is(#replay,#routes) :is(button,select){font-size:14px;padding:8px}
 }
-#routeKeys button{font-size:13px;padding:6px 10px;overflow-wrap:anywhere;border-color:currentColor}
-#routeKeys button[aria-pressed=false]{opacity:.55;text-decoration:line-through;border-color:transparent}
+#routeKeys button{font-size:13px;padding:6px 10px;overflow-wrap:anywhere}
+#routeKeys button[aria-pressed=false]{text-decoration:line-through}
 #routeKeys{min-width:0}
 :is(#scale,#multiScale){max-width:760px;margin:12px auto;padding:10px;background:#12161b;border-radius:6px}
 :is(#scale,#multiScale) .bar{gap:4px;font-size:13px}
@@ -153,16 +151,13 @@ h3{font:700 23px Rajdhani,sans-serif;text-transform:uppercase;margin:0}
 #mapFilters{grid-template-columns:1.5fr 1fr 1fr auto}
 #mapFilters select,#pair select{width:100%;min-width:0}
 #mapModes{grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;gap:4px;background:#101418;border-radius:8px;margin-top:10px}
-#mapModes button{padding:8px 4px;background:none;color:#c5cfd7;border-color:transparent;height:100%}
-#mapModes button:hover{color:#ffedaa;background:#262c32}
-#mapModes [aria-pressed=true]{background:#39321c;border-color:var(--gold);color:#ffdf78}
+#mapModes button{padding:8px 4px;height:100%}
 #pair{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);margin-top:12px}
 #pair label,#rangeForm label{display:flex;gap:8px;align-items:center;padding:0;border:0;background:none;min-width:0}
 #pair b{color:var(--gold);font-size:18px}
 #pair label:first-child b,#heatTop button .negative{color:#66dcff}
 #swapPair{font:700 21px/1 sans-serif}
 #mapLink{font:600 14px var(--tech)}
-#heatTop [aria-pressed=true]{border-color:var(--gold);background:#332e1e}
 #heatTop button{gap:8px;text-align:left}
 #heatTop button span{flex-shrink:0}
 #stayPanel{margin-top:16px;padding:12px 16px;color:#ffdf78;background:#302b1e;border-left:3px solid var(--gold);border-radius:4px;font:600 16px var(--tech)}
@@ -179,8 +174,7 @@ h3{font:700 23px Rajdhani,sans-serif;text-transform:uppercase;margin:0}
 .plot .distribution summary{font:600 14px/1.5 var(--tech);color:var(--signal);font-variant-numeric:tabular-nums}
 .plot .distribution output{display:block;margin:8px 0;color:white;font:500 14px var(--tech);overflow-wrap:anywhere}
 .distribution .bars{display:flex;gap:3px;height:76px;margin:12px 0 4px}
-.distribution .bars button{flex:1;min-width:0;min-height:0;padding:0;height:100%;border:0;border-radius:2px;background:linear-gradient(to top,var(--signal) var(--level),#262d34 var(--level))}
-.distribution .bars button:is(:hover:not(:disabled),[aria-pressed=true]){outline:2px solid white;outline-offset:-1px}
+.distribution .bars button{flex:1;min-width:0;min-height:0;padding:0;height:100%;border:0;border-radius:2px;background:linear-gradient(to top,var(--signal) var(--level),var(--raised) var(--level))}
 @media(max-width:850px){
  #mapFilters,#mapModes{grid-template-columns:repeat(2,minmax(0,1fr))}
  #mapModes button,#mapFilters .startOption{font-size:14px}

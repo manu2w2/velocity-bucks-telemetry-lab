@@ -57,7 +57,7 @@ export function analyze(csv,config=site){
     throw Error('El encabezado necesita nombres de columna únicos y no vacíos (máximo 256).')
   if(lines.length*names.length>5000000)throw Error('Demasiadas celdas. Divide la sesión en dos CSV.')
   const t=['seconds','tiempo_sesion_s','tiempo_s'].map(k=>names.indexOf(k)).find(i=>i>=0)
-  if(t===undefined)throw Error('Falta la columna de tiempo del robot.')
+  if(t===undefined)throw Error('No encontramos el tiempo. Usa una columna en segundos llamada seconds, tiempo_sesion_s o tiempo_s.')
   const v=names.indexOf('hub_v'),l=names.indexOf('loop_ms'),trial=names.indexOf('ensayo')
   const factors=names.map((name,i)=>i===t?config.timeScale:
     ['pivot_x_in','pivot_y_in','center_x_in','center_y_in'].includes(name)?config.positionScale:name==='heading_deg'?config.headingScale:1)

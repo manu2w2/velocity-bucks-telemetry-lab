@@ -24,10 +24,11 @@ $('referenceRuns').textContent=site.historyRuns
 $('referenceNote').hidden=!site.historyRuns
 $('clockZone').textContent=site.zone==='America/Mexico_City'?'Ciudad de México':site.zone
 if(['localhost','127.0.0.1'].includes(location.hostname)&&location.port==='4173'){
+  $('labBrand').classList.add('demo')
   $('brandNumber').textContent='DEMO · 2 CSV SINTÉTICOS'
   $('brandIntro').textContent=site.name+' con registros simulados'
 }
-const brand=document.querySelector('header a')
+const brand=$('labBrand')
 brand.setAttribute('aria-label',site.name+' · Inicio')
 if(site.logo){
   brand.querySelector('img').src=site.logo
@@ -40,7 +41,19 @@ const generalMap=overview()
 const archive=library(id=>compare.toggle(id),saveCSV,files=>compare.update(files))
 const compare=setup(retrieve,session,archive.sync)
 let current,data,playback,loadId=0,publicId
-const notify=text=>{$('msg').textContent=text}
+let noticeTimer
+function notify(text,temporary=false){
+  clearTimeout(noticeTimer)
+  $('msg').textContent=text
+  if(text&&!temporary&&!$('report').hidden){
+    const close=document.createElement('button')
+    close.textContent='×'
+    close.setAttribute('aria-label','Cerrar aviso')
+    close.onclick=()=>notify('')
+    $('msg').append(close)
+  }
+  if(temporary)noticeTimer=setTimeout(()=>notify(''),5500)
+}
 async function openFile(input,id=null,restore=null){
   const ticket=++loadId
   notify('Leyendo sesión…')
@@ -60,21 +73,34 @@ async function openFile(input,id=null,restore=null){
     $('copy').hidden=$('viewLink').hidden=!id
     $('sessionTag').textContent=id?'ARCHIVO PÚBLICO · '+(sessionInfo(file.name).stamp||'CSV'):'ANÁLISIS LOCAL'
     $('name').textContent=file.name
+    const info=sessionInfo(file.name)
+    $('deskName').textContent=info.date?'TeleOp · '+info.label:file.name
+    $('deskName').title=file.name
+    $('deskMeta').textContent=(info.date?info.stamp.split(' ').slice(0,2).join(' ')+' · ':'')+profile(data).span.toFixed(2)+' s'
     $('report').hidden=false
     $('cloud').hidden=!site.publicUploads||Boolean(id)||!!data.skipped||!data.stats.some(s=>s.i!==data.t&&s.count)
     $('key').value=''
     $('publishStatus').textContent=''
-    if(!restore&&(!id||!location.hash||analysisAnchors.includes(location.hash.slice(1))))switchPane('report',false)
+    const opening=!restore&&(!id||!location.hash||analysisAnchors.includes(location.hash.slice(1)))
+    if(opening)switchPane('report',false)
     dashboard(data)
     playback=show(data,download,restore||(id?params:null))
+    for(const link of $('reportLinks').querySelectorAll('a')){
+      const mode=link.hash.slice(1)
+      if(['scope','charts','control'].includes(mode)){
+        link.hidden=playback.initial==='report'||mode==='scope'&&!profile(data).valid
+      }
+    }
     if(id&&!restore)archive.remember(id)
-    notify(data.skipped?data.skipped+' filas omitidas. Revisa el formato antes de publicar.':'')
-    if(!restore&&(!id||!location.hash||analysisAnchors.includes(location.hash.slice(1))))
-      switchPane(id?(location.hash.slice(1)||(params.has('row')?'scope':'report')):'report')
-    else if($('analysisView').hidden)playback.pause()
+    notify([data.skipped?data.skipped+' filas omitidas. Revisa el formato antes de publicar.':'',playback.warning].filter(Boolean).join(' '))
+    if(opening){
+      const anchor=location.hash.slice(1)||playback.initial
+      if(!location.hash)history.replaceState(null,'','#'+anchor)
+      switchPane(anchor)
+    }else if($('analysisView').hidden)playback.pause()
     else if(restore)route()
   }catch(e){
-    if(ticket===loadId)notify(e.message+(current?' Sigue abierta la sesión anterior.':''))
+    if(ticket===loadId)notify(e.message+(current?' Sigue abierta la sesión '+current.name+'.':''))
   }finally{if(ticket===loadId)$('report').removeAttribute('aria-busy')}
 }
 $('file').onchange=e=>{if(e.target.files.length)openFile(e.target.files[0]);e.target.value=''}
@@ -87,7 +113,7 @@ $('viewLink').onclick=$('copy').onclick=async()=>{
   url.searchParams.set('session',publicId)
   for(const [k,v] of Object.entries(playback.state()))url.searchParams.set(k,v)
   url.hash=playback.mode()
-  try{await navigator.clipboard.writeText(url.href);notify('Enlace al instante copiado.')}
+  try{await navigator.clipboard.writeText(url.href);notify('Enlace al instante copiado.',true)}
   catch{window.prompt('Copia este enlace al instante seleccionado',url.href)}
 }
 function download(blob,name){
@@ -194,6 +220,8 @@ const views=['library','heatmap','comparePanel','analysisView','docs','robots']
 function switchPane(anchor,scroll=true){
   const pane=analysisAnchors.includes(anchor)&&!$('report').hidden?'analysisView':
     anchor.startsWith('guide-')?'docs':['heatmap','comparePanel','docs','robots'].includes(anchor)?anchor:'library'
+  if(playback?.initial==='report'&&['scope','charts','control'].includes(anchor))anchor='report'
+  else if(anchor==='scope'&&data&&!profile(data).valid)anchor='charts'
   const working=pane==='analysisView'&&['scope','charts','control'].includes(anchor)
   workspace(working)
   document.body.dataset.pane=pane
@@ -205,6 +233,7 @@ function switchPane(anchor,scroll=true){
   if(pane==='analysisView'){
     if(anchor==='inspect')$('inspect').open=true
     if(['scope','charts','control'].includes(anchor))playback?.setMode(anchor)
+    if(!working)playback?.pause()
     playback?.redraw()
   }else playback?.pause()
   if(pane==='comparePanel')compare.draw()
@@ -223,7 +252,7 @@ function route(){
   const anchor=location.hash.slice(1)
   if(anchor==='main')return
   if(!anchor){
-    switchPane(current?'report':'library',false)
+    switchPane(current?playback?.mode()||'report':'library',false)
     return
   }
   if(analysisAnchors.includes(anchor)&&$('report').hidden&&session)return

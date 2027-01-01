@@ -1,5 +1,18 @@
 /* Team palette and editorial type scale */
-:root{--gold:#d0b549;--muted:#b6bcc0;--line:#aeb3b83a;--panel:#292929;--base:#222;--deep:#1a1a1a;--display:Rajdhani,system-ui,sans-serif}
+/* VelocityBucks/src/app.css. site.accent overrides the brand gold for forks. */
+:root{
+  --gold:#d0b549;
+  --gold-light:#f1e5ae;
+  --white:#fff;
+  --steel:#aeb3b8;
+  --muted:var(--steel);
+  --base:#222;
+  --deep:#1a1a1a;
+  --panel:#292929;
+  --raised:color-mix(in srgb,var(--base),var(--steel) 12%);
+  --line:rgb(174 179 184 / 16%);
+  --display:Rajdhani,system-ui,sans-serif;
+}
 body{background:var(--base);color:#fff;max-width:1440px}
 header{min-height:72px}
 header img{width:40px;height:40px;object-fit:cover;clip-path:polygon(0 0,96% 0,100% 4%,100% 100%,4% 100%,0 96%)}
@@ -15,16 +28,14 @@ header .manual{font:600 14px var(--tech);color:#fff;letter-spacing:.04em}
 .hero{background:radial-gradient(ellipse at 90% 110%,#b6993526,transparent 46%),linear-gradient(112deg,#303030,#1b1b1b 65%);border-color:var(--line)}
 .eyebrow{letter-spacing:.15em;color:var(--gold)}
 h2,h3{font-family:var(--display);letter-spacing:.045em}
-button,input,select,label,textarea{background:#303030;border-color:#aeb3b850;border-radius:4px}
+input,select,label,textarea{background:var(--raised);border-color:var(--line);border-radius:4px}
 section,details,.chapters details,#metrics{border-radius:6px}
-.primary,#runCompare,#review:enabled{font:700 14px var(--tech);letter-spacing:.035em;color:#191919;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));border-radius:0}
-:is(.primary,#runCompare,#review):focus-visible{clip-path:none}
+.primary,#runCompare,#review:enabled{font:700 14px var(--tech);letter-spacing:.035em;color:var(--base)}
 #filters>*,.archiveHead,#metrics>div{background:var(--panel)}
 #metrics{background:var(--line)}
 #filters input,#filters select{padding-inline:12px}
-#pinBar,.heatFocus,#mapModes,#stateTrack,.plot .distribution,#rail,#eventList button{background-color:#1b1b1b}
+#pinBar,.heatFocus,#mapModes,#stateTrack,.plot .distribution,#rail{background-color:var(--deep)}
 .record:not(:has(:checked)):hover{background:#2b2b2b}
-#eventList button:hover{background:#363326}
 #robots{margin:0;padding:0;border:0;background:transparent}
 #robots p{max-width:88ch}
 #robots .robotActions{padding:16px 0;margin:10px 0;border-block:1px solid var(--line)}
@@ -44,7 +55,7 @@ section,details,.chapters details,#metrics{border-radius:6px}
 #robotForm .include{display:flex;align-items:center;gap:9px;cursor:pointer}
 #robotForm [type=checkbox]{width:20px;height:20px;min-height:0;margin:0}
 #robotForm label:focus-within{outline:none}
-#robotForm input:focus-visible,#robotForm textarea:focus-visible{outline:2px solid #84deda}
+#robotForm input:focus-visible,#robotForm textarea:focus-visible{outline:2px solid var(--gold)}
 .saveTools{border-top:1px solid var(--line);padding:20px 0}
 #profileMessage{flex-basis:100%;color:#f1e5ae}
 .profileLine{margin:14px 0 8px}

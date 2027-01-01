@@ -29,7 +29,7 @@ export function sessionInfo(name){
   return {date,side,stamp:date?mx.format(date):'',label:side==='blue'?'Azul':side==='red'?'Roja':'CSV'}
 }
 export function library(toggle,save,updateComparison){
-  let entries=[],selected=[],pool=[],recentIds=new Set(),mode='moving'
+  let entries=[],selected=[],pool=[],recentIds=new Set(),mode='all'
   // Keep public identifiers only. Blocked storage falls back to the current tab.
   const prefix='telemetry:'+site.number+':'
   function read(key){
@@ -54,12 +54,6 @@ export function library(toggle,save,updateComparison){
     write('opened',opened)
     if(mode==='opened')switchPool(mode)
   }
-  for(const [key,label] of [['favorites','★ Favoritas'],['opened','Abiertas recientemente']]){
-    const button=element('button',label)
-    button.dataset.pool=key
-    button.setAttribute('aria-pressed','false')
-    $('pools').append(button)
-  }
   const byOpening=new Option('Última apertura','opened')
   byOpening.hidden=true
   $('sort').add(byOpening)
@@ -68,7 +62,9 @@ export function library(toggle,save,updateComparison){
     if(value==='opened'&&mode!==value)$('sort').value='opened'
     if(value!=='opened'&&$('sort').value==='opened')$('sort').value='date'
     mode=value
-    for(const button of $('pools').children)button.setAttribute('aria-pressed',String(button.dataset.pool===mode))
+    $('pools').value=mode
+    $('favorites').setAttribute('aria-pressed',String(mode==='favorites'))
+    $('search').placeholder=mode==='all'?'Buscar en todo el archivo por nombre o fecha':'Buscar en '+$('pools').selectedOptions[0].text.toLowerCase()
     $('poolNote').hidden=mode!=='moving'
     pool=entries.filter(e=>{
       if(mode==='favorites')return favorites.has(e.id)
@@ -78,13 +74,12 @@ export function library(toggle,save,updateComparison){
     updateComparison(pool.map(e=>e.id))
     filter()
   }
-  for(const button of $('pools').children)button.onclick=()=>{
-    for(const id of ['search','side','condition'])$(id).value=''
-    switchPool(button.dataset.pool)
-  }
+  $('pools').onchange=e=>switchPool(e.target.value)
+  $('favorites').onclick=()=>switchPool(mode==='favorites'?'all':'favorites')
   function sync(ids){
     selected=ids
     $('selection').textContent=ids.length?'('+ids.length+')':''
+    $('review').hidden=!ids.length
     $('review').disabled=ids.length<2
     $('review').textContent=ids.length?'Comparar selección ('+ids.length+'/5)':'Selecciona de 2 a 5 para comparar'
     for(const e of entries){
@@ -105,13 +100,20 @@ export function library(toggle,save,updateComparison){
     const score=e=>key==='opened'?-opened.indexOf(e.id):key==='date'?e.date:e.stats?.[key]??-1
     matches.sort((a,b)=>score(b)-score(a)||b.date-a.date)
     $('archive').replaceChildren(...matches.map(e=>e.row))
-    $('count').textContent=mode==='moving'&&!side&&!condition&&!needle?matches.length+' de los últimos '+recentIds.size+' TeleOp con movimiento sostenido':matches.length+' de '+pool.length+' registros'
+    $('count').textContent=matches.length===entries.length?'Explora '+matches.length+' registros de '+site.name:'Mostrando '+matches.length+' de '+entries.length+' registros'
     if(!matches.length){
       const clear=element('button',pool.length?'Restablecer filtros':'Ver archivo completo')
       clear.onclick=()=>{for(const id of ['search','side','condition'])$(id).value='';if(pool.length)filter();else switchPool('all')}
       const empty=mode==='favorites'?'Usa la estrella de una sesión para guardarla aquí.':
         mode==='opened'?'Aquí aparecerán las últimas 20 sesiones públicas que abras en este navegador.':null
-      $('archive').append(element('p',(!pool.length&&empty)||'No se encontraron coincidencias.'),clear)
+      $('archive').append(element('p',(!pool.length&&empty)||'No se encontraron coincidencias.'))
+      if(mode!=='all'){
+        const all=element('button','Buscar en todo el archivo')
+        all.onclick=()=>{switchPool('all');$('search').focus()}
+        $('archive').append(all)
+        clear.textContent='Restablecer filtros'
+      }
+      $('archive').append(clear)
     }
   }
   for(const id of ['search','side','condition','sort'])$(id).oninput=filter
@@ -130,7 +132,7 @@ export function library(toggle,save,updateComparison){
       const link=element('a',null,'recordName')
       link.href=href
       link.append(element('b',label),element('span',stamp||'Registro adicional'),element('small',name))
-      if(stats?.active!=null)link.append(element('small',stats.pose?stats.active+' s en movimiento':'Sin posición','activity'))
+      link.title=stamp||name
       const identity=element('div',null,'identity')
       const star=element('button',null,'favorite')
       star.setAttribute('aria-label','Favorita · '+name)
@@ -149,7 +151,7 @@ export function library(toggle,save,updateComparison){
         if(mode==='favorites'){
           const next=row.nextElementSibling||row.previousElementSibling
           switchPool(mode)
-          ;(next?.querySelector('.favorite')||$('pools').querySelector('[data-pool=favorites]')).focus()
+          ;(next?.querySelector('.favorite')||$('favorites')).focus()
         }
       }
       identity.append(box,star,link)
@@ -161,13 +163,14 @@ export function library(toggle,save,updateComparison){
         return item
       }
       const secs=stats?.duration
-      stat('Duración',secs==null?'—':secs<10?secs.toFixed(2)+' s':Math.floor(secs/60)+':'+String(Math.floor(secs%60)).padStart(2,'0'))
-      const volts=stat('Mín. hub',stats?.minimum==null?'—':stats.minimum.toFixed(2)+' V')
+      stat('Duración',secs==null?'—':secs.toFixed(secs<10?2:1)+' s')
+      stat('Movimiento',stats?.active==null||!stats.pose?'—':stats.active+' s')
+      stat('Cobertura',stats?.coverage==null?'—':stats.coverage.toFixed(1)+' %')
+      const volts=stat('Hub mín.',stats?.minimum==null?'—':stats.minimum.toFixed(2)+' V')
       if(stats?.volts)volts.append(spark(stats.volts))
-      stat('Cobertura',stats?.coverage==null?'—':stats.coverage+' %')
-      stat('Fault',stats?.faults??'—').classList.toggle('fault',stats?.faults>0)
+      stat('Avisos',stats?.faults??'—').classList.toggle('fault',stats?.faults>0)
       const actions=element('div',null,'tools')
-      const open=element('a','Abrir ↗'),csv=element('button','CSV ↓'),gz=element('a','GZIP')
+      const open=element('a','Abrir →'),csv=element('button','CSV ↓'),gz=element('a','GZIP')
       open.href=href
       csv.onclick=()=>save(id,name,csv)
       gz.href='/api/files?id='+encodeURIComponent(id)

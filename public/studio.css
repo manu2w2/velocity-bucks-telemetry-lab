@@ -7,7 +7,7 @@ header .manual:hover,#reportLinks a:hover{color:var(--gold)}
 #previewLink{display:block;color:inherit}
 #exampleCaption{pointer-events:none}
 #workTabs{position:sticky;top:0;z-index:10;justify-content:flex-start;gap:clamp(16px,3vw,46px);background:#101316fa;border-bottom:1px solid var(--line);margin-bottom:24px}
-#workTabs a{display:flex;align-items:center;gap:5px;text-decoration:none;min-height:55px;font-size:16px;color:#b8c3cd;border-bottom:3px solid transparent;padding-inline:2px;white-space:nowrap}
+#workTabs a{display:flex;align-items:center;gap:5px;text-decoration:none;min-height:55px;font-size:16px;color:var(--steel);border-bottom:3px solid transparent;padding-inline:2px;white-space:nowrap}
 #workTabs a:hover{color:white;text-decoration:none;border-color:#626b74}
 #workTabs a[aria-current]{color:var(--gold);border-color:currentColor}
 #workTabs a:last-child{margin-left:auto}
@@ -17,9 +17,9 @@ header .manual:hover,#reportLinks a:hover{color:var(--gold)}
 #poolNote{max-width:86ch}
 #filters{margin:14px 0 6px}
 #count{margin:5px 0}
-.archiveHead{background:#191e23;padding:12px;border-block:1px solid var(--line);font-size:11px}
+.archiveHead{background:var(--panel);padding:12px;border-block:1px solid var(--line);font-size:11px}
 .record{padding:14px 12px}
-.record:not(:has(:checked)):hover{background:#191e23}
+.record:not(:has(:checked)):hover{background:var(--panel)}
 .recordName .activity{color:#a3d5c2}
 #reportLinks{gap:20px;margin:0 0 16px}
 #reportLinks a,.guideLink{font:600 14px var(--tech);text-decoration:none}
@@ -47,7 +47,6 @@ header .manual:hover,#reportLinks a:hover{color:var(--gold)}
 #stateLine i{position:absolute;width:2px;top:-2px;bottom:-2px;background:#fff;box-shadow:0 0 0 1px #101418;pointer-events:none}
 #presetBar{gap:6px;border-top:1px solid var(--line);padding:16px 0 0;margin-top:14px}
 #presetBar button{font-size:14px}
-#presetBar button[aria-pressed=true],#repeat[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#332e1c}
 #pinBar{margin:12px 0 20px;padding:10px;background:#12181c;border-left:3px solid #70d9e5;border-radius:4px}
 #pinBar button{font-size:14px}
 #pinRead{flex:1 1 250px}
@@ -62,7 +61,7 @@ header .manual:hover,#reportLinks a:hover{color:var(--gold)}
 #guideSearch{margin:0;font-size:16px}
 #guideCount{color:var(--muted);font-size:14px}
 #docs aside h3{font-size:19px;margin-top:18px}
-.chapters details{padding:0 22px;margin:0 0 10px;border-radius:7px;background:#191e23}
+.chapters details{padding:0 22px;margin:0 0 10px;border-radius:7px;background:var(--panel)}
 .chapters summary{font-size:18px;line-height:1.5;color:#edf1f4;padding:18px 0}
 .chapters details[open]{border-color:#6b6041;padding-bottom:12px}
 .chapters details[open] summary{border-bottom:1px solid var(--line);color:var(--gold)}

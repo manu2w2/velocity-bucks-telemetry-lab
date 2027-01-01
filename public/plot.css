@@ -5,13 +5,12 @@
 #scope.chartsOnly #plots .plot .graph canvas{height:var(--chart-height,clamp(235px,34vh,420px))}
 #scope .traceKey{gap:6px}
 #scope .traceKey button{
-  background:var(--deep);border:1px solid var(--line);padding:5px 9px;min-height:32px;
+  padding:5px 9px;min-height:32px;
   display:inline-flex;align-items:center;gap:7px;font:600 14px var(--tech);text-transform:none
 }
-#scope .traceKey button:hover{border-color:currentColor}
 #scope .traceKey button::before{content:'';width:14px;border-top:2px solid currentColor}
 #scope .traceKey button:first-child:not(:last-child)::before{border-top-style:dashed}
-#scope .traceKey button[aria-pressed=false]{opacity:.68;text-decoration:line-through}
+#scope .traceKey button[aria-pressed=false]{text-decoration:line-through}
 #plots .traceKey b{display:none}
 #plots .bar strong{margin-left:auto}
 #scope .plotStats{background:none;border:0;padding:0;margin:6px 0}

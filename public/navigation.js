@@ -158,7 +158,7 @@ export function navigation({rows,source,analysis,read,move,pause,preview,commit,
   }
   function update(){
     const {start,end,time}=read()
-    $('visibleTime').textContent=time(start).toFixed(3)+' – '+time(end).toFixed(3)+' s · '+(end-start+1).toLocaleString('es-MX')+' muestras'
+    $('visibleTime').textContent=time(start).toFixed(2)+' – '+time(end).toFixed(2)+' s · '+(end-start+1).toLocaleString('es-MX')+' muestras'
     win.classList.toggle('narrow',(globalRatio(end)-globalRatio(start))*track.clientWidth<45)
     win.style.left=pct(globalRatio(start))
     win.style.right=pct(1-globalRatio(end))
@@ -174,8 +174,8 @@ export function navigation({rows,source,analysis,read,move,pause,preview,commit,
     if(!w||cache===key)return
     cache=key
     $('overviewName').textContent='Tramo completo · '+(s?.name||'Tiempo')
-    $('miniFirst').textContent=fmt(time(first))+' s'
-    $('miniLast').textContent=fmt(time(last))+' s'
+    $('miniFirst').textContent=time(first).toFixed(2)+' s'
+    $('miniLast').textContent=time(last).toFixed(2)+' s'
     mini.width=w;mini.height=h
     const ctx=mini.getContext('2d')
     if(s){

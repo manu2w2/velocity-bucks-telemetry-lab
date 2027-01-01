@@ -11,6 +11,7 @@ site.example.js FORK.md package.json package-lock.json
 package_source.py vercel.json preview.js data.test.js api.test.js history.test.js
 catalog.test.js download.js api/files.js public/style.css public/app.js public/data.js
 public/control.js public/instrument.js public/control.css
+public/recommendations.js public/workspace.css recommendations.test.js
 public/robots.js public/java.js public/configure.js public/guide.js public/team.css
 public/banner.js public/studio.js public/studio.css public/wpilog.js
 public/desk.js public/desk.css public/navigation.js public/navigation.css public/gestures.js gestures.test.js navigation.test.js public/plot.js public/plot.css public/favorites.css

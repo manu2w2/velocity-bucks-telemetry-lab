@@ -25,6 +25,7 @@ export function featured(ids,metrics){
 export function banner(ids,metrics){
   const $=id=>document.getElementById(id)
   const id=featured(ids,metrics)
+  $('featured').hidden=!id
   if(!id)return
   const name=id.slice(51,-3),m=metrics[id]
   const path=$('routeArt')
@@ -35,10 +36,10 @@ export function banner(ids,metrics){
   $('endPoint').setAttribute('cy',end.y)
   const s=Math.round(m.duration),duration=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
   const side=name.startsWith('teleop-red-')?'Roja':name.startsWith('teleop-blue-')?'Azul':'CSV'
-  $('exampleCaption').textContent=side+'  /  '+duration
+  $('exampleCaption').textContent=side+' · '+Math.floor(s/60)+' min '+s%60+' s'
   $('exampleCaption').style.borderColor=side==='Azul'?'#62bdff':side==='Roja'?'#ff6765':site.accent
   $('example').hidden=false
-  $('example').textContent='Abrir sesión de '+duration+' ↗'
+  $('example').textContent='Abrir Replay →'
   $('example').href=$('previewLink').href='?session='+encodeURIComponent(id)+'&view=route#scope'
   $('quickViews').hidden=false
   $('quickCharts').href='?session='+encodeURIComponent(id)+'#charts'

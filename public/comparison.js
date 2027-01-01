@@ -1,3 +1,5 @@
+import {label} from './desk.js'
+import {recommendedComparison,restoreChannels} from './recommendations.js'
 import {activeRobot,robots} from './configure.js'
 import {grouped} from './studio.js'
 import {field} from './lab.js'
@@ -36,7 +38,9 @@ export function setup(retrieve,session,onSelection){
     frame=0
     $('multiPlay').textContent='Reproducir'
   }
+  const manual=[null,null]
   function reset(){
+    manual.fill(null)
     pause()
     loaded=null
     version++
@@ -131,16 +135,21 @@ export function setup(retrieve,session,onSelection){
       pause()
       const mode=$('mode').value
       const ranges=chosen.map(o=>[Number(o.range?.[0]||0),Number(o.range?.[1]||Infinity)])
-      const previous=signal.selectedOptions[0]?.text
       active=compare(sets,mode,$('weight').value==='time',ranges)
       const options=active.channels.map(({name},i)=>[name,i])
-      grouped(signal,options,activeRobot())
-      signal.value=Math.max(0,active.channels.findIndex(c=>c.name===(previous||'hub_v')))
-      const oldSecond=second.selectedOptions[0]?.text
-      grouped(second,options,activeRobot())
-      const candidate=active.channels.findIndex(c=>c.name===(oldSecond||'loop_ms'))
-      second.value=candidate>=0?candidate:Math.min(1,active.channels.length-1)
-      second.parentElement.hidden=active.channels.length<2
+      const defaults=recommendedComparison(active)
+      if(!defaults.length)throw Error('No hay señales comunes para graficar además del tiempo y los identificadores.')
+      const {channels}=restoreChannels(options.map(([name])=>name),defaults,manual)
+      for(const [i,select] of [signal,second].entries()){
+        grouped(select,options,activeRobot())
+        for(const option of select.options){
+          option.title=option.text
+          option.text=label(option.title)
+        }
+        select.value=Math.max(0,active.channels.findIndex(c=>c.name===channels[i]))
+        select.title=select.selectedOptions[0].title
+      }
+      second.parentElement.hidden=defaults.length<2&&!manual[1]
       routeMode.options.length=2
       routeMode.value='full'
       panel.classList.remove('wide')
@@ -166,7 +175,7 @@ export function setup(retrieve,session,onSelection){
       $('routeKeys').replaceChildren()
       active.series.forEach((d,k)=>{
         const key=add($('routeKeys'),'button',letter(k)+' · '+d.name.replace('teleop-','').replace('.csv',''))
-        key.style.color=colors[k]
+        key.style.setProperty('--series-color',colors[k])
         key.disabled=!d.points.slice(d.begin,d.end+1).some(Boolean)
         if(key.disabled)key.textContent+=' · Sin posición'
         if(!key.disabled)routeMode.add(new Option('Permanencia · '+letter(k),'heat'+k))
@@ -200,7 +209,7 @@ export function setup(retrieve,session,onSelection){
     const w=canvas.clientWidth,h=canvas.clientHeight,dpr=devicePixelRatio
     canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr)
     const min=Math.min(...summaries.map(s=>s.min)),max=Math.max(...summaries.map(s=>s.max))
-    ctx.fillStyle='#ccc';ctx.font='11px monospace'
+    ctx.fillStyle='#ccc';ctx.font='12px monospace'
     for(let j=0;j<5;j++){
       const y=12+j*(h-44)/4
       if(max!==min||j===2)ctx.fillText(fmt(max-(max-min)*j/4),0,y+3,62)
@@ -257,7 +266,7 @@ export function setup(retrieve,session,onSelection){
     const tracks=[]
     const heat=routeMode.value.startsWith('heat')
     $('multiScale').hidden=!heat
-    $('multiTime').textContent=fmt(time)+(active.mode==='percent'?' %':' s')
+    $('multiTime').textContent=time.toFixed(2)+(active.mode==='percent'?' %':' s')
     for(const [,canvas,marker,read] of plots){
       marker.style.left=(68+fraction*(canvas.clientWidth-80))+'px'
       read.replaceChildren()
@@ -327,7 +336,11 @@ export function setup(retrieve,session,onSelection){
       point.value=point.max*(e.offsetX-68)/(canvas.clientWidth-80)
       mark()
     }
-    select.onchange=draw
+    select.onchange=()=>{
+      select.title=select.selectedOptions[0].title
+      manual[select===signal?0:1]=select.title
+      draw()
+    }
     new ResizeObserver(draw).observe(canvas)
   }
   new ResizeObserver(mark).observe($('multiField'))

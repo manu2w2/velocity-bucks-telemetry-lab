@@ -6,8 +6,6 @@
 #modeBar{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .viewSwitch{display:inline-flex;background:var(--deep);padding:4px;border-radius:5px;border:1px solid var(--line)}
 .viewSwitch a{display:grid;place-items:center;padding:9px 18px;min-height:38px;color:#dfe2e3;font:600 15px var(--tech);border-radius:3px;text-align:center;text-decoration:none}
-.viewSwitch a:hover{color:#fff;background:#3c3b36}
-.viewSwitch a[aria-current],#compareMap[aria-pressed=true]{background:var(--gold);color:#191919;font-weight:700}
 #scope.chartsOnly .workspace,#scope.chartsOnly #plots,#comparison.signalsOnly #comparePlots{display:block}
 #scope.chartsOnly #plots .graph canvas,#comparison.signalsOnly #comparePlots .graph canvas{height:clamp(210px,31vh,380px)}
 #scope.chartsOnly .plot .graph,#comparison.signalsOnly .plot .graph{background:var(--deep);border-radius:4px}
@@ -16,7 +14,7 @@
 .controlIntro{border-top:1px solid var(--line);padding:14px 0}
 #control label{display:grid;gap:5px;min-width:0;min-height:auto;background:none;border:0;padding:0;font:600 14px var(--tech);color:#d2d7da}
 #control label:focus-within{outline:0}
-#control :is(select,input):focus-visible{outline:2px solid #6ae2d8}
+#control :is(select,input):focus-visible{outline:2px solid var(--gold)}
 #trackingInputs,#effortInputs{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(125px,.43fr);margin-bottom:8px}
 #control label :is(select,input){width:100%;min-width:0;font-weight:500}
 #control #pidActiveFilter{display:flex;align-items:center;gap:8px;min-height:34px;color:#efdc97}

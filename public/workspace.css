@@ -1,0 +1,475 @@
+:root{--gutter:clamp(12px,1.8vw,36px)}
+body:not(.working){padding-inline:var(--gutter)}
+.skip:focus{z-index:20}
+#workTabs{margin:0 calc(-1 * var(--gutter)) 24px;padding:0 var(--gutter);gap:clamp(16px,2.2vw,40px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;background:var(--base)}
+.working #workTabs{position:static;margin:0}
+#workTabs a{font-size:15px;min-height:57px;letter-spacing:0}
+#workTabs a:focus-visible{outline-offset:-4px}
+#workTabs a:last-child{margin-left:0}
+#workTabs #labBrand{gap:11px;margin-right:1.6vw}
+#labBrand img{width:32px;height:32px;object-fit:contain}
+#labBrand b{font:700 18px var(--display);letter-spacing:.06em;color:var(--steel)}
+#workTabs #brandNumber,#workTabs #robotLabel{display:none}
+#workTabs #robotOpen{margin-left:auto}
+#workTabs #brandName{font-size:19px}
+#msg:not(:empty){font:600 14px var(--tech);max-width:95vw}
+.working #msg:not(:empty){top:auto;bottom:105px;max-width:min(720px,95vw);width:max-content;box-shadow:0 3px 16px #0006}
+#msg button{pointer-events:auto;min-height:28px;padding:0 8px;margin-left:12px;font-size:18px}
+
+/* Public session browser */
+#library{max-width:1660px;margin:0 auto 28px;padding-inline:1.85vw}
+#library #drop{justify-content:space-between;margin:0 0 24px;gap:12px}
+#library h1{font:700 42px/1.15 var(--display);letter-spacing:-.02em;margin:6px 0;color:var(--white);text-transform:none}
+#drop p,#drop #count{margin:0;font:500 15px/1.5 Montserrat,sans-serif;color:var(--steel)}
+#drop .tools>:is(button,label){padding:8px 16px;font:700 15px var(--tech);border-radius:5px}
+#library #filters{display:grid;grid-template-columns:minmax(265px,1fr) 198px 115px 153px 123px 170px;gap:14px;margin:0 0 16px}
+#library #filters>*{font:600 15px var(--tech);min-height:42px;padding:7px 10px}
+#library #filters #sort{background-color:var(--base);border-color:transparent}
+#library #filters #sort:focus-visible,#library #filters #sort:hover{border-color:var(--line)}
+#featured{display:flex;align-items:center;gap:14px;background:var(--panel);border-left:3px solid var(--gold);min-height:40px;padding:4px 20px;font:700 15px var(--tech)}
+#featured #preview{display:flex;align-items:center;position:static;transform:none;margin:0;width:auto;gap:8px}
+#featured #previewLink{width:29px}
+#featured #preview svg{box-shadow:none;border-radius:3px}
+#featured #exampleCaption{position:static;transform:none;border:0;box-shadow:none;background:none;margin:0;padding:0;letter-spacing:0;font:600 14px var(--tech);text-transform:none;color:white}
+#featured #quickViews{margin-left:auto;gap:18px}
+#featured #quickViews a{color:var(--steel);font-size:14px;text-decoration:none}
+#featured #example{padding:5px 8px;min-height:0;font:700 15px var(--tech)}
+#featured a:hover{text-decoration:underline}
+#library #review{margin:10px 0 0}
+#library :is(.archiveHead,.record){display:grid;grid-template-columns:minmax(285px,2.6fr) 1fr 1fr 1fr 1fr .6fr 193px;gap:10px;align-items:center;padding:9px 14px;border-color:var(--line)}
+#library .archiveHead{margin:12px 0 0;color:var(--steel);background:var(--panel);letter-spacing:0;text-transform:none;font:600 14px var(--tech);border-radius:0}
+#library .archiveHead span:first-child{padding-left:62px}
+#library .record{min-height:67px;font-size:16px}
+#library .recordName{gap:3px 6px;line-height:1.25}
+#library .recordName b{color:var(--white)}
+#library .recordName b:before{content:"";display:inline-block;width:10px;height:10px;background:var(--side);border-radius:50%;margin-right:8px}
+#library .recordName span{font-size:14px}
+#library .recordName small{font:13px var(--mono);color:var(--steel)}
+#library .identity input{width:17px;height:17px}
+#library .record .tools{gap:12px}
+#library .record .tools a:first-child{font-size:16px}
+#library .measure{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#library .measure svg{width:45px;height:17px;margin:0}
+#library .measure small{display:none}
+#archive>button{margin-right:12px}
+
+/* Replay and chart workspace */
+#scope #deskHead{padding:9px var(--gutter);gap:clamp(8px,1.2vw,24px);min-height:60px;background:var(--base)}
+#sessionName{display:flex;align-items:center;gap:14px;min-width:0;flex:1}
+#sessionName #deskName{font:700 23px var(--display);color:var(--white);flex:initial}
+#deskMeta{color:var(--steel);white-space:nowrap;font-size:14px}
+#scope #group{max-width:18vw}
+#deskHead:has(#group:not([hidden])) #deskMeta{display:none}
+#scope #modeBar{margin-right:auto}
+#scope #modeBar a,#scope #navTools button{font-size:15px;min-height:36px;padding:6px 12px}
+#scope #navTools #focusTime{font-size:0;min-width:36px;padding:0}
+#focusTime:before{content:'⛶';font-size:20px}
+#focusTime[aria-pressed=true]:before{content:'Salir';font-size:14px}
+#chartTools{padding:12px 0;border-bottom:1px solid var(--line)}
+#chartTools label{display:flex;align-items:center;gap:8px;padding-block:1px}
+#chartTools input{width:auto}
+#scope #stage{padding:14px var(--gutter)}
+#scope #stage #replayWorkspace{gap:14px}
+#scope[data-view=scope]:not(.wide) #stage #replayWorkspace{grid-template-columns:min(clamp(276px,34%,700px),max(276px,100% - 646px)) minmax(0,1fr)}
+#scope #stage #replay{border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 15px;container-type:size}
+#scope #stage #replay .bar{flex-wrap:nowrap;gap:4px}
+#scope #replay h3{font:700 20px var(--display);color:var(--white)}
+#scope #replay :is(button,select){padding:4px 6px;font-size:14px}
+#scope #replay #layer{border-color:transparent;background:var(--panel);color:var(--steel)}
+#scope #replay #expand{font-size:0;padding:0 8px;margin-left:auto}
+#expand:before{content:'⛶';font-size:18px}
+#scope #stage #replay #field{width:min(100%,max(176px,100cqh - 88px));max-width:100%;height:auto;aspect-ratio:1;margin:auto;flex:none}
+#scope #stage #replay:has(#firstPose:not([hidden])) #field{width:min(100%,max(155px,100cqh - 116px))}
+#scope #stage #replay #pose{font:700 15px var(--tech);white-space:pre-wrap;color:var(--gold-light);line-height:1.4}
+#limitNote{color:#ffae9c;text-align:center}
+#limitNote:empty{display:none}
+#scope #stage #plots,#scope #stage #pidResult{gap:12px}
+#scope #stage :is(.plot,.controlPlot){padding:9px 14px 10px;border-radius:8px}
+#scope .graph i>span{position:absolute;left:50%;width:9px;height:9px;transform:translate(-50%,-50%);margin-top:-8px;border:1.5px solid var(--deep);border-radius:50%}
+#scope #stage .plot>.bar:before{content:"";width:10px;height:10px;background:var(--signal);border-radius:50%;flex:none}
+#scope #stage #plots .plot select{font-size:16px;padding:4px 0;background:var(--panel);border-color:transparent;color:var(--white);flex:0 1 auto;width:auto;max-width:64%}
+#scope #stage #plots .plot select:hover,#scope #replay #layer:hover{background:var(--raised)}
+#scope #stage .plot strong{color:var(--signal);font:600 15px var(--mono);white-space:nowrap}
+#scope #stage .maximize{min-width:30px;padding-inline:5px}
+#scope #stage #control .controlPlot h3{margin:0}
+@container (max-width:345px){
+ #scope #replay h3{font-size:16px}
+ #scope #stage #replay #pose{font-size:13px}
+}
+@container (max-width:255px){
+ #scope #replay h3{display:none}
+}
+
+/* One shared transport for the map, plots, markers and controller. */
+#timeDock{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 22px;padding:8px var(--gutter) 10px;background:var(--deep);border-top:1px solid var(--line)}
+#timeDock #stickyPlayer{position:static;padding:0;background:none;border:0}
+#timeDock #controls{display:flex;gap:10px;flex-wrap:nowrap}
+#timeDock #controls .tools,#timeDock #controls .bar,#zoomTools,#zoomTools>div,#timeInfo{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+#timeDock #controls .bar{order:-1;text-align:center}
+#scope #timeDock :is(select,button){min-height:30px;padding:4px 7px;font:600 14px var(--tech)}
+#timeDock #stamp{font:700 19px var(--mono);white-space:nowrap;color:var(--white)}
+#timeDock small{font:600 13px var(--tech);display:block;color:var(--steel)}
+#scope #timeDock #play{padding:7px 12px;min-height:36px}
+#scope #timeDock #repeat{padding:3px 6px;font-size:0}
+#repeat:before{content:"↻";font:20px var(--tech)}
+#timeDock #overviewTime{margin:0;font:13px var(--tech)}
+#timeDock #overviewTime>.bar:first-child{display:none}
+#timeDock #miniTrack{height:24px;margin:2px 0}
+#timeDock #cursor{display:block;margin:0;width:100%;padding:0;min-height:15px;height:15px}
+#timeDock #visibleTime{color:var(--steel)}
+#zoomTools{justify-content:space-between}
+#scope #zoomTools :is(select,button){min-height:27px;font-size:14px}
+#scope #zoomTools :is(#out,#zoom){min-width:27px;padding-inline:4px}
+#scope #zoomTools select{background:none;color:var(--steel)}
+#scope #zoomTools option{background:var(--panel);color:var(--white)}
+#scope #zoomTools #chartProfile{color:var(--gold);padding-left:0}
+#timeInfo{gap:20px}
+#health{text-align:center}
+#healthValues{white-space:pre;font:700 15px var(--tech)}
+#scope #timeDock #incidents{min-height:36px;padding-inline:12px}
+#markers{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:8px;max-height:26dvh;overflow:auto}
+#timeDock #stateTrack{padding:0;margin:0;background:none;grid-row:1/3;min-width:0}
+#timeDock #stateLine{margin:5px 0}
+#timeDock #stateChart{height:26px}
+#timeDock #stateRead{white-space:normal;overflow-wrap:anywhere;min-width:0;flex:1;font-size:14px}
+#timeDock #discrete{max-width:35%}
+#timeDock #rail{margin:0 5px;min-width:0}
+#timeDock #rail button{min-height:0;padding:0}
+#timeDock #bandKey{margin:0;font-size:13px}
+#scope.focusTime #deskHead{display:flex}
+#scope.focusTime #navTools{margin-left:auto}
+#scope.focusTime #markers :is(#stateTrack,#bandKey){display:block}
+
+
+/* Keep inputs and controls aligned with the plotted values. */
+#library #filters #pools,#featured #quickViews{margin:0}
+#featured #quickViews{margin-left:auto}
+#library .measure svg{width:34px;margin-left:3px}
+#scope #stage #replay:has(#limitNote:not(:empty)) #field{width:min(100%,max(155px,100cqh - 99px))}
+#scope #stage #replay:has(#scale:not([hidden])) #field{width:min(100%,max(120px,100cqh - 210px))}
+#scope #modeBar .viewSwitch{border:0;padding:0;background:none;display:flex}
+#scope #stage .plot>.bar .traceKey:has(>:only-child) button{min-width:27px;font-size:0;padding:5px}
+#scope #stage .plot>.bar .traceKey:has(>:only-child) button:before{content:"";display:block;border:1.5px solid currentColor;width:13px;height:9px;border-radius:70% 20%;transform:rotate(45deg);margin:0 auto;background:radial-gradient(currentColor 28%,transparent 38%)}
+#scope #stage .plot>.bar .traceKey:has(>:only-child) button[aria-pressed=false]:before{background:none;opacity:.5}
+#scope #deskHead,#scope #deskBody,#scope #timeDock{min-width:0}
+#scope #replay h3,#heatmap h2,#comparePanel h2,#report h2,#docs h2,#robots h2{text-transform:none;letter-spacing:0}
+#scope #stage #replay #limitNote{font-size:13px}
+#scope .dockBody :is(a,button,select,input,summary){scroll-margin-block:55px 12px}
+#scope #replay .bar #expand:before{line-height:1}
+#scope #stage #replay #scale{max-width:530px;margin-inline:auto;width:100%}
+#scope #stage #replay #scale small{line-height:1.3}
+#scope #stage #replay #scale .bar{flex-wrap:wrap}
+#scope #stage #replay #scale #ticks{font-size:12px}
+#scope #stage #replay #scale .ramp{margin:4px 0}
+#scope #stage :is(.plot,.controlPlot){container-type:inline-size}
+@container (max-width:380px){
+ #scope #stage #plots .plot>.bar select{font-size:13px;flex:1;width:0;min-width:0}
+ #scope #stage #plots .plot>.bar strong{font-size:12px}
+ #scope #stage #plots .plot>.bar{gap:3px}
+}
+@container (max-width:290px){
+ #scope #stage #plots .plot>.bar{flex-wrap:wrap}
+ #scope #stage #plots .plot>.bar select{min-width:60%;max-width:none}
+ #scope #stage #plots .plot>.bar strong{order:3;width:100%;text-align:right}
+}
+#scope #stage #control .controlPlot h3{font-size:17px}
+#scope #pidNotice button{margin-left:6px}
+#timeDock #miniTrack{cursor:ew-resize}
+#timeDock #controls :is(#prev,#next){min-width:30px}
+#scope #zoomTools #spanTime{width:78px}
+#scope #zoomTools #chartProfile{min-width:0}
+#timeCenter{min-width:0}
+#timeDock .bar{gap:5px}
+#scope #markers:has(#stateTrack[hidden]){grid-template-columns:1fr}
+#scope #markers #stateRead{flex-basis:30%}
+#scope #markers #bandKey{flex-wrap:wrap}
+#workTabs #labBrand .identityText{display:block}
+#workTabs #labBrand.demo #brandNumber{display:block;font-size:10px}
+#scope #stage #replay:has(#firstPose:not([hidden])) #pose{font-size:14px}
+#scope #stage #replay #firstPose:disabled{display:none}
+
+/* Heat map and comparison results reserve room for their scale and transport. */
+#heatmap #heatBadge,#heatmap #heatStatus{margin:0}
+#heatmap #heatLayout>div:first-child{max-width:min(100%,max(270px,100dvh - 292px));margin:0 auto;width:100%}
+#heatmap #heatField{max-width:100%;margin-bottom:8px}
+#heatmap #heatScale .ramp{margin-top:4px}
+#heatmap #heatTicks,#heatmap #heatPoint{font-variant-numeric:tabular-nums}
+#heatmap #heatLayout .heatInfo{min-width:0}
+#heatmap #heatPoint{font-size:16px}
+#heatmap #mapFilters{margin-top:0}
+#comparePanel #comparison{scroll-margin-top:0;padding-top:0;border:0}
+#comparison>.bar h2{margin:0;font-size:26px}
+#comparison #shared{font:500 14px/1.4 var(--tech);margin:4px 0;color:var(--steel)}
+#comparison :is(button,select){font-size:14px;min-height:32px;padding:4px 10px}
+#comparison #routeKeys{margin:6px 0 10px;gap:6px}
+#comparison #routeKeys button{overflow-wrap:anywhere}
+#comparison #routes h3{display:none}
+#comparison #routes>.bar{gap:6px;margin-bottom:8px}
+#comparePlayer{position:sticky;bottom:0;background:var(--panel);padding:8px 0 4px;z-index:3;border-top:1px solid var(--line)}
+#comparison #transport,#comparison #point{margin:0}
+#comparison #point{min-height:16px;height:16px}
+#comparison #comparePlots .plot{border:1px solid var(--line);background:var(--deep);padding:6px 12px;border-radius:7px;min-width:0}
+#comparison #comparePlots .tools{gap:12px 18px;margin-top:2px;font:600 14px var(--tech)}
+#comparison #comparePlots .graph{margin:3px 0;min-height:0}
+#comparison #comparePlots select{font:700 15px var(--tech);width:auto}
+@media(min-width:961px){
+ #comparison:not(.wide) .workspace{margin:0 0 8px;gap:16px;height:max(364px,100dvh - 268px);grid-template-columns:minmax(300px,35%) minmax(0,1fr);align-items:stretch}
+ #comparison:not(.wide) #routes{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:0;container-type:size}
+ #comparison #routes>.bar{width:100%;flex-wrap:nowrap}
+ #comparison:not(.wide) #routes .field{width:min(100%,max(180px,100cqh - 90px));margin:auto;flex:none}
+ #comparison:not(.wide) #routes:has(#multiScale:not([hidden])) .field{width:min(100%,max(140px,100cqh - 210px))}
+ #comparison:not(.wide) #comparePlots{display:grid;grid-template-columns:minmax(0,1fr);height:100%;min-height:0;grid-auto-rows:minmax(0,1fr);gap:10px}
+ #comparison #comparePlots .plot{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:start;min-height:0}
+ #comparison #comparePlots .graph{width:100%;height:auto}
+ #comparison #comparePlots canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+ #comparison #routeKeys button{max-width:19%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+}
+@media(min-width:1100px){
+ #heatmap #heatLayout{grid-template-columns:minmax(0,1fr) minmax(275px,33%);gap:20px}
+ #heatmap{gap:10px 18px}
+ #heatmap h2{margin:0}
+}
+@media(max-width:1279px){
+ #workTabs,#scope #deskHead{gap:12px}
+ #workTabs #labBrand{margin:0}
+ #library{padding:0}
+ #library #filters{grid-template-columns:minmax(240px,1fr) 185px 97px 130px 100px 145px;gap:8px}
+ #library #filters>*{font-size:14px}
+ #library :is(.archiveHead,.record){grid-template-columns:minmax(285px,2fr) 1fr 1fr 1fr 1fr .6fr 180px}
+ #library .measure svg,#deskMeta{display:none}
+ #scope #navTools button,#scope #modeBar a{font-size:14px;padding:6px 9px}
+ #timeDock{gap:0 12px}
+ #timeInfo{gap:8px}
+ #timeDock #controls{gap:5px}
+ #scope #timeDock :is(select,button){font-size:13px;padding:4px 6px}
+ #scope #timeDock #incidents{padding-inline:7px}
+ #scope #timeDock #play{padding-inline:8px}
+ #timeDock #stamp{font-size:16px}
+ #healthValues{font-size:14px}
+}
+@media(max-width:1099px){
+ #library #filters{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #library #filters #search{grid-column:1/-1}
+ #library :is(.archiveHead,.record){grid-template-columns:minmax(263px,2fr) repeat(4,1fr) 58px 165px;gap:6px;padding-inline:7px}
+ #library .record .tools{gap:6px}
+ #timeInfo{flex-direction:column}
+ #scope #stage .plot>.bar strong{font-size:14px}
+ #scope #deskHead{gap:9px}
+ #scope #sessionName #deskName{font-size:19px}
+ #timeDock #controls{display:grid}
+ #timeDock #controls .bar{max-width:none}
+ #timeDock #controls .tools{gap:4px}
+ #timeDock #controls .tools,#timeDock #controls .bar{justify-content:space-between}
+ #scope #stage{padding:10px}
+}
+@media(max-width:1023px){
+ #workTabs #labBrand b,#workTabs #labBrand .identityText{display:none}
+ #scope[data-view=scope] #stage #plots,#scope #replay #expand{display:none}
+ #scope[data-view=scope]:not(.wide) #stage #replayWorkspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ #scope #stage #replay{min-height:260px}
+ #scope #stage #replay>.bar{justify-content:space-between}
+ #scope #replay h3{width:auto}
+ #timeDock #overviewTime>.bar:last-child small{display:none}
+ #timeDock #overviewTime>.bar:last-child{justify-content:center}
+ #scope #navTools{gap:5px}
+ #scope #deskHead:has(#group:not([hidden])) #sessionName{display:none}
+ #scope #stage .plot>.bar .traceKey{flex:none}
+ #scope #stage .plot>.bar .traceKey button{min-height:30px}
+ #scope #timeDock #incidents{min-height:32px}
+ #scope #stage #replay #field{max-width:100%}
+}
+@media(max-width:930px){
+ #library .archiveHead{display:none}
+ #library .record{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 5px;padding:12px 8px}
+ #library .identity{grid-column:1/-1}
+ #library .measure{display:grid;gap:2px}
+ #library .measure small{display:block;text-transform:none;font:600 13px var(--tech);letter-spacing:0;color:var(--muted)}
+ #library .record .tools{grid-column:1/-1;gap:16px;justify-content:flex-start}
+ #library .record .tools a:first-child{margin-right:auto}
+ #scope #deskHead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;min-height:0;padding:6px 10px}
+ #scope #deskHead #modeBar{grid-column:1;grid-row:2}
+ #scope #deskHead #navTools{grid-column:2;grid-row:1/3}
+ #scope #deskHead:has(#group:not([hidden])) #sessionName{display:flex}
+ #scope #deskHead #group{grid-column:2;max-width:180px}
+ #scope #deskHead:has(#group:not([hidden])) #navTools{grid-row:2}
+ #scope #deskHead :is(button,select,a){font-size:13px;padding-inline:7px}
+ #scope #deskHead #focusTime{font-size:0}
+ #workTabs{justify-content:space-between;gap:10px}
+ #workTabs a{font-size:14px;min-height:45px}
+ #workTabs #robotOpen{margin-left:0}
+ #library #filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #library #filters #pools{grid-column:span 2}
+ #scope #zoomTools>div{gap:2px}
+ #scope #timeDock #reset{font-size:12px;padding-inline:2px}
+ #scope #zoomTools #spanTime{width:66px}
+ #scope #timeDock #chartProfile{max-width:50%;font-size:13px}
+}
+@media(max-width:720px){
+ #workTabs{padding:0 8px;gap:12px}
+ #workTabs #labBrand{display:none}
+ #workTabs a{font-size:13px;min-height:42px}
+ #library h1{font-size:34px}
+ #library #drop{gap:10px;margin-bottom:12px}
+ #library #drop .tools{gap:12px}
+ #drop #anotherCsv{width:auto}
+ #library #filters{margin-bottom:10px}
+ #library #filters>*{padding:6px;font-size:13px}
+ #library #featured{flex-wrap:wrap;gap:5px 8px;padding:8px 10px;font-size:13px}
+ #featured #previewLink{display:none}
+ #library #featured #quickViews{order:2;margin-left:0}
+ #library #featured #example{order:3;margin-left:auto}
+ #library .record .measure small{font-size:11px}
+ #library .record .measure{font-size:13px}
+ #scope #deskHead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 6px;padding:4px 8px 6px}
+ #scope #deskHead #sessionName{flex:1 0 52%}
+ #scope #deskHead #group{max-width:45%}
+ #scope #deskHead #modeBar,#scope #deskHead #navTools{width:100%;justify-content:space-between}
+ #scope #deskHead #modeBar .viewSwitch{width:100%;justify-content:space-between}
+ #scope #deskHead #navTools button{min-width:30px;min-height:34px;padding-inline:7px}
+ #scope #deskHead #modeBar a{min-height:32px}
+ #timeDock{grid-template-columns:minmax(0,1fr);gap:3px;padding:4px 9px}
+ #timeDock #stickyPlayer{grid-row:3}
+ #timeDock #controls{display:flex;justify-content:space-between;gap:3px}
+ #timeDock #controls .bar{flex:none}
+ #timeInfo{grid-row:2;flex-direction:row;justify-content:space-between}
+ #timeInfo #healthCaption{display:inline;font-size:12px;margin-left:8px}
+ #timeDock #overviewTime>.bar:last-child{display:none}
+ #timeDock #miniTrack{height:19px}
+ #timeDock #stamp{font-size:14px}
+ #timeDock #controls .bar{gap:3px}
+ #scope #timeDock #controls :is(select,button){padding-inline:4px}
+ #scope #timeDock #controls #speed{width:52px}
+ #scope #markers{grid-template-columns:1fr;grid-row:4;max-height:18dvh}
+ #scope #stage{padding:6px}
+ #scope #stage :is(.plot,.controlPlot){padding:5px 7px}
+ #scope #stage #plots .plot select{font-size:13px;flex:1;min-width:0}
+ #scope #stage #plots .plot .bar{gap:3px}
+ #scope #stage #plots .plot strong{font-size:12px}
+ #scope #stage .traceKey button{font-size:11px}
+ #scope #stage #control .controlPlot h3{font-size:15px}
+ #scope #stage #control .controlPlot .traceKey{gap:3px}
+ #scope #stage #control .controlPlot .bar{gap:2px}
+ #scope #stage #control .controlPlot .bar select{font-size:12px}
+ #scope #stage #replay #pose{font-size:13px}
+ #scope.focusTime #deskHead{display:flex}
+ #scope.focusTime #deskHead #navTools{width:auto}
+ #comparePlayer{order:1}
+ .working #msg:not(:empty){bottom:158px}
+}
+@media(max-width:420px){
+ #workTabs{gap:6px}
+ #workTabs a{font-size:12px;padding-inline:0}
+ #library .record{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #library #featured #quickViews{flex-basis:43%}
+ #timeDock #controls #repeat{font-size:0}
+ #scope #deskHead #navTools button{padding-inline:5px}
+ #scope #timeDock #controls .tools{gap:2px}
+ #scope #timeDock #controls .bar{gap:2px}
+}
+@media(max-width:364px){
+ #scope #timeDock #controls{flex-wrap:wrap}
+ #scope #timeDock #controls .bar{flex:1}
+ #scope #deskHead #navTools{flex-wrap:wrap}
+ #scope #deskHead #navTools button{font-size:12px;padding-inline:3px}
+ #scope #deskHead #navTools #focusTime{font-size:0}
+ #timeInfo #healthCaption{display:none}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #scope #deskHead{min-height:0;padding-block:2px}
+ #scope #stage{overflow:auto}
+ #scope #stage #replay{min-height:275px}
+ #workTabs a{min-height:32px;padding-block:3px}
+ #timeDock #miniTrack,#timeDock #overviewTime>.bar:last-child{display:none}
+ #timeDock{padding-block:2px}
+}
+/* Actions share one fill, interaction and focus model. The rail and histogram
+   buttons encode data with their own fills. */
+@media screen{
+  :root{
+    --button-face:color-mix(in srgb,var(--base),var(--steel) 57%);
+    --button-soft:color-mix(in srgb,var(--base),var(--steel) 21%);
+  }
+  :is(.primary,#runCompare,#review:enabled){
+    --face:var(--gold);
+    --ink:var(--base);
+    --focus-face:var(--white);
+  }
+  :is(.viewSwitch a,.favorite,#mapModes button,#signalTree button,#zoomTools button){
+    --face:transparent;
+    --ink:var(--white);
+  }
+  :is(.maximize,.hideDock,#expand,#focusTime,#prev,#next,#repeat,.record .tools button){
+    --face:var(--button-soft);
+  }
+  :is(#eventList button,#heatTop button,.traceKey button,#routeKeys button,#counts button,#systemValues button){
+    --face:var(--deep);
+    --ink:var(--series-color,var(--white));
+  }
+  #robotDelete{--face:var(--deep);--ink:#ffaaa0}
+  #eventList{display:grid;gap:4px}
+  #main :is(button,a.primary,.viewSwitch a,label:has(>input[type=file])):not(:where(#rail *,.bars *)){
+    border:0;
+    outline:none;
+    box-shadow:none;
+    border-radius:5px;
+    background:var(--face,var(--button-face));
+    color:var(--ink,var(--white));
+    transition:scale 140ms ease-out;
+  }
+  #main :is(button[aria-pressed=true],button[aria-expanded=true],.viewSwitch a[aria-current]):not(:where(.traceKey *,#routeKeys *,.bars *)){
+    --face:var(--gold);
+    --ink:var(--base);
+    --focus-face:var(--white);
+  }
+  #main button:disabled{
+    --face:var(--raised);
+    --ink:var(--muted);
+  }
+  :where(.traceKey,#routeKeys) button[aria-pressed=false]:not(:hover,:focus){
+    --ink:var(--steel);
+  }
+  #main :is(button:enabled,a.primary,.viewSwitch a,label:has(>input[type=file])):hover:not(:focus-within){
+    --face:var(--steel);
+    --ink:var(--base);
+  }
+  #main :is(button,.primary,.viewSwitch a):focus:not(:where(#rail *,.bars *)),
+  #main label:has(>input[type=file]:focus){
+    --face:var(--focus-face,var(--gold-light));
+    --ink:var(--base);
+    scale:1.055;
+    position:relative;
+    z-index:1;
+  }
+  #main :is(button,.primary,.viewSwitch a):active{scale:.98}
+  #main :is(#eventList,#heatTop,#systemValues,.traceKey) button:is(:focus,:hover,[aria-pressed=true]) :is(b,small,span,strong){color:inherit}
+  #main select{border:0}
+  #main select:focus-visible{outline-color:var(--gold)}
+  #main :is(#rail,.bars) button:is(:focus,:hover){
+    outline:0;
+    scale:1.08;
+    z-index:1;
+    filter:brightness(1.4);
+  }
+  #main #rail button:is(:focus,:hover){background:var(--white)}
+  #main .bars button:is(:focus,:hover,[aria-pressed=true]){--signal:var(--white)}
+  #main #workTabs a:not(#labBrand):focus-visible{
+    outline:none;
+    color:var(--base);
+    background:var(--gold-light);
+    scale:1.04 1;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  #main :is(button,a.primary,.viewSwitch a,label:has(>input[type=file])){transition:none}
+}
+@media (forced-colors:active){
+  #main :is(button,.primary,.viewSwitch a,label:has(>input[type=file])):is(:focus,:focus-within){
+    forced-color-adjust:none;
+    background:Highlight;
+    color:HighlightText;
+  }
+}
+@media print{
+ #workTabs,#deskHead,#timeDock{display:none!important}
+ #scope #stage #replay{container-type:normal;display:block}
+}

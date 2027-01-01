@@ -1,10 +1,9 @@
 #navTools,#navTools>div,#measureBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#navTools,#stickyPlayer{position:sticky;z-index:5;background:#191e23fa;padding:9px 0}
+#navTools,#stickyPlayer{position:sticky;z-index:5;background:var(--panel);padding:9px 0}
 #navTools{top:0;gap:8px 16px;border-bottom:1px solid var(--line);margin-top:10px}
 #navTools>div:last-child{margin-left:auto}
 #navTools :is(button,select),#measureBar button,#bandKey button{font:600 14px var(--tech);min-height:36px;padding:5px 11px}
 #navTools :is(#zoom,#out,#undoZoom,#redoZoom){font-size:20px;width:38px;padding:2px}
-#navTools [aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#373322}
 #measureBar{margin:10px 0}
 #measureBar output{font:14px var(--tech);color:var(--muted);margin-left:5px}
 #pointA{color:#8be4e9}
@@ -14,18 +13,18 @@
 #measureTable td{padding:8px;text-align:right}
 #measureTable td:first-child{text-align:left}
 #measureTable tr:first-child{color:var(--gold)}
-#settingsPanel{margin:0 0 0 auto;width:min(380px,96vw);height:100dvh;max-height:100dvh;color:white;background:#191e23;border:1px solid var(--line);padding:20px;line-height:1.5}
+#settingsPanel{margin:0 0 0 auto;width:min(380px,96vw);height:100dvh;max-height:100dvh;color:white;background:var(--panel);border:1px solid var(--line);padding:20px;line-height:1.5}
 #settingsPanel::backdrop{background:#0006}
 #settingsPanel .bar{margin-bottom:18px}
 #settingsPanel p{color:var(--muted)}
-#scope.focusTime{position:fixed;inset:0;z-index:50;width:100%;max-width:none;height:100dvh;overflow:auto;margin:0;background:#191e23;padding:12px 3vw;border:none;border-radius:0}
+#scope.focusTime{position:fixed;inset:0;z-index:50;width:100%;max-width:none;height:100dvh;overflow:auto;margin:0;background:var(--panel);padding:12px 3vw;border:none;border-radius:0}
 body:has(#scope.focusTime){overflow:hidden}
 #scope.focusTime :is(#modeBar,#rangeBar,#plotTools,#pinBar,.controlIntro,#bandKey,#stateTrack,#boundInfo){display:none}
 #scope.focusTime #scopeTitle{font-size:20px;margin:0}
 #scope .graph canvas{cursor:grab;touch-action:pan-y;user-select:none}
 #scope .graph canvas:active{cursor:grabbing}
 #scope.selectTime .graph canvas{cursor:crosshair}
-#scope :focus-visible{outline:2px solid #84dce4;outline-offset:2px}
+#scope :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #scope .timeMark{position:absolute;pointer-events:none;top:3px;bottom:23px;font:bold 13px monospace;border-left:1px dashed currentColor;color:#8be4e9;text-shadow:0 1px 4px black}
 #scope .timeMark.markB{color:#f6cf6b}
 #scope .timeMark:empty{color:#fff9;border-left-style:dotted}
@@ -33,7 +32,7 @@ body:has(#scope.focusTime){overflow:hidden}
 #signalTip:first-line{color:var(--gold);font-weight:bold}
 #overviewTime{margin:16px 0 10px;font:14px var(--tech)}
 #overviewName{color:#b9c8cf;overflow-wrap:anywhere}
-#miniTrack{position:relative;background:#101417;margin:6px 0;touch-action:pan-y;user-select:none;cursor:pointer;overflow:hidden;height:60px;border-radius:5px}
+#miniTrack{position:relative;background:var(--deep);margin:6px 0;touch-action:pan-y;user-select:none;cursor:pointer;overflow:hidden;height:60px;border-radius:5px}
 #miniTrack canvas{width:100%;height:100%}
 #miniWindow{position:absolute;inset:0;border:1px solid var(--gold);background:#e6c75b0b;box-shadow:0 0 0 100vw #080b10a6;cursor:grab}
 #miniWindow:active{cursor:grabbing}

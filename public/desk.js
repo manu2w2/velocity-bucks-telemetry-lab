@@ -2,6 +2,8 @@ import {family} from './studio.js'
 const $=id=>document.getElementById(id)
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n))
 const titles={
+  objetivo_ticks_s:'Velocidad objetivo',velocidad_medida_ticks_s:'Velocidad medida',aplicado_v:'Salida aplicada',
+  setpoint:'Objetivo',measurement:'Medición',target:'Objetivo',actual:'Medición',measured:'Medición',
   pivot_x_in:'Posición X',pivot_y_in:'Posición Y',center_x_in:'Centro X',center_y_in:'Centro Y',
   hub_v:'Voltaje del Hub',loop_ms:'Tiempo de ciclo',heading_deg:'Orientación',turn_dps:'Velocidad angular',
   vx_ips:'Velocidad X',vy_ips:'Velocidad Y',distance_in:'Distancia',drive_ms:'Tiempo de conducción',
@@ -42,7 +44,7 @@ export function workspace(active){
   if(!active)$('inspect').open=false
 }
 const modes=['single','stack','split','quad','overlay']
-export function desk({plots,data,channels,render,redraw,signal,params}){
+export function desk({plots,data,channels,render,redraw,signal,params,plan}){
   let layout='stack',max=-1,pid=false,lastSize='',frame,activeTab='statsPane'
   const root=$('scope'),body=$('deskBody'),arrange=$('arrange')
   const left=$('leftDock'),right=$('rightDock')
@@ -50,11 +52,9 @@ export function desk({plots,data,channels,render,redraw,signal,params}){
   const nameOf=p=>data.stats[p.select.value].name
   const requested=params?.get('layout')||options.layout
   if(modes.includes(requested))layout=requested
-  if(plots.length===1)layout='single'
-  if(plots.length<4&&layout==='quad')layout='stack'
+  if(plots.length===1||(!params?.has('layout')&&plan.selected.length<2))layout='single'
+  if((plots.length<4||!params?.has('layout')&&plan.order.length<4)&&layout==='quad')layout='stack'
   for(const o of arrange.options)o.disabled=plots.length===1||o.value==='quad'&&plots.length<4
-  $('deskName').textContent=$('name').textContent
-  $('deskName').title=$('name').textContent
   $('searchSignal').value=''
   $('pairs').open=false
   $('signalTree').replaceChildren()
@@ -69,27 +69,51 @@ export function desk({plots,data,channels,render,redraw,signal,params}){
   observer.observe($('stage'));observer.observe($('miniTrack'))
   signal.addEventListener('abort',()=>{observer.disconnect();cancelAnimationFrame(frame)})
   function width(side,value){
-    const min=side==='left'?212:260,limit=Math.max(min,Math.min(480,innerWidth*.28))
+    const min=side==='left'?212:260
+    const limit=Math.max(min,Math.min(480,innerWidth*.28,pin.checked?Infinity:innerWidth-972))
     const px=Math.round(clamp(value,min,limit))
     body.style.setProperty('--'+side,px+'px')
     const grip=$(side+'Dock').querySelector('.grip')
     for(const [attr,n] of Object.entries({min,max:Math.floor(limit),now:px}))grip.setAttribute('aria-value'+attr,n)
     return px
   }
+  const sides=['left','right']
+  const pin=$('pinPanels')
+  pin.checked=!!options.pinned
+  const overlay=()=>innerWidth<1280
+  const opener=side=>$(side==='left'?'toggleLeft':'toggleRight')
+  const fits=()=>innerWidth-left.offsetWidth-right.offsetWidth>=1060
   function toggle(side,open,persist=true){
     const dock=$(side+'Dock')
+    const restore=!open&&dock.contains(document.activeElement)
     dock.hidden=!open
-    $(side==='left'?'toggleLeft':'toggleRight').setAttribute('aria-expanded',String(open))
-    if(open&&innerWidth<1280)toggle(side==='left'?'right':'left',false,false)
-    if(persist&&innerWidth>=1280){options[lastSize+side]=open;save()}
+    opener(side).setAttribute('aria-expanded',String(open))
+    if(open){
+      const other=side==='left'?'right':'left'
+      if(overlay()||(!pin.checked&&!fits()))toggle(other,false,persist)
+      if(overlay())dock.querySelector('.hideDock').focus({preventScroll:true})
+    }
+    if(restore)opener(side).focus({preventScroll:true})
+    if(persist&&!overlay()){options[lastSize+side]=open;save()}
+  }
+  pin.onchange=()=>{
+    options.pinned=pin.checked;save()
+    if(overlay())return
+    responsive()
+    if(pin.checked)for(const side of sides)toggle(side,true)
+    else if(!fits())toggle('left',false)
   }
   function responsive(){
-    const size=innerWidth>=1600?'wide':innerWidth>=1280?'laptop':'compact'
-    for(const side of ['left','right'])width(side,options[side]||(side==='left'?(size==='wide'?252:224):(size==='wide'?310:272)))
-    if(size===lastSize)return
+    const size=overlay()?'compact':innerWidth>=1700?'wide':'laptop'
+    for(const side of sides)width(side,options[side]||(side==='left'?(size==='wide'?252:224):(size==='wide'?310:272)))
+    pin.disabled=overlay()
+    if(!lastSize||size==='compact'&&lastSize!==size||size!=='compact'&&lastSize==='compact'&&pin.checked){
+      lastSize=size
+      for(const side of sides)toggle(side,!overlay()&&(options[size+side]??(pin.checked||size==='wide')),false)
+    }else if(!overlay()&&!pin.checked&&!left.hidden&&!right.hidden&&!fits()){
+      toggle(left.contains(document.activeElement)?'right':'left',false,false)
+    }
     lastSize=size
-    toggle('left',size!=='compact'&&(options[size+'left']??true),false)
-    toggle('right',size!=='compact'&&(options[size+'right']??size==='wide'),false)
   }
   responsive()
   window.addEventListener('resize',responsive,{signal})
@@ -113,9 +137,30 @@ export function desk({plots,data,channels,render,redraw,signal,params}){
       options[side]=width(side,dock.offsetWidth+sign*(e.key==='ArrowLeft'?-12:12));save()
     }
   }
+  // An overlay owns keyboard navigation until dismissed or a channel is assigned.
   root.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&innerWidth<1280){
-      toggle('left',false);toggle('right',false)
+    if(!overlay()||$('settingsPanel').open)return
+    const dock=[left,right].find(el=>!el.hidden)
+    if(!dock)return
+    if(e.key==='Escape'){
+      e.preventDefault();e.stopPropagation()
+      toggle(dock===left?'left':'right',false)
+    }else if(e.key==='Tab'){
+      // Closed details can still report a rectangle for their descendants.
+      const controls=[...dock.querySelectorAll('a[href],button,input,select,summary,[tabindex="0"]')]
+        .filter(el=>!el.disabled&&el.tabIndex>=0&&el.checkVisibility())
+      if(!controls.length)return
+      const at=controls.indexOf(e.target)
+      const next=(at+(e.shiftKey?-1:1)+controls.length)%controls.length
+      e.preventDefault()
+      controls[next].focus()
+    }
+  },{signal,capture:true})
+  root.addEventListener('focusin',e=>{
+    if(!overlay())return
+    for(const side of sides){
+      const dock=$(side+'Dock')
+      if(!dock.hidden&&!dock.contains(e.target)&&opener(side)!==e.target)toggle(side,false,false)
     }
   },{signal})
   function tab(id){
@@ -133,7 +178,7 @@ export function desk({plots,data,channels,render,redraw,signal,params}){
   const used=()=>plots.slice(0,count())
   const visible=()=>used().filter((p,i)=>max<0?(layout!=='overlay'||i===0):i===max)
   function sync(){
-    if(layout==='overlay'&&(!unit(nameOf(plots[0]))||unit(nameOf(plots[0]))!==unit(nameOf(plots[1])))){
+    if(layout==='overlay'&&(plots.length<2||!unit(nameOf(plots[0]))||unit(nameOf(plots[0]))!==unit(nameOf(plots[1])))){
       layout='stack'
       $('layoutNote').textContent='Para superponer, elige dos señales con la misma unidad conocida.'
     }
@@ -223,6 +268,8 @@ export function desk({plots,data,channels,render,redraw,signal,params}){
         star.onclick=()=>{
           if(stars.has(c.name))stars.delete(c.name);else stars.add(c.name)
           options.stars=[...stars];save();tree()
+          const target=[...container.querySelectorAll('[data-col]')].find(el=>el.dataset.col===String(c.i)&&el.checkVisibility())
+          ;(target?.nextElementSibling||$('searchSignal')).focus()
         }
         row.append(item,star);details.append(row)
       }
@@ -265,7 +312,7 @@ export function desk({plots,data,channels,render,redraw,signal,params}){
     root.dataset.view=value
     $('channelBrowser').hidden=arrange.hidden=pid
     $('pidOptions').hidden=$('pidStats').hidden=!pid
-    $('toggleLeft').textContent=pid?'◧ Control':'◧ Señales'
+    $('toggleLeft').textContent=pid?'Parámetros':'Señales'
     if(pid&&activeTab==='measurePane')tab('statsPane')
     sync()
   }
@@ -288,5 +335,12 @@ export function desk({plots,data,channels,render,redraw,signal,params}){
       cells[i].textContent=Number.isFinite(value)?String(+value.toFixed(3)):'—'
     })
   }
-  return {mode,sync,readout,used,visible,layout:()=>layout}
+  function selectPair(names){
+    max=-1
+    layout=names.length===1?'single':'stack'
+    names.forEach((name,i)=>plots[i].select.value=channels.find(c=>c.name===name).i)
+    if(overlay())toggle('left',false)
+    render()
+  }
+  return {mode,sync,readout,used,visible,selectPair,layout:()=>layout}
 }

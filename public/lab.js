@@ -73,6 +73,11 @@ export function timeline(d,jump){
       mark.style.width=100*(seconds(Math.min(b,e.end))-seconds(Math.max(a,e.start)))/(duration||1)+'%'
       mark.onclick=()=>jump(e)
     }
+    rail.hidden=!rail.childElementCount
+    const n=visible.filter(e=>e.start<=b&&e.end>=a).length
+    $('incidents').textContent='Incidentes · '+n
+    $('incidents').title=n+' en el intervalo y filtro actuales · '+events.length+' en la sesión. Mostrar estados y marcadores.'
+    $('incidents').disabled=!events.length&&$('stateTrack').hidden
   }
   kind.onchange=()=>{
     for(const button of $('counts').children)button.setAttribute('aria-pressed',String(button.className===kind.value))
@@ -192,19 +197,26 @@ export function field(canvas,tracks,heat=false){
   for(const track of tracks){
     const {points,cuts,from,to,color,index=0}=track
     if(heat){heatMap(c,track,canvas);continue}
-    let linked=false
-    c.beginPath()
-    for(let i=from;i<=to;i++){
-      if(!points[i]){linked=false;continue}
-      const [x,y]=center(points[i])
-      if(!linked||cuts.has(i))c.moveTo(x,y)
-      else c.lineTo(x,y)
-      linked=true
-    }
     c.save()
     c.setLineDash([[],[4,1.7],[1,1.7],[6,2,1,2],[2.5,1]][index])
-    c.lineWidth=1.35;c.strokeStyle='rgba(5,10,16,.7)';c.stroke()
-    c.lineWidth=.78;c.strokeStyle=color;c.stroke()
+    function path(start,end,opacity,width){
+      let linked=false
+      c.beginPath()
+      for(let i=start;i<=end;i++){
+        if(!points[i]){linked=false;continue}
+        const [x,y]=center(points[i])
+        if(!linked||cuts.has(i))c.moveTo(x,y)
+        else c.lineTo(x,y)
+        linked=true
+      }
+      c.globalAlpha=opacity
+      c.lineWidth=width+.57;c.strokeStyle='rgba(5,10,16,.7)';c.stroke()
+      c.lineWidth=width;c.strokeStyle=color;c.stroke()
+    }
+    if(track.showProgress){
+      path(track.marker,to,.72,.6)
+      path(from,track.marker,1,1.14)
+    }else path(from,to,1,.78)
     c.restore()
   }
   for(const {reference,robot} of tracks){
@@ -254,9 +266,11 @@ export function replay(d,get,move,refreshPlots){
       from=pos
       while(from>start&&time(from-1)>=time(pos)-3&&!p.cuts.has(from))from--
     }
-    field(canvas,[{...p,zone,reference:p.points[reference],rows:d.rows,t:d.t,from,to:heat||mode==='route'?end:pos,marker:pos,color:'#ecd061'}],heat)
+    field(canvas,[{...p,zone,reference:p.points[reference],rows:d.rows,t:d.t,from,to:heat||mode==='route'?end:pos,marker:pos,showProgress:mode==='route',color:'#ecd061'}],heat)
     const limit=boundary(p.points[pos],p.robot)
-    $('pose').textContent=pt?'X '+fmt(pt[0])+' · Y '+fmt(pt[1])+' in · '+fmt(pt[2])+'°'+(limit.outside?' · Centro fuera de campo':limit.excess?' · Chasis fuera '+fmt(limit.excess)+' in':''):'Posición no disponible'
+    $('firstPose').hidden=!!pt||!p.valid
+    $('pose').textContent=pt?'X '+pt[0].toFixed(2)+' in     Y '+pt[1].toFixed(2)+' in     Rumbo '+pt[2].toFixed(2)+'°':'Sin posición en este instante'
+    $('limitNote').textContent=limit?.outside?'Centro fuera de campo':limit?.excess>=.01?'Chasis fuera '+limit.excess.toFixed(2)+' in':''
   }
   $('poseNote').textContent=p.valid?'Centro del chasis · '+p.robot.width+' × '+p.robot.length+' in. La flecha y la barra dorada marcan el frente.':'Este archivo no contiene posiciones completas. Puedes reproducir las señales.'
   canvas.hidden=$('layer').disabled=!p.valid
@@ -272,7 +286,7 @@ export function replay(d,get,move,refreshPlots){
     if(!wide)refreshPlots()
     $('replay').scrollIntoView({block:'start'})
   }
-  $('layer').value='trace'
+  $('layer').value='route'
   $('layer').onchange=()=>{canvas.onpointerdown=null;maps.delete(canvas);draw(true)}
   button.onclick=()=>{
     if(playing){pause();return}

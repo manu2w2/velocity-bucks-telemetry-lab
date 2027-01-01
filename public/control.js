@@ -15,16 +15,17 @@ const outputs={
   ff:['ff_v','feedforward','ff'],p:['p_v','p_term','pid_p'],i:['i_v','i_term','pid_i'],d:['d_v','d_term','pid_d']
 }
 export const terms=['ff','p','i','d']
-export function detectSignals(stats,t){
+export function detectSignals(stats,t,accept=()=>true){
   const available=stats.filter(s=>s.i!==t&&s.count)
   const index=new Map(available.map(s=>[s.name.toLowerCase(),s.i]))
   const get=names=>names.map(k=>index.get(k)).find(Number.isInteger)??-1
-  let [goal,actual]=pairs.find(([a,b])=>index.has(a)&&index.has(b))||[]
+  const matches=(a,b)=>index.has(a)&&index.has(b)&&accept(index.get(a),index.get(b))
+  let [goal,actual]=pairs.find(([a,b])=>matches(a,b))||[]
   if(!goal){
     for(const name of index.keys()){
       const stem=name.match(/^(.*?)(?:target|setpoint|objetivo)(.*)$/)
       if(!stem)continue
-      actual=['measured','actual','measurement','medida'].map(mid=>stem[1]+mid+stem[2]).find(m=>index.has(m))
+      actual=['measured','actual','measurement','medida'].map(mid=>stem[1]+mid+stem[2]).find(m=>matches(name,m))
       if(actual){goal=name;break}
     }
   }

@@ -1,4 +1,5 @@
 import {tracking,detectSignals,terms,termSum,activeSamples} from './control.js'
+import {unit} from './desk.js'
 import {view,fold} from './plot.js'
 import {grouped} from './studio.js'
 
@@ -11,6 +12,10 @@ export function instrument(data,cuts,params,actions){
   const numeric=stats.filter(s=>s.i!==t&&s.count)
   const options=numeric.map(s=>[s.name,s.i])
   const defaults=detectSignals(stats,t)
+  if(actions.control.length){
+    defaults.goal=stats.find(s=>s.name===actions.control[0]).i
+    defaults.actual=stats.find(s=>s.name===actions.control[1]).i
+  }
   const activeSet=activeSamples(data),onlyActive=$('pidActive')
   $('pidActiveFilter').hidden=!activeSet
   onlyActive.checked=!!activeSet&&(params?.has('active')?params.get('active')==='1':
@@ -102,19 +107,36 @@ export function instrument(data,cuts,params,actions){
   function draw(start,end){
     const map=mapping(),active=terms.filter(k=>map[k]>=0)
     const notice=$('pidNotice')
-    const hide=message=>{
+    const hide=(message,showIdle=false)=>{
       $('pidStats').hidden=$('trial').hidden=$('pidResult').hidden=true
       notice.hidden=false
       notice.textContent=message
+      const action=document.createElement('button')
+      action.textContent=showIdle?'Incluir espera':numeric.length<2?'Ver gráficas':'Revisar parámetros'
+      action.onclick=()=>{
+        if(showIdle){
+          onlyActive.checked=false
+          onlyActive.onchange()
+        }else if(numeric.length<2)location.hash='charts'
+        else{
+          if($('leftDock').hidden)$('toggleLeft').click()
+          $('pidGoal').focus()
+        }
+      }
+      notice.append(' ',action)
     }
     $('pidBandNote').textContent='Canales en la misma unidad. La tolerancia automática es el 5 % del mayor objetivo absoluto visible.'
-    if(numeric.length<2)return hide('Se necesitan dos señales numéricas además del tiempo. Puedes revisar este CSV en Solo gráficas.')
+    if(numeric.length<2)return hide('Se necesitan dos señales numéricas además del tiempo. Puedes revisar este CSV en Gráficas.')
     if(map.goal<0||map.actual<0)return hide('Elige el objetivo y su medición para analizar el seguimiento.')
     if(map.goal===map.actual)return hide('El objetivo y la medición deben ser columnas distintas.')
+    const targetUnit=unit(stats[map.goal].name),actualUnit=unit(stats[map.actual].name)
+    if(targetUnit&&actualUnit&&targetUnit!==actualUnit)return hide('Elige objetivo y medición con la misma unidad en Parámetros.')
+    $('trackingTitle').textContent='Objetivo y medición'+(targetUnit&&actualUnit?' · '+targetUnit:'')
+    $('pidTrace').options[0].text='Error de seguimiento'+(targetUnit&&actualUnit?' · '+targetUnit:'')
     if(!band.validity.valid)return hide('Usa una tolerancia de cero o mayor, o deja el campo vacío para el cálculo automático.')
     const mask=onlyActive.checked?activeSet:null
     result=tracking(data,cuts,start,end,map,band.valueAsNumber,mask)
-    if(!result?.count&&mask)return hide('Sin pares activos en el intervalo. Desmarca «Solo control activo» o amplía el rango.')
+    if(!result?.count&&mask)return hide('Sin pares activos en este intervalo. Incluye la espera o amplía el rango.',true)
     if(!result?.count)return hide('No hay pares de lecturas válidas en este rango. Amplía el intervalo o cambia las señales.')
     $('pidStats').hidden=$('pidResult').hidden=false
     const {count,tolerance,mae,rmse,bias,inside,peak,steps}=result
@@ -141,7 +163,7 @@ export function instrument(data,cuts,params,actions){
     const warnings=[]
     if(duplicate)warnings.push('Hay aportes o salidas repetidos. Asigna columnas distintas para compararlos.')
     if(trial&&invalid)warnings.push('Cada factor debe estar entre 0 y 5.')
-    if(!active.length)warnings.push('Sin aportes asignados. Configura P, I, D o FF para probar factores.')
+    $('termHint').hidden=!!active.length
     notice.textContent=warnings.join(' ');notice.hidden=!warnings.length
     let series
     if(trial){

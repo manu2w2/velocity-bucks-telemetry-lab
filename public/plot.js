@@ -107,7 +107,7 @@ function paint(canvas,data,cuts,start,end,series,axis){
   const ctx=canvas.getContext('2d')
   ctx.setTransform(ratio,0,0,ratio,0,0)
   ctx.clearRect(0,0,w,h)
-  ctx.font='11px Consolas,monospace'
+  ctx.font='12px Consolas,monospace'
   ctx.textAlign='left'
   const {rows,t}=data,from=rows[start][t],duration=rows[end][t]-from
   const x=i=>72+(duration?(rows[i][t]-from)/duration:(i-start)/(end-start||1))*(w-84)
@@ -173,6 +173,7 @@ function paint(canvas,data,cuts,start,end,series,axis){
     ctx.textAlign='center'
     ctx.fillText('Fuera de la escala Y',72+(w-84)/2,h/2,w-84)
   }
+  return value=>value>=a&&value<=b?y(value):NaN
 }
 
 export function view(canvas,label,index,redraw,legend){
@@ -184,11 +185,11 @@ export function view(canvas,label,index,redraw,legend){
     legend.className='traceKey'
     canvas.closest('.plot').querySelector('.bar').append(legend)
   }
-  let series=[],data,cuts,key
+  let series=[],data,cuts,key,project
   const hidden=new Set()
   const signals=()=>series.filter(s=>!hidden.has(s.name))
   function preview(start,end){
-    if(data)paint(canvas,data,cuts,start,end,signals(),axis)
+    if(data)project=paint(canvas,data,cuts,start,end,signals(),axis)
   }
   function draw(list,session,breaks,start,end,band=0){
     data=session;cuts=breaks
@@ -196,10 +197,14 @@ export function view(canvas,label,index,redraw,legend){
     if(key!==next){
       key=next
       legend.replaceChildren()
+      marker.replaceChildren()
       hidden.clear()
       list.forEach(({name,color})=>{
+        const dot=document.createElement('span')
+        dot.style.backgroundColor=color
+        marker.append(dot)
         const button=document.createElement('button')
-        button.type='button';button.style.color=color
+        button.type='button';button.style.setProperty('--series-color',color)
         button.setAttribute('aria-label','Mostrar '+name)
         button.setAttribute('aria-pressed','true')
         button.append(pid||list.length>1?name:'Visible',document.createElement('b'))
@@ -219,7 +224,13 @@ export function view(canvas,label,index,redraw,legend){
   }
   function mark(row,fraction){
     marker.style.left=72+(canvas.clientWidth-84)*fraction+'px'
-    series.forEach((s,i)=>{legend.children[i].lastChild.textContent=fmt(s.get(row))})
+    series.forEach((s,i)=>{
+      const value=s.get(row),dot=marker.children[i]
+      legend.children[i].lastChild.textContent=fmt(value)
+      const y=project?.(value)
+      dot.hidden=hidden.has(s.name)||!Number.isFinite(y)
+      if(!dot.hidden)dot.style.top=y+'px'
+    })
   }
   return {draw,preview,mark,signals}
 }
