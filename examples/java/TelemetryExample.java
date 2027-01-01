@@ -8,7 +8,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Iterator;
 
-@TeleOp(name = "Telemetry Lab - Registro", group = "Diagnostico")
+@TeleOp(name = "Telemetry Lab - Logging", group = "Diagnostics")
 public final class TelemetryExample extends LinearOpMode {
     @Override public void runOpMode() throws InterruptedException {
         Iterator<VoltageSensor> sensors = hardwareMap.voltageSensor.iterator();
@@ -18,12 +18,12 @@ public final class TelemetryExample extends LinearOpMode {
         File file = new File(AppUtil.ROBOT_DATA_DIR, "practice-" +
                 System.currentTimeMillis() + ".csv");
         try (RobotLog log = new RobotLog(file)) {
-            telemetry.addData("Archivo", file.getName());
+            telemetry.addData("File", file.getName());
             telemetry.update();
             while (opModeIsActive()) {
                 long now = System.nanoTime();
                 if (battery != null) log.put("hub_v", battery.getVoltage());
-                // Sustituye cada value_ por un dato ya disponible en tu OpMode.
+                // Replace each value_ placeholder with an existing OpMode reading.
                 // log.put("pivot_x_in", value_pivot_x_in);
                 // log.put("pivot_y_in", value_pivot_y_in);
                 // log.put("heading_deg", value_heading_deg);
@@ -44,10 +44,10 @@ public final class TelemetryExample extends LinearOpMode {
                 // log.put("pinpoint_ms", value_pinpoint_ms);
                 // log.put("fault", value_fault);
                 log.sample(now);
-                sleep(25); // Solo en esta demostración de registro.
+                sleep(25); // For this logging demo only.
             }
         } catch (IOException error) {
-            telemetry.addData("Error CSV", error.getMessage());
+            telemetry.addData("CSV error", error.getMessage());
             telemetry.update();
         }
     }

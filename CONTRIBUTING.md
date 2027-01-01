@@ -1,18 +1,19 @@
-# Contribuir a Telemetry Lab
+# Contributing to Telemetry Lab
 
-Puedes modificar el código MIT en tu fork y publicar tu propia versión. Conserva la licencia, los avisos de terceros y usa una identidad propia. El campo tiene licencia Apache 2.0.
+You can fork the MIT-licensed code, modify it and host your own version. Keep the license and third-party notices, and use your own branding. The field image is licensed under Apache 2.0.
 
-1. Haz un fork de la [edición independiente](https://github.com/manu2w2/ftc-telemetry-lab) o de la [oficial](https://github.com/manu2w2/velocity-bucks-telemetry-lab) según dónde corresponda tu mejora. Clónalo y crea una rama desde main con `git switch -c mejora/mapa`.
-2. Usa Node 24 y ejecuta `npm ci --ignore-scripts`, `npm test` y `npm start`. La demo genera dos sesiones sintéticas. Abre http://127.0.0.1:4173/#heatmap sin credenciales.
-3. Añade una prueba para el comportamiento que cambiaste. Prueba los enlaces directos y los controles con teclado y pantalla estrecha. Para las gráficas, incluye valores positivos, cero, negativos y huecos.
-4. Si cambias archivos distribuidos, revisa la lista FILES de package_source.py. Actualiza FORK.md y README.md juntos en la edición pública. Ejecuta `python package_source.py` con Python 3 y revisa el ZIP. No incluyas datos reales, logos propios ni secretos en la contribución.
-5. Si modificas el registrador, ejecuta `npm run logger` con JDK 21 y revisa los archivos generados. Abre un pull request hacia main del repositorio de origen. Explica cómo reproducir el problema y validar el cambio. Para información sensible consulta [SECURITY.md](SECURITY.md).
+1. Fork the [standalone edition](https://github.com/manu2w2/ftc-telemetry-lab) for reusable changes or the [official edition](https://github.com/manu2w2/velocity-bucks-telemetry-lab) for site-specific work. Clone your fork and create a branch from main with `git switch -c feature/map`.
+2. Use Node 24. Run `npm ci --ignore-scripts`, `npm test` and `npm start`. The demo generates two synthetic sessions. Open [the local heatmap](http://127.0.0.1:4173/#heatmap) without credentials.
+3. Add a regression test. Check direct links, keyboard navigation and narrow screens. For charts, cover positive values, zero, negative values and gaps.
+4. Review `FILES` in `package_source.py` when changing distributed files. In the standalone edition, update FORK.md and README.md together. Run `python package_source.py` with Python 3 and inspect the ZIP. Exclude real logs, custom logos and secrets.
+5. For logger changes, run `npm run logger` with JDK 21 before packaging. Review generated files. Open a pull request against the source repository’s main branch with reproduction and verification steps. See [SECURITY.md](SECURITY.md) for sensitive reports.
 
-El mantenedor revisa los cambios. Los cambios a la edición independiente requieren otra revisión para incorporarse a la oficial. Integrar en main oficial inicia el despliegue de producción. Las propuestas y forks no despliegan en el sitio oficial. Las versiones estables publicadas se identifican con etiquetas vMAJOR.MINOR.PATCH.
+The maintainer reviews changes. Standalone contributions get a separate review before entering the official edition. Merging into official main starts production deployment. Forks and pull requests do not deploy to production. Stable releases use `vMAJOR.MINOR.PATCH` tags.
 
-## Estructura
+## Code map
 
-- public/app.js coordina las vistas y la lectura de sesiones.
-- public/overview.js y geometry.js calculan y presentan el mapa.
-- public/scope.js, desk.js y plot.js gestionan Replay, disposición y gráficas.
-- api/files.js gestiona el acceso al almacén. preview.js sirve una demo local sin escrituras.
+- `public/app.js` coordinates views and session loading.
+- `public/overview.js` and `public/geometry.js` compute and display the heatmap.
+- `public/scope.js`, `public/desk.js` and `public/plot.js` handle replay, layout and charts.
+- `api/files.js` manages storage access. `preview.js` serves a read-only local demo.
+- [logger](logger/README.md) contains the Java library, build instructions and CSV integration test.

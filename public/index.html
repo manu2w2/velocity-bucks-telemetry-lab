@@ -348,128 +348,122 @@
 <div class="archiveHead"><span>Sesión</span><span>Duración</span><span>Movimiento</span><span>Cobertura</span><span>Hub mín.</span><span>Avisos</span><span>Acciones</span></div>
 <div id="archive"></div>
 <small><a href="/api/files">Índice JSON ↗</a> · Hora de <span id="clockZone">Ciudad de México</span> según el nombre de archivo. El tiempo en movimiento se estima con desplazamientos del centro del chasis de 4 a 100 in/s en ventanas de 0.25 a 0.5 s, sin cruzar huecos. El trazo muestra los mínimos de voltaje por bloque. «—» indica datos no disponibles. Los CSV nuevos se pueden abrir de inmediato, incluso antes de actualizar sus métricas.</small></div>
-<section id="docs" hidden>
-<div class="bar"><div><b class="eyebrow">Telemetry Lab / Manual</b><h2>Documentación</h2></div>
-<a id="guideExample" class="primary" hidden>Practicar con el ejemplo ↗</a></div>
+<section id="docs" lang="en" hidden>
+<div class="bar"><div><b class="eyebrow">Telemetry Lab / Manual</b><h2>Documentation</h2></div>
+<a id="guideExample" class="primary" hidden>Try the example ↗</a></div>
 <div class="guideGrid">
 <aside>
-<label for="guideSearch">Buscar en la guía</label>
-<input type="search" id="guideSearch" placeholder="Voltaje, mapa, CSV…">
+<label for="guideSearch">Search the guide</label>
+<input type="search" id="guideSearch" placeholder="Voltage, map, CSV…">
 <output id="guideCount" aria-live="polite"></output>
-<select id="guideMobile" aria-label="Tema de la guía"></select><div id="chaptersNav"></div><h3>Accesos directos</h3>
-<a href="#archiveTitle">Abrir sesiones</a>
-<a href="#heatmap">Explorar la cancha</a>
-<a href="#comparePanel">Comparar registros</a>
-<a href="#guide-export">Exportar a AdvantageScope</a>
+<select id="guideMobile" aria-label="Guide topic"></select><div id="chaptersNav"></div><h3>Shortcuts</h3>
+<a href="#archiveTitle">Open sessions</a>
+<a href="#heatmap">Explore the field</a>
+<a href="#comparePanel">Compare logs</a>
+<a href="#guide-export">Export to AdvantageScope</a>
 </aside>
 <div class="chapters"><div id="crumb" class="eyebrow"></div>
-<details id="guide-start" open><summary>Primer análisis</summary>
-<h3>Abrir una práctica</h3><ol>
-<li>En <a href="#archiveTitle">Sesiones</a>, busca por nombre o fecha en todo el archivo. Puedes filtrar por movimiento, alianza, estado o favoritas. Usa «Abrir CSV» para analizar un archivo privado.</li>
-<li>Replay muestra la ruta y las velocidades X e Y cuando hay recorrido. Si faltan velocidades, busca la posición. Se selecciona la primera posición válida del tramo. Puedes retroceder hasta la primera fila, incluso si no tiene coordenadas.</li>
-<li>En ensayos con objetivo y medición, Control (PID / FF) muestra el seguimiento y el error. Elige el ensayo en la cabecera. Sin recorrido ni pareja de control, Gráficas prioriza señales variables. El selector junto al zoom permite cambiar el perfil sin mover el cursor.</li>
-<li>Consulta la cobertura y las descargas en Resumen. Para revisar el Hub y el ciclo elige Diagnóstico y abre Inspector. Pulsa «Mín» en la tarjeta de voltaje para ir a su valor mínimo. Una coincidencia temporal no confirma una avería.</li></ol>
-<h3>Conservar la selección</h3><p>La pestaña Análisis aparece cuando hay una sesión abierta. Puedes consultar la guía y regresar sin perder el instante.</p></details>
-<details id="guide-replay"><summary>Replay, señales y referencia</summary>
-<h3>Mover el cursor</h3><p>Elige un par de señales o cambia cada canal por separado. Una línea blanca sigue la muestra actual. Toca una gráfica o usa las flechas junto al tiempo para moverte una lectura. Arrastra para desplazarte o usa Shift al arrastrar para ampliar. En Señales puedes buscar por nombre o unidad, marcar favoritas y arrastrar un canal sobre su gráfica. El inspector reúne estadísticas, mediciones, incidentes y datos. En pantallas estrechas, Escape cierra el panel y devuelve el foco. En Ajustes puedes fijar ambos paneles en una laptop o computadora. Las flechas sobre los separadores ajustan el ancho de los paneles. «Deshacer» recupera el intervalo anterior. «Repetir» vuelve al principio del intervalo al llegar al final.</p>
-<h3>Medir cambios</h3><p>Pulsa «Fijar referencia» y mueve el cursor. La línea turquesa y el contorno discontinuo marcan la referencia. Cada Δ resta el valor de referencia al actual. El rumbo usa la diferencia angular más corta. El recorrido suma las distancias entre centros válidos de muestras consecutivas. Se marca como parcial al encontrar huecos. El ruido de posición puede aumentar el resultado.</p>
-<h3>Explorar la cancha</h3><p>«Ruta completa» dibuja el intervalo visible. El trazo grueso muestra el recorrido hasta el cursor y el fino indica lo que sigue. «Estela de 3 s» muestra el pasado inmediato. Toca un punto a menos de 6 pulgadas del trazo para buscar la muestra más cercana. Si hubo varias pasadas, usa las visitas del mapa para distinguirlas. La barra dorada marca el frente del robot.</p>
-<h3>Leer los estados</h3><p>En la barra de reproducción, despliega Incidentes para ver marcadores y estados. La banda de estados muestra valores discretos del CSV. Cada cambio o interrupción inicia un tramo. Las flechas saltan al principio de los tramos adyacentes. El gris identifica un valor vacío. «Datos» permite buscar el texto original de cada columna.</p></details>
-<details id="guide-control"><summary>Gráficas y control PID / FF</summary>
-<h3>Trabajar sin mapa</h3>
-<p>Abre una sesión y elige «Gráficas» para ampliar ambas señales al ancho de la pantalla. En Ajustes activa «Seleccionar» y arrastra sobre una curva para acotar el intervalo y usa «Deshacer» para volver. «Replay» recupera la cancha si hay posición. En Comparar, el botón «Solo gráficas» también oculta las trayectorias.</p>
-<h3>Medir el seguimiento</h3>
-<p>En «Control (PID / FF)» selecciona objetivo y medición con la misma unidad y referencia. En los registros que incluyen <code>effective_target_ticks_s</code> y <code>control_ticks_s</code> se usan esos canales por defecto. Para otros registros comprueba la selección. El error es objetivo menos medición. En un ángulo que pasa de 359° a 0° debes usar canales continuos antes de calcular la diferencia.</p>
-<p>Cuando el registro incluye <code>standby</code>, «Solo control activo» conserva las filas con <code>standby=false</code> y, si se registra, <code>valid=true</code>. También acepta 0 y 1. La vista deja huecos durante la espera y mantiene el reloj original. Se activa inicialmente para el par de control efectivo si hay filas activas. Desmárcalo para analizar el ciclo completo.</p>
-<p>El panel usa pares numéricos válidos del intervalo. Cada muestra pesa igual. El sesgo es la media con signo, el error absoluto medio mide el tamaño de los desvíos y la raíz del error cuadrático medio (RMSE) da más peso a los grandes. La banda dorada usa una tolerancia absoluta. Vacía el campo para usar el 5 % del mayor objetivo en valor absoluto del intervalo. Fija el mismo valor manualmente al comparar dos rangos.</p>
-<h3>Leer un escalón</h3>
-<p>Un cambio de objetivo mayor que la tolerancia se analiza si hay un nivel constante durante al menos 0,12 s antes y 0,25 s después, sin huecos ni mediciones ausentes. El sobrepaso es la mayor distancia más allá del nuevo objetivo en la dirección del cambio, dividida por el tamaño del cambio. La entrada estable exige que las últimas lecturas permanezcan en la banda al menos 0,20 s y hasta el fin del nivel visible. Una ventana corta puede dejar el resultado sin confirmar.</p>
-<p>Si «Solo control activo» oculta transiciones, puedes incluir la espera para revisar esos cambios. «Ir al cambio» mueve el cursor y «Aislar escalón» acota la gráfica. Una curva que cruza el objetivo puede indicar oscilación, ruido o una perturbación. Revisa varios cambios y los estados del robot antes de sacar conclusiones.</p>
-<h3>Separar la salida y los aportes</h3>
-<p>Asigna las salidas solicitada y aplicada, y los aportes proporcional, integral, derivativo y de anticipación (feedforward) en la misma unidad. Por ejemplo, usa <code>p_v</code> como aporte y evita poner <code>kP</code>, que representa una ganancia. No se inventan términos ausentes. La diferencia absoluta media entre salida aplicada y FF incluye cualquier limitación u otra corrección. Se cuentan las filas donde la magnitud aplicada es menor que la solicitada por más del 0,5 % de la solicitada o una millonésima, el umbral que sea mayor. Esto no demuestra saturación.</p>
-<h3>Probar ajustes sobre el registro</h3>
-<p>Elige «Probar ajustes» en la segunda gráfica. Un factor de 0 excluye ese aporte y uno de 1 lo conserva. Los factores solo ponderan los términos asignados de cada fila. Si falta alguno, la suma queda vacía. La curva resultante no modela la dinámica, límites, filtros ni acumulación del controlador, y no predice cómo se habría movido el robot. La app no modifica el hardware. «Copiar instante» conserva los canales, factores y tolerancia en un enlace de sesión pública. WPILOG exporta las señales asignadas originales de todo el intervalo, incluidas las filas en espera. Los factores de prueba no modifican el archivo.</p>
-<p>Consulta los conceptos de <a href="https://docs.wpilib.org/en/stable/docs/software/advanced-controls/introduction/introduction-to-pid.html">PID</a> y <a href="https://docs.wpilib.org/en/stable/docs/software/advanced-controls/introduction/introduction-to-feedforward.html">feedforward en WPILib</a> y las <a href="https://www.mathworks.com/help/control/ref/dynamicsystem.stepinfo.html">medidas de respuesta al escalón</a>. Los umbrales anteriores son propios de este analizador.</p></details>
-<details id="guide-map"><summary>Mapa de calor y visitas</summary>
-<p>Arrastra el borde inferior del mapa para cambiar su tamaño. Con el borde enfocado, usa ↑ o ↓. Inicio o doble clic restaura el tamaño automático. Para compartir la selección, pulsa «Copiar enlace al mapa».</p>
-<h3>Elegir registros</h3><p>El <a href="#heatmap">mapa general</a> comienza con todo el archivo. Se asigna cada intervalo válido a la posición inicial del centro del chasis. La cancha usa pulgadas, con el origen abajo a la izquierda. Se omiten huecos y pares con posiciones fuera del campo. Las alianzas conservan su orientación.</p>
-<h3>Comparar medidas</h3><ul><li><b>Tiempo acumulado</b> suma segundos en cada zona.</li><li><b>Presencia por CSV</b> cuenta cada archivo una sola vez por zona.</li><li><b>% por práctica</b> da el mismo peso a cada archivo con tiempo válido y cuenta las zonas sin visitas como cero.</li><li><b>Diferencia A/B</b> calcula el porcentaje en B menos el de A. Del 3 % al 8 % hay +5 puntos porcentuales. El azul favorece A y el dorado B. La escala cambia con el par.</li></ul>
-<h3>Visitar una zona</h3><p>«Excluir espera inicial» descuenta la primera estancia en la celda original de 3 pulgadas, aunque la zona elegida sea mayor. Toca una zona o usa las flechas, abre sus sesiones y recorre las visitas. La más larga aparece primero al abrir el replay. Puedes copiar el enlace o descargar el mapa en PNG y la cuadrícula en CSV.</p></details>
-<details id="guide-compare"><summary>Comparación y alineación</summary>
-<h3>Elegir sesiones</h3><p>Marca entre dos y cinco sesiones o añade archivos locales en <a href="#comparePanel">Comparar</a>. Usa «Usar como A» para cambiar la referencia y «Ver comparación» para calcular. Cada letra conserva el mismo color en la cancha y en las gráficas. Pulsa las letras para ocultar o mostrar trayectorias.</p>
-<h3>Alinear las prácticas</h3><ul><li><b>Sesiones completas</b> usa el inicio de cada CSV como cero. «Solo tiempo común» recorta al más corto.</li>
-<li><b>Primer desplazamiento</b> coloca el cero cuando el centro se separa 4 pulgadas del inicio de un tramo de posiciones consecutivas dentro de cancha. La vista se abre en cero. El tiempo previo es negativo. «Ir a 0 s» recupera el instante de alineación. Un salto de localización puede adelantarlo. Se conserva la sesión completa al calcular las medias.</li>
-<li><b>Progreso</b> normaliza la duración de cada recorrido al 100 %. Una misma fracción puede corresponder a maniobras distintas.</li>
-<li><b>Intervalos manuales</b> usa segundos desde el inicio de cada archivo. «Primer aviso» requiere un <code>fault</code> en todos los registros. Revisa que los avisos sean comparables.</li></ul>
-<h3>Preparar ensayos</h3><p>Para comparar un CSV con varios ensayos, exporta antes el tramo que te interesa. Comprueba que unidades y origen de cancha coincidan.</p></details>
-<details id="guide-quality"><summary>Estadísticas, cobertura e incidentes</summary>
-<h3>Cobertura</h3><p>La cobertura es la fracción de tiempo con lecturas consecutivas útiles. Un salto superior a tres veces el intervalo típico, una fila descartada o un tiempo repetido cortan la continuidad. Los filtros de movimiento exigen al menos 5 s activos, un 20 % de la duración y un 90 % tanto de posiciones en cancha como de cobertura.</p>
-<h3>Distribución de valores</h3><p>El histograma resume la selección. P5, mediana y P95 corresponden a los percentiles 5, 50 y 95 por muestra. Toca una barra varias veces para recorrer sus lecturas. Los ángulos pueden repartirse en ambos extremos al cruzar ±180°. La media temporal pondera la duración entre muestras y evita los huecos.</p>
-<h3>Revisar episodios</h3><p>«Incidentes» separa los avisos del CSV de los extremos estadísticos, los cambios sostenidos y los problemas de registro. Abre un episodio para revisar su contexto. Contrasta el resultado con una prueba física.</p></details>
-<details id="guide-csv"><summary>CSV, unidades y privacidad</summary>
-<h3>Formato de entrada</h3><p>Usa CSV en UTF-8, separado por comas, con encabezados únicos y una fila por lectura. El límite es de 32 MB, 150 000 filas, 256 columnas y 5 millones de celdas. El tiempo en segundos puede llamarse <code>seconds</code>, <code>tiempo_sesion_s</code> o <code>tiempo_s</code>. Una disminución del tiempo o un cambio de ensayo inicia otro tramo.</p>
-<h3>Ejemplo</h3><pre tabindex="0">seconds,pivot_x_in,pivot_y_in,heading_deg,hub_v,loop_ms,state
-0.000,20,30,0,12.7,25,inicio
-0.025,20.4,30,0,12.6,25,marcha</pre>
-<h3>Posición</h3><p>Para la cancha hacen falta X e Y en pulgadas y el rumbo en grados. El perfil indica qué punto de referencia se registra. Los archivos sin posición conservan las señales numéricas. El primer cero de voltaje se omite si la lectura siguiente es positiva.</p>
-<h3>Privacidad</h3><p>«Abrir CSV» procesa el archivo en tu navegador. La comparación local tampoco lo sube. En la instancia oficial, publicar requiere la clave del equipo y hace públicos el nombre y el archivo completo. Revisa su contenido antes de publicarlo.</p></details>
-<details id="guide-export"><summary>Exportar, compartir y usar AdvantageScope</summary>
-<h3>Guardar y compartir</h3><p>«Copiar instante» conserva el tramo, las señales, la referencia y el cursor de un registro público. «Recorte CSV» guarda las filas aceptadas del intervalo con los valores originales. El resumen JSON corresponde a la sesión completa.</p>
-<h3>Abrir un WPILOG</h3><ol><li>Selecciona el intervalo y los canales en Replay. Pulsa «AdvantageScope · WPILOG» y abre el archivo en <a href="https://docs.advantagescope.org/more-features/ftc-compatibility/" target="_blank" rel="noopener">AdvantageScope</a>.</li>
-<li>Usa <code>/Signals</code> para las gráficas de los canales elegidos, voltaje y ciclo disponibles. <code>/States</code> conserva el estado seleccionado. El tiempo empieza en cero. <code>/Log</code> indica la fila, el tiempo original y los segmentos separados por cortes. Evita interpretar valores retenidos a través de un hueco.</li>
-<li>Si hay posición, carga <code>/Drive/Pose</code> en 2D Field. Usa la cancha correspondiente y el origen <a href="https://docs.advantagescope.org/more-features/coordinate-systems/" target="_blank" rel="noopener">Center/Rotated</a>. La conversión del centro del chasis a Pose2d utiliza metros, radianes y el centro de la cancha de 141,5 pulgadas. Comprueba físicamente la orientación del registro.</li></ol>
-<h3>Conservar los originales</h3><p>El WPILOG es una selección para análisis. Conserva el CSV original para el resto de canales.</p></details>
-<details id="guide-robot"><summary>Perfiles y subsistemas</summary>
-<h3>Configurar un robot</h3><p>Abre <a href="#robots">Mis robots</a>, elige «Nuevo robot» y escribe un nombre. El ancho es la distancia entre los lados y el largo va del frente a la parte trasera. Mide en pulgadas. El diagrama representa la vista superior.</p>
-<h3>Decidir qué registrar</h3><p>El perfil incluye Drivetrain, Shooter, Intake y Control Hub. Renombra los grupos o añade uno. Por ejemplo, en «Elevador» escribe <code>altura_in, elevador_estado</code>. Cada columna debe tener un nombre único y respetar las mayúsculas del CSV. «Activo» incluye el grupo en la plantilla y en los accesos rápidos. Pulsa «Guardar y aplicar».</p>
-<h3>Trabajar con los perfiles</h3><p>En Replay, elige un subsistema para cargar sus primeras señales numéricas y su primer estado de texto. Pulsa un valor para verlo en la primera gráfica o en la banda de estados. En Datos puedes consultar el texto completo. En Comparar, cada CSV local puede usar un perfil diferente. Los registros públicos conservan la geometría del equipo.</p>
-<p>Los perfiles se almacenan en este navegador. Para compartirlos exporta JSON, impórtalo en el otro equipo y guarda con un nombre único. El JSON no contiene las muestras.</p></details>
-<details id="guide-geometry"><summary>Pinpoint y límites del campo</summary>
-<h3>Identificar el origen</h3>
-<p>Pinpoint compensa la distancia de cada pod al punto que sigue. Si el controlador ya devuelve el centro, conserva ambos desplazamientos en cero. Los valores de los pods son parte de la configuración del localizador y no se vuelven a aplicar al CSV. <a href="https://www.gobilda.com/content/user_manuals/3110-0002-0001%20User%20Guide.pdf">Manual de goBILDA</a>.</p>
-<h3>Interpretar el diagrama</h3>
-<p>En <a href="#robots">Mis robots</a> el frente está arriba. La cruz blanca representa el centro y el círculo turquesa la pose registrada. Si se mide desde un punto 25,4 mm por delante del centro y 12,7 mm a su derecha, escribe <code>25.4</code> y <code>-12.7</code>. Se rota ese vector con el rumbo y se resta una sola vez. Utiliza este ajuste solo cuando tengas medidas confirmadas.</p>
-<p>El par <code>center_x_in, center_y_in</code> declara expresamente el centro y tiene prioridad. Para <code>pivot_x_in, pivot_y_in</code> se utiliza la referencia del perfil. El nombre de esas columnas por sí solo no demuestra que el localizador mida desde un pivote desplazado.</p>
-<h3>Revisar un cruce</h3>
-<p>El campo útil mide 141,5 pulgadas de lado. En Replay se cuentan por separado las muestras con el centro fuera y las que tienen el centro dentro pero una esquina del chasis fuera. «Mayor cruce» lleva al exceso máximo en esa sesión. Se considera la rotación de las cuatro esquinas. La posición se conserva tal como se midió. El mapa general cuenta centros válidos.</p>
-<p>Contrasta con la pose de salida, el tamaño y las unidades del registro, la orientación y una medición física. Una lectura fuera de límites no determina por sí sola el origen del error.</p></details>
-<details id="guide-java"><summary>Biblioteca y plantilla Java para FTC</summary>
-<h3>Biblioteca Telemetry Log</h3>
-<p><a href="https://github.com/manu2w2/ftc-telemetry-lab/blob/v1.0.0/logger/README.md">Configurar Gradle ↗</a> · <a href="https://github.com/manu2w2/ftc-telemetry-lab/releases/download/v1.0.0/telemetry-log-1.0.0.jar">Descargar JAR 1.0.0 ↓</a></p>
-<p>Importa <code>io.github.manu2w2.telemetry.TelemetryLog</code>. Crea un archivo nuevo por práctica. Este ejemplo usa las lecturas que tu OpMode ya conoce.</p>
-<pre tabindex="0">try (TelemetryLog log = new TelemetryLog(file, "altura_in", "loop_ms")) {
+<details id="guide-start" open><summary>Your first analysis</summary>
+<h3>Open a practice session</h3>
+<ol><li>In <a href="#archiveTitle">Sessions (Sesiones)</a>, search the full archive by name or date. Filter by motion, alliance, status or favorites. Choose “Abrir CSV” (Open CSV) to analyze a private file.</li>
+<li>Replay opens at the first valid position in the trial and shows the route with X and Y velocities, falling back to position when velocities are missing. You can step back to the first row even if it lacks coordinates.</li>
+<li>For target and measurement pairs, Control (PID / FF) shows tracking and error. Choose a trial in the header. Without a route or control pair, Charts prioritizes changing signals. Use the selector next to zoom to switch profiles without moving the cursor.</li>
+<li>Check coverage and downloads in Summary. For Hub voltage and loop timing, choose Diagnostics and open the Inspector. Select “Mín” on the voltage card to jump to the minimum. Matching timestamps alone cannot establish a fault.</li></ol>
+<h3>Keep your selection</h3><p>The Analysis tab appears when you open a session. Visit the guide and return to the same instant.</p></details>
+<details id="guide-replay"><summary>Replay, signals and reference points</summary>
+<h3>Move the cursor</h3><p>Choose a signal pair or change each channel individually. A white line follows the current sample. Tap a chart or step one reading at a time with the arrows next to the clock. Drag to pan or Shift-drag to zoom. Search Signals by name or unit, star favorites and drag channels onto charts.</p>
+<p>The Inspector groups statistics, measurements, incidents and data. On narrow screens, Escape closes the panel and restores focus. On desktop, pin both panels in Settings. Use the arrow keys on dividers to resize panels. Undo restores the previous interval. Repeat returns to the start when playback reaches the end.</p>
+<p>Drag the bottom of a chart to resize all charts. On desktop, drag the divider between the field and charts. Press Home or double-click a handle to reset the size. In Settings, “Escala logarítmica” (Log scale) uses base 10 for positive bounds or a symmetric scale for ranges containing zero or negative values. The original readings and units stay unchanged.</p>
+<h3>Measure changes</h3><p>Choose “Fijar referencia” (Set reference), then move the cursor. A turquoise line and dashed outline mark the reference. Each Δ subtracts the reference from the current reading. Heading uses the shortest angular difference. Distance sums consecutive valid center positions. Gaps mark it as partial. Position noise can inflate it.</p>
+<h3>Explore the field</h3><p>Full route shows the visible interval. The thick trace leads up to the cursor and the thin trace shows what follows. The three-second trail shows recent movement. Tap within six inches of the trace to find the nearest sample. Use heatmap visits to distinguish repeated passes. The gold bar marks the robot’s front.</p>
+<h3>Read states</h3><p>Expand Incidents on the playback bar to see markers and discrete CSV states. Each change or gap starts a segment. Arrows jump to adjacent segment starts. Gray means a missing value. Search the original text of each column under Data.</p></details>
+<details id="guide-control"><summary>Charts and PID / feedforward control</summary>
+<h3>Work without a map</h3><p>Choose “Gráficas” (Charts) to give both signals the full screen width. In Settings, enable Select and drag over a curve to narrow the range. Undo restores it. Replay brings the field back when a pose is available. In Compare, “Solo gráficas” (Charts only) hides routes.</p>
+<h3>Measure tracking</h3><p>In Control, choose a target and measurement with matching units and reference frames. The default pair is <code>effective_target_ticks_s</code> and <code>control_ticks_s</code> when available. Check the selection for other logs. Error equals target minus measurement. Unwrap angles that cross 359° to 0° before computing differences.</p>
+<p>With <code>standby</code> present, “Solo control activo” (Active control only) keeps <code>standby=false</code> rows and requires <code>valid=true</code> when logged. It accepts 0 and 1. Standby appears as gaps on the original clock. This filter starts enabled for the effective control pair when active rows exist. Clear it to inspect the full cycle.</p>
+<p>Each valid numeric pair in the interval carries equal weight. Bias is signed mean error. Mean absolute error measures deviation size. Root mean square error (RMSE) emphasizes larger deviations. The gold band uses an absolute tolerance. Leave it blank for 5% of the largest absolute target in the interval. Set a common tolerance when comparing ranges.</p>
+<h3>Read a step response</h3><p>The analyzer checks target changes larger than the tolerance with constant levels for at least 0.12 s before and 0.25 s after the change, without gaps or missing measurements. Overshoot is the greatest excursion past the new target in the direction of the change, divided by step size. Settling requires the final readings to stay inside the band for at least 0.20 s through the end of the visible level. A short window may leave settling unconfirmed.</p>
+<p>Include standby to reveal hidden transitions. “Ir al cambio” (Go to change) moves the cursor. “Aislar escalón” (Isolate step) narrows the interval. Crossing the target could reflect oscillation, noise or a disturbance. Check several transitions and robot states before drawing conclusions.</p>
+<h3>Separate output contributions</h3><p>Use the same units for requested output, applied output and proportional, integral, derivative and feedforward contributions. Use a contribution such as <code>p_v</code> rather than a gain such as <code>kP</code>. Missing terms stay missing. Mean absolute difference between applied output and feedforward includes limits and other corrections. The count includes rows where applied magnitude falls below requested magnitude by more than the larger of 0.5% of requested magnitude and 0.000001. This alone cannot establish saturation.</p>
+<h3>Preview adjustments on recorded data</h3><p>Choose “Probar ajustes” (Preview adjustments) on the second chart. A factor of 0 excludes a contribution and 1 keeps it. Factors weight assigned terms per row. Missing terms leave the sum blank. The preview cannot model dynamics, limits, filters or controller accumulation, predict motion or change hardware. “Copiar instante” (Copy moment) saves channels, factors and tolerance in a public session link. WPILOG exports the original assigned signals for the entire interval, including standby rows, independently of preview factors.</p>
+<p>See WPILib’s <a href="https://docs.wpilib.org/en/stable/docs/software/advanced-controls/introduction/introduction-to-pid.html">PID</a> and <a href="https://docs.wpilib.org/en/stable/docs/software/advanced-controls/introduction/introduction-to-feedforward.html">feedforward</a> introductions and the <a href="https://www.mathworks.com/help/control/ref/dynamicsystem.stepinfo.html">step response metrics</a>. The thresholds above are specific to this analyzer.</p></details>
+<details id="guide-map"><summary>Heatmap and visits</summary>
+<p>Drag the map’s bottom edge or focus it and press ↑ or ↓. Press Home or double-click to restore automatic sizing. Use “Copiar enlace al mapa” (Copy map link) to share the selection.</p>
+<h3>Choose logs</h3><p>The map starts with the entire archive. Each valid interval belongs to its starting chassis center position. Coordinates use inches from the lower-left corner. Gaps and pairs with out-of-field positions are excluded. Both alliances keep their recorded orientation.</p>
+<h3>Compare measures</h3><ul><li><b>Accumulated time</b> sums seconds per zone.</li><li><b>CSV presence</b> counts each file once per zone.</li><li><b>Share per session</b> gives equal weight to files with valid time and counts unvisited zones as zero.</li><li><b>A/B difference</b> subtracts A’s percentage from B’s. From 3% to 8% is +5 percentage points. Blue favors A and gold favors B. The scale changes with the pair.</li></ul>
+<h3>Visit a zone</h3><p>Excluding the initial wait removes the first stay in the original 3-inch cell, even for larger zones. Tap a zone or use the arrows, open its sessions and step through visits. Replay opens the longest visit first. Copy the link or download the map as PNG and the grid as CSV.</p></details>
+<details id="guide-compare"><summary>Compare and align sessions</summary>
+<h3>Choose sessions</h3><p>Select two to five sessions or add local files in Compare. Choose “Usar como A” (Use as A) to change the reference and “Ver comparación” (View comparison) to calculate. Each letter keeps its color across the field and charts. Select a letter to hide or show its route.</p>
+<h3>Align practices</h3><ul><li><b>Full sessions</b> start each CSV at zero. Common time only clips to the shortest session.</li>
+<li><b>First displacement</b> sets zero when the center moves four inches from the start of a continuous in-field sequence. The view opens at zero. Earlier times are negative. Go to 0 s restores the alignment point. A localization jump can trigger it early. Averages still cover the full session.</li>
+<li><b>Progress</b> normalizes duration to 100%. Equal percentages may represent different maneuvers.</li>
+<li><b>Manual intervals</b> use seconds from each file’s start. First alert requires a <code>fault</code> in every log. Check that the alerts are comparable.</li></ul>
+<h3>Prepare trials</h3><p>For a multi-trial CSV, export the desired segment first. Verify that units and field origins match.</p></details>
+<details id="guide-quality"><summary>Statistics, coverage and incidents</summary>
+<h3>Coverage</h3><p>Coverage measures the fraction of time with consecutive usable readings. A gap longer than three typical sample intervals, a discarded row or a repeated timestamp breaks continuity. Motion filters require at least five active seconds, 20% of the duration, 90% in-field positions and 90% time coverage.</p>
+<h3>Value distribution</h3><p>The histogram summarizes the selection. P5, median and P95 are the 5th, 50th and 95th sample percentiles. Tap a bar repeatedly to cycle through readings. Angles can appear at both extremes when crossing ±180°. The time-weighted mean accounts for duration between samples and skips gaps.</p>
+<h3>Review episodes</h3><p>Incidents separates CSV alerts from statistical extremes, sustained shifts and logging problems. Open an episode to inspect its context. Check findings against a physical test.</p></details>
+<details id="guide-csv"><summary>CSV format, units and privacy</summary>
+<h3>Input format</h3><p>Use UTF-8, commas, unique headers and one reading per line. Limits are 32 MB, 150,000 rows, 256 columns and five million cells. Name the time column in seconds <code>seconds</code>, <code>tiempo_sesion_s</code> or <code>tiempo_s</code>. A decrease in time or a change in <code>ensayo</code> starts a new segment.</p>
+<h3>Example</h3><pre tabindex="0">seconds,pivot_x_in,pivot_y_in,heading_deg,hub_v,loop_ms,state
+0.000,20,30,0,12.7,25,start
+0.025,20.4,30,0,12.6,25,moving</pre>
+<h3>Position</h3><p>The field requires X and Y in inches and heading in degrees. The profile defines the recorded reference point. Logs without position still show numeric signals. An initial zero voltage is ignored if the next reading is positive.</p>
+<h3>Privacy</h3><p>Opening a CSV or comparing local files keeps them in your browser. On the official site, publishing requires the team key and exposes the filename and entire file publicly. Review the contents first.</p></details>
+<details id="guide-export"><summary>Export, share and use AdvantageScope</summary>
+<h3>Save and share</h3><p>“Copiar instante” (Copy moment) preserves the segment, signals, reference and cursor for a public session. “Recorte CSV” (CSV clip) saves accepted rows in the interval with their original values. The JSON summary covers the entire session.</p>
+<h3>Open a WPILOG</h3><ol><li>Choose an interval and channels in Replay. Select “AdvantageScope · WPILOG” and open the file in AdvantageScope.</li>
+<li>Use <code>/Signals</code> for selected channels, voltage and loop timing when available. <code>/States</code> keeps the chosen state. Time starts at zero. <code>/Log</code> records the source row, original time and segments separated by gaps. Treat values held across a gap with caution.</li>
+<li>For pose data, load <code>/Drive/Pose</code> in 2D Field. Use the matching field and Center/Rotated origin. The chassis center conversion to Pose2d uses meters, radians and the center of a 141.5-inch field. Verify the recorded orientation on the field.</li></ol>
+<h3>Keep the originals</h3><p>WPILOG contains the selected data. Keep the original CSV for all other channels.</p></details>
+<details id="guide-robot"><summary>Robot profiles and subsystems</summary>
+<h3>Configure a robot</h3><p>Open <a href="#robots">My robots (Mis robots)</a>, choose “Nuevo robot” (New robot) and enter a name. Measure width side to side and length front to back in inches. The diagram shows a top view.</p>
+<h3>Choose what to record</h3><p>The starter profile includes Drivetrain, Shooter, Intake and Control Hub. Rename a group or add one. For a lift, try <code>height_in, lift_state</code>. Channel names must be unique and match CSV capitalization. “Activo” (Active) includes the group in the template and shortcuts. Choose “Guardar y aplicar” (Save and apply).</p>
+<h3>Use profiles</h3><p>In Replay, choose a subsystem to load its first numeric signals and text state. Select a reading to show it in the first chart or state band. Data shows the full text. In Compare, local CSVs can have separate profiles. Public logs keep the host team’s geometry.</p>
+<p>Profiles stay in this browser. To share one, export JSON, import it on the other device and save it under a unique name. The JSON contains no samples.</p></details>
+<details id="guide-geometry"><summary>Pinpoint and field boundaries</summary>
+<h3>Identify the origin</h3><p>Pinpoint compensates for each pod’s distance from the tracked point. If the controller already reports the center, keep both offsets at zero. Apply pod offsets in the localizer only. See the <a href="https://www.gobilda.com/content/user_manuals/3110-0002-0001%20User%20Guide.pdf">goBILDA manual</a>.</p>
+<h3>Read the diagram</h3><p>In My robots, the front faces up. The white cross marks the center and the turquoise circle marks the recorded pose. For a point 25.4 mm forward and 12.7 mm right of center, enter 25.4 and −12.7. The analyzer rotates that vector by the heading and subtracts it once. Use confirmed measurements only.</p>
+<p>The explicit center pair <code>center_x_in, center_y_in</code> takes priority. For <code>pivot_x_in, pivot_y_in</code> the profile defines the reference. Column names alone cannot establish a pivot offset.</p>
+<h3>Investigate a boundary crossing</h3><p>The usable field measures 141.5 inches per side. Replay separately counts samples with the center outside and samples with the center inside but a chassis corner outside. “Mayor cruce” (Largest crossing) jumps to the maximum excess in the session. The calculation rotates all four corners and preserves measured positions. The general map counts valid centers.</p>
+<p>Check the starting pose, dimensions, units, orientation and physical measurements. A boundary crossing alone cannot identify the source of an error.</p></details>
+<details id="guide-java"><summary>Java library and FTC template</summary>
+<h3>Telemetry Log library</h3>
+<p><a href="https://github.com/manu2w2/ftc-telemetry-lab/blob/main/logger/README.md">Set up Gradle ↗</a> · <a href="https://github.com/manu2w2/ftc-telemetry-lab/releases/download/v1.0.0/telemetry-log-1.0.0.jar">Download JAR 1.0.0 ↓</a></p>
+<p>Import <code>io.github.manu2w2.telemetry.TelemetryLog</code>. Create a new file per session. This example uses a reading already available to your OpMode.</p>
+<pre tabindex="0">try (TelemetryLog log = new TelemetryLog(file, "height_in", "loop_ms")) {
     while (opModeIsActive()) {
-        log.put("altura_in", alturaEnPulgadas);
+        log.put("height_in", heightInches);
         log.sample();
     }
 }</pre>
-<p>Gestiona IOException y cierra el registro al terminar. Copia el CSV a tu computadora y ábrelo con «Analizar mi CSV». La escritura es local y síncrona. Verifica el tiempo de ciclo en tu robot.</p>
-<h3>Opción de clase independiente</h3>
-<p>Genera un registrador para tu perfil en Java 8. <a href="#robots">Editar subsistemas ↗</a></p>
+<p>Handle IOException and close the log when done. Copy the CSV to your computer and open it with “Analizar mi CSV” (Analyze my CSV). Writes are local and synchronous. Measure loop time on your robot.</p>
+<h3>Standalone class option</h3>
+<p>Generate a Java 8 logger for your profile. <a href="#robots">Edit subsystems ↗</a></p>
 <div id="javaProfile"></div>
-<h3>1. Añade RobotLog.java</h3>
-<p>Guarda el perfil, descarga la clase y colócala en <code>TeamCode/src/main/java/org/firstinspires/ftc/teamcode/</code>. Ajusta el paquete si tu proyecto usa otro. La lista <code>COLUMNS</code> refleja los grupos activos.</p>
-<div class="tools"><button id="javaPreviewSave" class="primary">RobotLog.java ↓</button><button id="javaPreviewCopy">Copiar clase</button></div>
+<h3>1. Add RobotLog.java</h3>
+<p>Save your profile, download the class and place it in <code>TeamCode/src/main/java/org/firstinspires/ftc/teamcode/</code>. Adjust the package if needed. <code>COLUMNS</code> reflects the active groups.</p>
+<div class="tools"><button id="javaPreviewSave" class="primary">RobotLog.java ↓</button><button id="javaPreviewCopy">Copy class</button></div>
 <pre tabindex="0" id="javaPreview"></pre>
-<h3>2. Integra las muestras</h3>
-<p>En tu OpMode, abre un registro nuevo por sesión y llama a <code>put</code> con los valores que tu código ya ha leído. El nombre debe coincidir con el del perfil. Por ejemplo, para el subsistema Elevador se usaría lo siguiente dentro del ciclo.</p>
+<h3>2. Record samples</h3>
+<p>Open a new log per session. Call <code>put</code> with existing readings, matching your profile’s channel names. Here is a sample loop body for a lift.</p>
 <pre tabindex="0">long now = System.nanoTime();
-log.put("altura_in", alturaEnPulgadas);
-log.put("elevador_estado", estadoActual);
+log.put("height_in", heightInches);
+log.put("lift_state", currentState);
 log.sample(now);</pre>
-<p><code>seconds</code> se genera automáticamente desde la primera lectura. <code>loop_ms</code> usa el intervalo entre muestras si lo seleccionaste y no pasaste un valor propio. Una columna ausente queda vacía, incluso si antes tenía un valor. <code>put</code> devuelve false si el nombre no está configurado. Los booleanos se escriben como 1 o 0.</p>
-<h3>3. Prueba un OpMode de ejemplo</h3>
-<p>Esta segunda clase usa el FTC SDK 12.0.0. Registra tiempo, intervalo y voltaje si hay sensor y el perfil incluye esas columnas. Los demás canales aparecen como líneas comentadas. Sustituye cada variable que empieza por <code>value_</code> por una lectura real de tu robot y quita las dos barras de esa línea. No activa motores. El retardo de 25 ms pertenece a esta demostración y no se debe copiar al ciclo de control.</p>
-<div class="tools"><button id="opPreviewSave">TelemetryExample.java ↓</button><button id="opPreviewCopy">Copiar ejemplo</button></div>
+<p><code>seconds</code> starts at the first reading. If selected, <code>loop_ms</code> uses the interval between samples unless you supply a value. Missing values stay blank, even after a previous reading. <code>put</code> returns false for unknown names. Booleans become 1 or 0.</p>
+<h3>3. Try the sample OpMode</h3>
+<p>The example targets FTC SDK 12.0.0. It logs time and configured loop timing, plus voltage if configured and a sensor is available. For other channels, replace each <code>value_</code> placeholder with an existing reading and uncomment the line. The demo does not activate motors. Leave its 25 ms delay out of your control loop.</p>
+<div class="tools"><button id="opPreviewSave">TelemetryExample.java ↓</button><button id="opPreviewCopy">Copy example</button></div>
 <pre tabindex="0" id="opPreview"></pre>
 <output id="copyJavaNote" role="status"></output>
-<h3>4. Abre el CSV</h3><p>Al detener el OpMode se cierra el archivo en <code>AppUtil.ROBOT_DATA_DIR</code> con el nombre <code>practice-…csv</code>. Transfiérelo a tu equipo y usa «Abrir CSV». Para la cancha entrega posición en pulgadas y rumbo en grados. Comprueba el coste de escritura en una práctica corta antes de integrarlo en el robot.</p></details>
-<details id="guide-project"><summary>Código abierto y referencias</summary>
-<h3>Licencia</h3><p>El <a href="https://github.com/manu2w2/ftc-telemetry-lab">repositorio público de GitHub</a> incluye el código independiente. El <a href="/analizador.zip">paquete MIT</a> permite a otro equipo configurar su propia instancia con ejemplos sintéticos. La identidad del equipo, sus registros, las credenciales y el código del robot quedan fuera del paquete. La imagen de campo tiene su propia licencia.</p>
-<h3>Referencias de diseño</h3><p>La cancha y la referencia temporal siguen ideas de <a href="https://docs.advantagescope.org/tab-reference/odometry/">AdvantageScope</a> y <a href="https://acmerobotics.github.io/ftc-dashboard/features.html">FTC Dashboard</a>. Las bandas de estados y la comparación usan como referencia <a href="https://docs.foxglove.dev/docs/visualization/panels/state-transitions">Foxglove</a>. Consulta también <a href="https://pedropathing.com/docs/pathing/reference/coordinates">Pedro Pathing</a> para las coordenadas y <a href="https://rr.brott.dev/docs/v1-0/log-files/">Road Runner</a> para registros por canal.</p>
-<h3>Registro de datos</h3><p>La inspección por instante y los grupos de señales toman ideas de <a href="https://github.com/PsiLynx/PsiKit">PsiKit</a> y <a href="https://github.com/HermesFTC/FateWeaver">FateWeaver</a>. Esta página analiza CSV guardados y no transmite órdenes al robot.</p></details>
+<h3>4. Open the CSV</h3><p>Stopping the OpMode closes <code>practice-…csv</code> in <code>AppUtil.ROBOT_DATA_DIR</code>. Transfer it to your computer and choose “Abrir CSV” (Open CSV). Supply position in inches and heading in degrees for the field. Check write overhead during a short practice before integrating the logger.</p></details>
+<details id="guide-project"><summary>Open source and references</summary>
+<h3>License</h3><p>The <a href="https://github.com/manu2w2/ftc-telemetry-lab">standalone GitHub repository</a> and <a href="/analizador.zip">MIT package</a> let other teams host their own instances with synthetic examples. The package excludes team branding, records, credentials and robot code. The field image has its own license.</p>
+<h3>Design references</h3><p>The field and time reference draw on <a href="https://docs.advantagescope.org/tab-reference/odometry/">AdvantageScope</a> and <a href="https://acmerobotics.github.io/ftc-dashboard/features.html">FTC Dashboard</a>. State bands and comparisons draw on <a href="https://docs.foxglove.dev/docs/visualization/panels/state-transitions">Foxglove</a>. See <a href="https://pedropathing.com/docs/pathing/reference/coordinates">Pedro Pathing</a> for coordinates and <a href="https://rr.brott.dev/docs/v1-0/log-files/">Road Runner</a> for per-channel logging.</p>
+<h3>Data logging</h3><p>Point-in-time inspection and signal groups draw on <a href="https://github.com/PsiLynx/PsiKit">PsiKit</a> and <a href="https://github.com/HermesFTC/FateWeaver">FateWeaver</a>. This site analyzes saved CSVs and sends no commands to the robot.</p></details>
 <div id="chapterPager" class="bar"><a id="guidePrev"></a><a id="guideNext"></a></div></div>
-<aside id="onPage"><h3>En esta página</h3><div id="anchors"></div></aside></div></section>
+<aside id="onPage"><h3>On this page</h3><div id="anchors"></div></aside></div></section>
 </main>
 <footer><a id="brandHome" href="https://manu2w2.github.io/VelocityBucks/">Velocity Bucks #39347 ↗</a> · <a href="https://github.com/manu2w2/ftc-telemetry-lab">Código abierto en GitHub ↗</a> · <a href="/analizador.zip">Crear tu propia versión · ZIP MIT ↓</a> · <a href="/LICENSE.txt">Licencia MIT</a><br>Campo BIOBUZZ de <a href="https://github.com/Pedro-Pathing/Visualizer/tree/4115cae8fb39ce559dcb13322fb4f0d0dad73b8f">Pedro Pathing Visualizer</a> · <a href="/visualizer-license.txt">Apache 2.0</a> · <a href="/visualizer-notice.txt">Avisos</a></footer>
 <script type="module" src="/app.js"></script>

@@ -25,7 +25,7 @@ export function opMode(robot){
     const variable='value_'+k.replace(/[^a-zA-Z0-9_]/g,'_')
     return '                // log.put("'+k+'", '+variable+');'
   })
-  if(samples.length)samples.unshift('                // Sustituye cada value_ por un dato ya disponible en tu OpMode.')
+  if(samples.length)samples.unshift('                // Replace each value_ placeholder with an existing OpMode reading.')
   if(voltage)samples.unshift('                if (battery != null) log.put("hub_v", battery.getVoltage());')
   return String.raw`package org.firstinspires.ftc.teamcode;
 
@@ -35,7 +35,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import java.io.File;
 import java.io.IOException;
 `+(voltage?'import java.util.Iterator;\n':'')+String.raw`
-@TeleOp(name = "Telemetry Lab - Registro", group = "Diagnostico")
+@TeleOp(name = "Telemetry Lab - Logging", group = "Diagnostics")
 public final class TelemetryExample extends LinearOpMode {
     @Override public void runOpMode() throws InterruptedException {
 `+(voltage?String.raw`        Iterator<VoltageSensor> sensors = hardwareMap.voltageSensor.iterator();
@@ -45,15 +45,15 @@ public final class TelemetryExample extends LinearOpMode {
         File file = new File(AppUtil.ROBOT_DATA_DIR, "practice-" +
                 System.currentTimeMillis() + ".csv");
         try (RobotLog log = new RobotLog(file)) {
-            telemetry.addData("Archivo", file.getName());
+            telemetry.addData("File", file.getName());
             telemetry.update();
             while (opModeIsActive()) {
                 long now = System.nanoTime();
 `+(samples.length?samples.join('\n')+'\n':'')+String.raw`                log.sample(now);
-                sleep(25); // Solo en esta demostración de registro.
+                sleep(25); // For this logging demo only.
             }
         } catch (IOException error) {
-            telemetry.addData("Error CSV", error.getMessage());
+            telemetry.addData("CSV error", error.getMessage());
             telemetry.update();
         }
     }

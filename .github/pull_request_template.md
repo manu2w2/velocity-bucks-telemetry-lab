@@ -1,7 +1,7 @@
-## ¿Qué problema resuelve?
+## What problem does this solve?
 
-## ¿Cómo se comprobó?
+## How did you verify the change?
 
-- [ ] Ejecuté npm test y revisé los cambios.
-- [ ] Si cambié la interfaz, probé escritorio, móvil y teclado.
-- [ ] Usé datos sintéticos y excluí credenciales y registros del equipo.
+- [ ] I ran `npm test` and reviewed the diff.
+- [ ] For UI changes, I tested desktop, mobile and keyboard navigation.
+- [ ] I used synthetic data and excluded credentials and team logs.

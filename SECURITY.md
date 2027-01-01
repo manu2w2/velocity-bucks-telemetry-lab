@@ -1,7 +1,7 @@
-# Seguridad y privacidad
+# Security and privacy
 
-Reporta problemas sensibles al mantenedor [@manu2w2](https://github.com/manu2w2) por un canal privado. Si GitHub muestra la opción de informar una vulnerabilidad en Security, úsala. Si no tienes un canal privado, solicita uno en un issue sin detalles sensibles. Indica la versión, el impacto y los pasos con datos sintéticos.
+Report sensitive issues privately to [@manu2w2](https://github.com/manu2w2). Use GitHub’s private vulnerability reporting option under Security if available. Otherwise, request a private channel in an issue without disclosing sensitive details. Include the version, impact and reproduction steps using synthetic data in the private report.
 
-Las sesiones publicadas y su catálogo son públicos. El catálogo se distribuye como archivo estático y puede conservar datos aunque falle la API. Para retirar una sesión revisa también el catálogo, las referencias y las copias distribuidas. Usa un almacén independiente por equipo. Guarda los secretos solo en el servidor y revoca cualquier clave expuesta.
+Published sessions and the catalog are public. The static catalog may retain data even when the API is unavailable. When withdrawing a session, also review the catalog, historical references and distributed copies. Use a separate store for each team. Keep secrets on the server and revoke exposed keys.
 
-La configuración de ejemplo deja las publicaciones deshabilitadas. La demo y las pruebas no necesitan credenciales. No conectes forks ni pull requests no revisados a recursos o secretos de producción.
+The example configuration disables uploads. The demo and tests require no credentials. Keep production resources and secrets out of forks and unreviewed pull requests.
