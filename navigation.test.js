@@ -20,6 +20,19 @@ test('render preserves spikes and breaks inside one pixel',()=>{
 })
 import {readFileSync} from 'node:fs'
 import {navigation} from './public/navigation.js'
+import {banner} from './public/banner.js'
+test('Sessions keeps the welcome banner and local CSV action without a featured route',t=>{
+  const html=readFileSync(new URL('./public/index.html',import.meta.url),'utf8')
+  const welcome=html.slice(html.indexOf('id="library"'),html.indexOf('id="sessionFilters"'))
+  assert.match(welcome,/<div class="hero">[\s\S]*<h1>Telemetry <em>Lab<\/em><\/h1>/)
+  assert.match(welcome,/id="file"/)
+  const ids=new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],{hidden:false}]))
+  globalThis.document={getElementById:id=>ids.get(id)}
+  t.after(()=>{delete globalThis.document})
+  banner([],{})
+  for(const id of ['preview','example','quickViews','guideExample'])assert.equal(ids.get(id).hidden,true)
+  for(const id of ['library','drop','file'])assert.equal(ids.get(id).hidden,false)
+})
 test('overview, markers and incident navigation integrate with the session markup',t=>{
   const html=readFileSync(new URL('./public/index.html',import.meta.url),'utf8')
   const ctx={beginPath(){},moveTo(){},lineTo(){},fillRect(){},stroke(){}}

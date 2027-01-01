@@ -3,7 +3,6 @@
 body{max-width:none;padding-inline:clamp(12px,1.6vw,40px);background:var(--base)}
 button,input,select,textarea,label{border-radius:5px}
 #workTabs{background:var(--base)}
-body[data-pane="analysisView"]:has(#report:not([hidden])) .hero{display:none}
 body:not(.working) #scope{display:none}
 #pidResult:has(.expanded) .controlPlot:not(.expanded){display:none}
 #scope:has(#pidResult[hidden])[data-view=control] #pidOptions #trial{display:none}
