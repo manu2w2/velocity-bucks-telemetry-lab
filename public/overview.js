@@ -1,3 +1,4 @@
+import {edge} from './resize.js'
 import {site} from './site.js'
 import {OVERHANG,zoneGrid,summarizeGrids,differenceGrid,zoneCenter} from './geometry.js'
 import {heatImage} from './lab.js'
@@ -94,6 +95,12 @@ async function exportMap(layer,mode,inches,notes){
 }
 
 export function overview(){
+  const frame=$('mapFrame'),handle=document.createElement('div')
+  frame.append(handle)
+  edge(handle,'Tamaño del mapa',false,()=>frame.offsetWidth,()=>[240,frame.parentElement.clientWidth],value=>{
+    if(value===null)frame.style.removeProperty('--map-size')
+    else frame.style.setProperty('--map-size',value+'px')
+  })
   const canvas=$('heatField'),pool=$('heatPool'),side=$('heatSide'),resolution=$('heatSize')
   const a=$('mapA'),b=$('mapB'),omit=$('omitStart')
   const ctx=canvas.getContext('2d'),size=canvas.width

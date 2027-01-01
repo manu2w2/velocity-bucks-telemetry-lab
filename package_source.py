@@ -7,14 +7,16 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parent
 FILES = """
 .gitattributes .gitignore .vercelignore examples/java/RobotLog.java examples/java/TelemetryExample.java
-site.example.js FORK.md package.json package-lock.json
+site.example.js FORK.md CONTRIBUTING.md SECURITY.md .github/CODEOWNERS
+.github/workflows/test.yml .github/pull_request_template.md plot.test.js package.json package-lock.json
 package_source.py vercel.json preview.js data.test.js api.test.js history.test.js
 catalog.test.js download.js api/files.js public/style.css public/app.js public/data.js
 public/control.js public/instrument.js public/control.css
 public/recommendations.js public/workspace.css recommendations.test.js
-public/robots.js public/java.js public/configure.js public/guide.js public/team.css
+logger/TelemetryLog.java logger/Smoke.java logger/build.js logger/README.md
+public/logger.js public/robots.js public/java.js public/configure.js public/guide.js public/team.css
 public/banner.js public/studio.js public/studio.css public/wpilog.js
-public/desk.js public/desk.css public/navigation.js public/navigation.css public/gestures.js gestures.test.js navigation.test.js public/plot.js public/plot.css public/favorites.css
+public/desk.js public/desk.css public/navigation.js public/navigation.css public/gestures.js gestures.test.js navigation.test.js public/plot.js public/plot.css public/resize.js public/favorites.css
 public/scope.js public/interval.js public/comparison.js public/diagnostics.js public/lab.css public/lab.js
 public/geometry.js public/overview.js public/movement.js public/library.js
 public/process.js public/worker.js public/biobuzz-dark.webp public/visualizer-license.txt
@@ -70,7 +72,11 @@ for old, new in [
     ('Ciudad de México', 'UTC'), ('id="referenceRuns">30', 'id="referenceRuns">0')
 ]:
     index = index.replace(old, new)
+ignore = (ROOT / '.gitignore').read_text(encoding='utf-8').rstrip().splitlines()
+if 'public/analizador.zip' not in ignore:
+    ignore.append('public/analizador.zip')
 extra = {
+    '.gitignore': ('\n'.join(ignore) + '\n').encode(),
     'README.md': (ROOT / 'FORK.md').read_bytes(),
     'LICENSE': (ROOT / 'public/LICENSE.txt').read_bytes(),
     'public/site.js': (ROOT / 'site.example.js').read_bytes(),

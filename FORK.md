@@ -2,9 +2,15 @@
 
 Este código permite desplegar una instancia independiente. El nombre, logotipo, datos, infraestructura y software del robot de Velocity Bucks quedan fuera de la licencia MIT. No se incluye una cuenta, conexión, clave ni acceso de escritura del equipo original.
 
+## Código abierto y versión estable
+
+[Repositorio público](https://github.com/manu2w2/ftc-telemetry-lab) · [Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md) · [Licencia MIT](LICENSE)
+
+Cualquier persona puede hacer un fork, modificarlo y alojar una versión propia. La [edición oficial de Velocity Bucks](https://github.com/manu2w2/velocity-bucks-telemetry-lab) se mantiene por separado. Un cambio en un fork o en esta rama pública no actualiza el sitio del equipo. Para instalar una versión publicada, elige una etiqueta de versión cuando esté disponible. El campo y otros recursos de terceros conservan sus licencias. El valor `private: true` evita publicar accidentalmente el paquete en npm.
+
 ## Probar en tu computadora
 
-1. Descomprime el ZIP y abre la carpeta que contiene package.json.
+1. Clona el repositorio o descomprime el ZIP y abre la carpeta que contiene package.json.
 2. Con Node.js 24, ejecuta npm start y abre http://127.0.0.1:4173. La vista previa crea dos recorridos sintéticos en memoria, indicados por la columna synthetic. Solo permite lectura y no necesita credenciales. El campo es local. Las fuentes web se piden a Google y tienen alternativas del sistema.
 3. Prueba el mapa general, elige una celda y abre una de sus visitas. En Sesiones puedes marcar ambos CSV y comparar. Para ver un registro tuyo usa «Analizar mi CSV». El archivo permanece en tu navegador.
 4. Con npm ci y npm test puedes verificar el analizador y las respuestas de rechazo de la API.
@@ -69,6 +75,10 @@ Abre /#docs en tu instancia para consultar los ocho temas. Puedes definir featur
 
 Para pasar a AdvantageScope, abre un ensayo, elige los dos canales y el estado, ajusta el intervalo y descarga WPILOG. Se exportan también voltaje, ciclo y pose cuando existen. La conversión de la pose presupone el sistema de coordenadas Pedro del campo de 141,5 pulgadas y el desplazamiento de pivote configurado para tu equipo. Verifica en cancha el centro y el rumbo antes de interpretar la trayectoria. La exportación se genera en el navegador y no necesita un servidor de telemetría.
 
+## Registrar desde una biblioteca Java
+
+Instala [Telemetry Log 1.0.0](logger/README.md) mediante Gradle o un JAR local. Solo necesitas Java 8 en el destino. La biblioteca escribe un CSV compatible con «Analizar mi CSV» y no necesita acceso a internet durante el registro. Consulta la guía para configurar columnas, elegir la carpeta y cerrar la sesión.
+
 ## Perfiles de robot y registro en Java
 
 1. Entra a /#robots y selecciona «Nuevo robot». Configura dimensiones, origen de la pose y subsistemas. Guarda para aplicar y exporta un JSON para compartir el perfil. Este archivo no contiene muestras.
@@ -77,6 +87,14 @@ Para pasar a AdvantageScope, abre un ensayo, elige los dos canales y el estado, 
 4. Comprueba en una prueba corta las unidades, el rumbo y el impacto del registro en el tiempo de ciclo. En Comparar, cada CSV local puede tener su propio perfil. En la instalación pública se utiliza la geometría del equipo para el catálogo compartido.
 
 La navegación de la guía incluye un índice, búsqueda con Ctrl+K o ⌘K, enlaces entre capítulos y secciones enlazables. Las modificaciones del editor se guardan en el navegador. Los enlaces de descarga apuntan al código base en GitHub. Para ofrecer tu propia distribución ejecuta python package_source.py y cambia los enlaces ZIP de public/index.html a /analizador.zip. Revisa site.example.js y las reglas de exclusión antes de distribuir una versión personalizada.
+
+## Compartir y ajustar la vista
+
+Comparte la URL completa con /#heatmap al final o usa «Copiar enlace al mapa» para conservar filtros. Una dirección 127.0.0.1 solo sirve en tu computadora. Si falla el índice, la web intenta mostrar el catálogo incluido y ofrece reintentar. Una instalación nueva sin catálogo necesita sesiones para dibujar el mapa general.
+
+Arrastra el borde inferior del mapa o de las gráficas. La altura de las gráficas se comparte entre canales. En Replay de escritorio también puedes desplazar la división vertical. Con el borde enfocado, usa las flechas y pulsa Inicio para volver a Auto. Un doble clic también restablece el tamaño.
+
+En Replay, Gráficas y Control, abre Ajustes y marca Escala logarítmica en el eje deseado. Con ambos límites positivos se usa log₁₀. Para los demás intervalos se usa signo(y) × ln(1 + |y|). Al cambiar el intervalo automático puede cambiar la transformación. Fija los límites para comparar con la misma escala. El tiempo, las estadísticas y los archivos exportados conservan los valores originales.
 
 ## Gráficas y diagnóstico de control
 

@@ -72,7 +72,7 @@
 <button type="button">Quitar</button></div></template>
 <div id="systems"></div>
 <div class="tools saveTools"><button class="primary" type="submit">Guardar y aplicar</button><button id="robotUndo" type="button">Descartar cambios</button>
-<a href="#guide-java">Ver plantilla Java ↗</a><output id="profileMessage" role="status"></output></div>
+<a href="#guide-java">Biblioteca y plantilla Java ↗</a><output id="profileMessage" role="status"></output></div>
 </form></section>
 <section id="heatmap" hidden>
 <div class="bar"><h2>Mapa de calor general</h2><a class="guideLink" href="#guide-map">Cómo leer el mapa ↗</a></div>
@@ -92,9 +92,10 @@
 <button id="swapPair" aria-label="Intercambiar A y B" title="Intercambiar A y B">⇄</button>
 <label><b>B</b><select id="mapB" aria-label="Sesión B del mapa"></select></label>
 </div>
-</div><p id="heatStatus" role="status">Preparando el mapa…</p>
+</div><div role="status"><p id="heatStatus">Preparando el mapa…</p>
+<div id="mapRetry" hidden><span></span> <button type="button">Reintentar</button></div></div>
 <div id="heatLayout" hidden>
-<div>
+<div id="mapFrame">
 <canvas class="field" id="heatField" width="1152" height="1152" tabindex="0" aria-label="Mapa de calor del centro del robot. Usa las flechas para explorar las celdas." aria-describedby="heatPoint"></canvas>
 <div id="heatScale"><div class="ramp"></div><div class="bar" id="heatTicks"></div></div>
 </div>
@@ -188,6 +189,8 @@
 <label><input type="checkbox" id="pinPanels"> Fijar ambos paneles</label></div>
 <div id="plotSettings"></div>
 <h3>Controles</h3>
+<p>Arrastra el borde inferior para ajustar la altura de las gráficas. En Replay de escritorio, mueve la división entre cancha y gráficas. Usa las flechas para ajustar o doble clic para restablecer.</p>
+<p>La escala logarítmica usa base 10 para límites positivos. Si el eje incluye cero o negativos, usa una escala simétrica que conserva el signo. Los valores, estadísticas y archivos exportados mantienen sus unidades.</p>
 <p>Usa la rueda o pellizca para acercar y alejar. Arrastra para moverte. Con Shift o Seleccionar, arrastra para ampliar un tramo. Doble clic recupera todo el ensayo.</p>
 <p>Con la gráfica activa, usa ← y → para cambiar de muestra, + y − para el zoom, Ctrl Z para deshacer y Ctrl Shift Z para rehacer.</p>
 <p>Selecciona una muestra y pulsa A. Repite con B. La desviación es poblacional y la pendiente se calcula entre los extremos.</p>
@@ -237,7 +240,7 @@
 <div class="ramp"></div><div class="bar" id="ticks"></div>
 <small>Intervalo visible completo · Escala logarítmica. Toca una zona para consultar el tiempo.</small></div>
 <output id="pose"></output><button id="firstPose" hidden>Ir a la primera posición válida</button><small id="limitNote"></small>
-</div><div id="plots"></div></div>
+</div><div id="mapDivider"></div><div id="plots"></div></div>
 <div id="control" hidden>
 <p id="pidNotice" role="status"></p>
 <div id="pidResult">
@@ -388,6 +391,7 @@
 <p>Elige «Probar ajustes» en la segunda gráfica. Un factor de 0 excluye ese aporte y uno de 1 lo conserva. Los factores solo ponderan los términos asignados de cada fila. Si falta alguno, la suma queda vacía. La curva resultante no modela la dinámica, límites, filtros ni acumulación del controlador, y no predice cómo se habría movido el robot. La app no modifica el hardware. «Copiar instante» conserva los canales, factores y tolerancia en un enlace de sesión pública. WPILOG exporta las señales asignadas originales de todo el intervalo, incluidas las filas en espera. Los factores de prueba no modifican el archivo.</p>
 <p>Consulta los conceptos de <a href="https://docs.wpilib.org/en/stable/docs/software/advanced-controls/introduction/introduction-to-pid.html">PID</a> y <a href="https://docs.wpilib.org/en/stable/docs/software/advanced-controls/introduction/introduction-to-feedforward.html">feedforward en WPILib</a> y las <a href="https://www.mathworks.com/help/control/ref/dynamicsystem.stepinfo.html">medidas de respuesta al escalón</a>. Los umbrales anteriores son propios de este analizador.</p></details>
 <details id="guide-map"><summary>Mapa de calor y visitas</summary>
+<p>Arrastra el borde inferior del mapa para cambiar su tamaño. Con el borde enfocado, usa ↑ o ↓. Inicio o doble clic restaura el tamaño automático. Para compartir la selección, pulsa «Copiar enlace al mapa».</p>
 <h3>Elegir registros</h3><p>El <a href="#heatmap">mapa general</a> comienza con todo el archivo. Se asigna cada intervalo válido a la posición inicial del centro del chasis. La cancha usa pulgadas, con el origen abajo a la izquierda. Se omiten huecos y pares con posiciones fuera del campo. Las alianzas conservan su orientación.</p>
 <h3>Comparar medidas</h3><ul><li><b>Tiempo acumulado</b> suma segundos en cada zona.</li><li><b>Presencia por CSV</b> cuenta cada archivo una sola vez por zona.</li><li><b>% por práctica</b> da el mismo peso a cada archivo con tiempo válido y cuenta las zonas sin visitas como cero.</li><li><b>Diferencia A/B</b> calcula el porcentaje en B menos el de A. Del 3 % al 8 % hay +5 puntos porcentuales. El azul favorece A y el dorado B. La escala cambia con el par.</li></ul>
 <h3>Visitar una zona</h3><p>«Excluir espera inicial» descuenta la primera estancia en la celda original de 3 pulgadas, aunque la zona elegida sea mayor. Toca una zona o usa las flechas, abre sus sesiones y recorre las visitas. La más larga aparece primero al abrir el replay. Puedes copiar el enlace o descargar el mapa en PNG y la cuadrícula en CSV.</p></details>
@@ -429,7 +433,18 @@
 <h3>Revisar un cruce</h3>
 <p>El campo útil mide 141,5 pulgadas de lado. En Replay se cuentan por separado las muestras con el centro fuera y las que tienen el centro dentro pero una esquina del chasis fuera. «Mayor cruce» lleva al exceso máximo en esa sesión. Se considera la rotación de las cuatro esquinas. La posición se conserva tal como se midió. El mapa general cuenta centros válidos.</p>
 <p>Contrasta con la pose de salida, el tamaño y las unidades del registro, la orientación y una medición física. Una lectura fuera de límites no determina por sí sola el origen del error.</p></details>
-<details id="guide-java"><summary>Plantilla Java para FTC</summary>
+<details id="guide-java"><summary>Biblioteca y plantilla Java para FTC</summary>
+<h3>Biblioteca Telemetry Log</h3>
+<p><a href="https://github.com/manu2w2/ftc-telemetry-lab/blob/v1.0.0/logger/README.md">Configurar Gradle ↗</a> · <a href="https://github.com/manu2w2/ftc-telemetry-lab/releases/download/v1.0.0/telemetry-log-1.0.0.jar">Descargar JAR 1.0.0 ↓</a></p>
+<p>Importa <code>io.github.manu2w2.telemetry.TelemetryLog</code>. Crea un archivo nuevo por práctica. Este ejemplo usa las lecturas que tu OpMode ya conoce.</p>
+<pre tabindex="0">try (TelemetryLog log = new TelemetryLog(file, "altura_in", "loop_ms")) {
+    while (opModeIsActive()) {
+        log.put("altura_in", alturaEnPulgadas);
+        log.sample();
+    }
+}</pre>
+<p>Gestiona IOException y cierra el registro al terminar. Copia el CSV a tu computadora y ábrelo con «Analizar mi CSV». La escritura es local y síncrona. Verifica el tiempo de ciclo en tu robot.</p>
+<h3>Opción de clase independiente</h3>
 <p>Genera un registrador para tu perfil en Java 8. <a href="#robots">Editar subsistemas ↗</a></p>
 <div id="javaProfile"></div>
 <h3>1. Añade RobotLog.java</h3>
