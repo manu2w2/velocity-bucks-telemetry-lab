@@ -4,7 +4,7 @@ body{max-width:none;padding-inline:clamp(12px,1.6vw,40px);background:var(--base)
 button,input,select,textarea,label{background:var(--raised);border-color:#414953;border-radius:5px}
 button:not(:disabled):hover{border-color:#9c8c50}
 #workTabs{background:var(--base)}
-body:not([data-pane="library"]) .hero,body:has(#report:not([hidden])) .hero{display:none}
+body[data-pane="analysisView"]:has(#report:not([hidden])) .hero{display:none}
 body:not(.working) #scope{display:none}
 body:not(:has(#report:not([hidden]))) #anotherCsv{display:none}
 #pidResult:has(.expanded) .controlPlot:not(.expanded){display:none}

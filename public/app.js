@@ -212,7 +212,7 @@ function switchPane(anchor,scroll=true){
   const chapter=pane==='docs'?openGuide(anchor):null
   if(pane==='robots')$('robotOpen').setAttribute('aria-current','page')
   else $('robotOpen').removeAttribute('aria-current')
-  if(working){window.scrollTo(0,0);return}
+  if(working||anchor==='home'){window.scrollTo(0,0);return}
   if(scroll){
     const target=['control','charts'].includes(anchor)?$('scope'):$(anchor)
     const dest=pane==='docs'?chapter:target&&$(pane).contains(target)&&!target.hidden?target:$(pane)
