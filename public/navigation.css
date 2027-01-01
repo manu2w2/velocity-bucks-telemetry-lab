@@ -1,0 +1,60 @@
+#navTools,#navTools>div,#measureBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#navTools,#stickyPlayer{position:sticky;z-index:5;background:#191e23fa;padding:9px 0}
+#navTools{top:0;gap:8px 16px;border-bottom:1px solid var(--line);margin-top:10px}
+#navTools>div:last-child{margin-left:auto}
+#navTools :is(button,select),#measureBar button,#bandKey button{font:600 14px var(--tech);min-height:36px;padding:5px 11px}
+#navTools :is(#zoom,#out,#undoZoom,#redoZoom){font-size:20px;width:38px;padding:2px}
+#navTools [aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#373322}
+#measureBar{margin:10px 0}
+#measureBar output{font:14px var(--tech);color:var(--muted);margin-left:5px}
+#pointA{color:#8be4e9}
+#pointB{color:#f6cf6b}
+#measureTable{overflow:auto}
+#measureTable table{width:100%;font:14px Consolas,monospace;white-space:nowrap}
+#measureTable td{padding:8px;text-align:right}
+#measureTable td:first-child{text-align:left}
+#measureTable tr:first-child{color:var(--gold)}
+#settingsPanel{margin:0 0 0 auto;width:min(380px,96vw);height:100dvh;max-height:100dvh;color:white;background:#191e23;border:1px solid var(--line);padding:20px;line-height:1.5}
+#settingsPanel::backdrop{background:#0006}
+#settingsPanel .bar{margin-bottom:18px}
+#settingsPanel p{color:var(--muted)}
+#scope.focusTime{position:fixed;inset:0;z-index:50;width:100%;max-width:none;height:100dvh;overflow:auto;margin:0;background:#191e23;padding:12px 3vw;border:none;border-radius:0}
+body:has(#scope.focusTime){overflow:hidden}
+#scope.focusTime :is(#modeBar,#rangeBar,#plotTools,#pinBar,.controlIntro,#bandKey,#stateTrack,#boundInfo){display:none}
+#scope.focusTime #scopeTitle{font-size:20px;margin:0}
+#scope .graph canvas{cursor:grab;touch-action:pan-y;user-select:none}
+#scope .graph canvas:active{cursor:grabbing}
+#scope.selectTime .graph canvas{cursor:crosshair}
+#scope :focus-visible{outline:2px solid #84dce4;outline-offset:2px}
+#scope .timeMark{position:absolute;pointer-events:none;top:3px;bottom:23px;font:bold 13px monospace;border-left:1px dashed currentColor;color:#8be4e9;text-shadow:0 1px 4px black}
+#scope .timeMark.markB{color:#f6cf6b}
+#scope .timeMark:empty{color:#fff9;border-left-style:dotted}
+#signalTip{position:fixed;pointer-events:none;z-index:80;white-space:pre-wrap;overflow-wrap:anywhere;max-width:min(350px,90vw);font:13px/1.65 Consolas,monospace;color:#e5edf4;background:#0d1216f5;border:1px solid #48555e;border-radius:7px;padding:9px 13px;box-shadow:0 6px 22px #0006}
+#signalTip:first-line{color:var(--gold);font-weight:bold}
+#overviewTime{margin:16px 0 10px;font:14px var(--tech)}
+#overviewName{color:#b9c8cf;overflow-wrap:anywhere}
+#miniTrack{position:relative;background:#101417;margin:6px 0;touch-action:pan-y;user-select:none;cursor:pointer;overflow:hidden;height:60px;border-radius:5px}
+#miniTrack canvas{width:100%;height:100%}
+#miniWindow{position:absolute;inset:0;border:1px solid var(--gold);background:#e6c75b0b;box-shadow:0 0 0 100vw #080b10a6;cursor:grab}
+#miniWindow:active{cursor:grabbing}
+#miniWindow span{position:absolute;height:100%;width:16px;left:-1px;border-left:5px solid var(--gold);cursor:ew-resize}
+#miniWindow span+span{right:-1px;left:auto;border-left:none;border-right:5px solid var(--gold)}
+#miniCursor{position:absolute;top:0;bottom:0;border-left:1px solid white;pointer-events:none}
+#stickyPlayer{bottom:0;border-top:1px solid var(--line);padding-bottom:0}
+#stickyPlayer #cursor{margin:2px 0}
+@media(max-width:760px){
+ #navTools{gap:5px;justify-content:space-between}
+ #navTools>div{gap:3px}
+ #navTools :is(button,select),#measureBar button{min-height:40px;padding:4px 7px;font-size:13px}
+ #navTools>div:last-child{margin-left:0}
+ #stickyPlayer #controls,#stickyPlayer .tools{gap:4px}
+ #stickyPlayer :is(button,select){padding:4px 8px;font-size:14px}
+ #stickyPlayer #stamp{font-size:13px}
+ #overviewTime .bar{gap:3px}
+}
+@media(max-height:540px){#navTools,#stickyPlayer{position:static}}
+@media print{#navTools,#stickyPlayer,#signalTip,#measureBar{display:none}}
+
+#miniWindow.narrow span:first-child{left:-15px;border:0;border-right:4px solid var(--gold)}
+#miniWindow.narrow span:last-child{right:-15px;border:0;border-left:4px solid var(--gold)}
+#miniWindow.narrow{min-width:5px}

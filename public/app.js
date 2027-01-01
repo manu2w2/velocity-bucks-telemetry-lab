@@ -66,6 +66,7 @@ async function openFile(input,id=null,restore=null){
     if(!restore&&(!id||!location.hash||analysisAnchors.includes(location.hash.slice(1))))switchPane('report',false)
     dashboard(data)
     playback=show(data,download,restore||(id?params:null))
+    if(id&&!restore)archive.remember(id)
     notify(data.skipped?data.skipped+' filas omitidas. Revisa el formato antes de publicar.':'')
     if(!restore&&(!id||!location.hash||analysisAnchors.includes(location.hash.slice(1))))
       switchPane(id?(location.hash.slice(1)||(params.has('row')?'scope':'report')):'report')

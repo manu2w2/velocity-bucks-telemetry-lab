@@ -1,0 +1,32 @@
+#scope #plots .plot .graph canvas,#scope #control .graph canvas{
+  height:var(--chart-height,clamp(200px,27vh,330px));
+  background:var(--deep);border-radius:5px
+}
+#scope.chartsOnly #plots .plot .graph canvas{height:var(--chart-height,clamp(235px,34vh,420px))}
+#scope .traceKey{gap:6px}
+#scope .traceKey button{
+  background:var(--deep);border:1px solid var(--line);padding:5px 9px;min-height:32px;
+  display:inline-flex;align-items:center;gap:7px;font:600 14px var(--tech);text-transform:none
+}
+#scope .traceKey button:hover{border-color:currentColor}
+#scope .traceKey button::before{content:'';width:14px;border-top:2px solid currentColor}
+#scope .traceKey button:first-child:not(:last-child)::before{border-top-style:dashed}
+#scope .traceKey button[aria-pressed=false]{opacity:.68;text-decoration:line-through}
+#plots .traceKey b{display:none}
+#plots .bar strong{margin-left:auto}
+#scope .plotStats{background:none;border:0;padding:0;margin:6px 0}
+#scope .plotStats summary{font:600 14px var(--tech);color:var(--muted);padding:5px 0;cursor:pointer}
+#scope .plotStats summary:hover{color:#fff}
+#plotSettings{display:grid;gap:14px}
+#plotSettings label{display:grid;gap:6px;font:600 14px var(--tech);padding:0;min-width:0;border:0;background:none}
+#plotSettings output{color:var(--gold)}
+#plotSettings fieldset{display:grid;gap:9px;border:1px solid var(--line);border-radius:6px;padding:12px;min-width:0;margin:0}
+#plotSettings legend{font:600 15px var(--tech);color:var(--gold)}
+#plotSettings select,#plotSettings input{min-width:0;width:100%;accent-color:var(--gold)}
+#plotSettings fieldset div:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#plotSettings small:empty,body:has(#control[hidden]) #plotSettings .pidAxis,
+body:has(#control:not([hidden])) #plotSettings .regularAxis{display:none}
+@media(max-width:680px){
+  #scope .traceKey button{min-height:40px}
+  #scope .plotStats summary{padding:10px 0}
+}

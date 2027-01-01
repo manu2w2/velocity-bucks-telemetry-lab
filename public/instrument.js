@@ -1,99 +1,11 @@
 import {tracking,detectSignals,terms,termSum,activeSamples} from './control.js'
-import {brush} from './interval.js'
+import {view,fold} from './plot.js'
 import {grouped} from './studio.js'
 
 const $=id=>document.getElementById(id)
 const fmt=x=>Number.isFinite(x)?String(+x.toPrecision(5)):'—'
 const colors=['#efd05e','#6ae2d8','#ff977f','#b7afff']
 const labels={applied:'Salida aplicada',request:'Salida solicitada',ff:'FF',p:'P',i:'I',d:'D'}
-function chart(canvas,legend,actions){
-  const marker=canvas.parentElement.querySelector('i')
-  canvas.parentElement.querySelector('.brush')?.remove()
-  brush(canvas,actions.at,actions.move,actions.zoom,actions.pause)
-  let signals=[]
-  function draw(series,{rows,t},cuts,start,end,band){
-    legend.replaceChildren()
-    signals=series.map(({name,color,get})=>{
-      const item=document.createElement('span'),value=document.createElement('b')
-      item.style.color=color
-      item.append(name+' ',value)
-      legend.append(item)
-      return {get,color,value}
-    })
-    const w=canvas.clientWidth,h=canvas.clientHeight
-    if(w<=84||!h)return
-    const ratio=Math.min(devicePixelRatio||1,2)
-    canvas.width=w*ratio;canvas.height=h*ratio
-    const ctx=canvas.getContext('2d')
-    ctx.scale(ratio,ratio)
-    ctx.font='11px Consolas,monospace'
-    const from=rows[start][t],duration=rows[end][t]-from
-    const x=i=>72+(duration?(rows[i][t]-from)/duration:(i-start)/(end-start||1))*(w-84)
-    let lo=Infinity,hi=-Infinity
-    for(const s of signals){
-      for(let i=start;i<=end;i++){
-        const v=s.get(rows[i])
-        if(!Number.isFinite(v))continue
-        const pad=s===signals[0]&&band?band:0
-        lo=Math.min(lo,v-pad);hi=Math.max(hi,v+pad)
-      }
-    }
-    ctx.fillStyle='#c0c6ca'
-    if(!Number.isFinite(lo)){ctx.fillText('Sin lecturas en este intervalo',10,30);return}
-    if(lo===hi){const pad=Math.abs(lo)*.05||1;lo-=pad;hi+=pad}
-    const y=v=>13+(h-40)*(hi-v)/(hi-lo)
-    for(let j=0;j<=4;j++){
-      const v=lo+(hi-lo)*j/4
-      ctx.fillStyle='#c0c6ca';ctx.fillText(fmt(v),4,y(v)+4,62)
-      ctx.fillStyle='#ffffff22';ctx.fillRect(72,y(v),w-84,1)
-    }
-    const ticks=w>600?6:w>400?4:2
-    for(let j=0;j<=ticks;j++){
-      const left=72+(w-84)*j/ticks
-      ctx.fillStyle='#ffffff0e';ctx.fillRect(left,11,1,h-36)
-      ctx.textAlign=j===0?'left':j===ticks?'right':'center'
-      ctx.fillStyle='#b9bfc3';ctx.fillText(fmt(from+duration*j/ticks)+' s',left,h-5,(w-84)/ticks)
-    }
-    if(band>0){
-      // One closed strip per uninterrupted set of target readings.
-      ctx.fillStyle='#d9b84b23'
-      const read=signals[0].get
-      for(let i=start;i<=end;i++){
-        if(!Number.isFinite(read(rows[i])))continue
-        const first=i
-        ctx.beginPath();ctx.moveTo(x(i),y(read(rows[i])+band))
-        while(i<end&&!cuts.has(i+1)&&Number.isFinite(read(rows[i+1]))){
-          i++;ctx.lineTo(x(i),y(read(rows[i])+band))
-        }
-        for(let j=i;j>=first;j--)ctx.lineTo(x(j),y(read(rows[j])-band))
-        ctx.closePath();ctx.fill()
-      }
-    }
-    if(lo<0&&hi>0){ctx.fillStyle='#ffffff66';ctx.fillRect(72,y(0),w-84,1)}
-    signals.forEach(({get,color},k)=>{
-      ctx.strokeStyle=ctx.fillStyle=color
-      ctx.lineWidth=1.6
-      ctx.setLineDash(k===0&&signals.length>1?[6,4]:[])
-      ctx.beginPath()
-      let linked=false
-      for(let j=start;j<=end;j++){
-        const v=get(rows[j])
-        if(!Number.isFinite(v)){linked=false;continue}
-        if(!linked||cuts.has(j)){
-          ctx.moveTo(x(j),y(v));ctx.fillRect(x(j)-1,y(v)-1,2,2)
-        }else ctx.lineTo(x(j),y(v))
-        linked=true
-      }
-      ctx.stroke()
-    })
-  }
-  function mark(row,fraction){
-    marker.style.left=72+(canvas.clientWidth-84)*fraction+'px'
-    for(const s of signals)s.value.textContent=fmt(s.get(row))
-  }
-  return {draw,mark}
-}
-
 export function instrument(data,cuts,params,actions){
   const {stats,t,rows,layout}=data
   const numeric=stats.filter(s=>s.i!==t&&s.count)
@@ -105,8 +17,14 @@ export function instrument(data,cuts,params,actions){
     stats[defaults.goal]?.name==='effective_target_ticks_s'&&rows.some(row=>activeSet.has(row)))
   const inputs={goal:$('pidGoal'),actual:$('pidActual')}
   const weights={},trace=$('pidTrace'),band=$('pidBand'),step=$('pidStep')
-  const upper=chart($('trackingChart'),$('trackingValues'),actions)
-  const lower=chart($('effortChart'),$('effortValues'),actions)
+  fold($('controlStats'),'Estadísticas de seguimiento')
+  const upper=view($('trackingChart'),'Seguimiento',2,actions.refresh,$('trackingValues'))
+  const lower=view($('effortChart'),'Diagnóstico',3,actions.refresh,$('effortValues'))
+  for(const id of ['trackingChart','effortChart']){
+    const canvas=$(id)
+    canvas.parentElement.querySelector('.brush')?.remove()
+    actions.bind(canvas)
+  }
   let result,lastStep=null
   const refresh=()=>{actions.pause();actions.refresh()}
   $('effortInputs').replaceChildren()
@@ -252,5 +170,11 @@ export function instrument(data,cuts,params,actions){
     if($('pidResult').hidden)return
     upper.mark(rows[pos],fraction);lower.mark(rows[pos],fraction)
   }
-  return {draw,mark,state,columns:()=>Object.values(mapping()).filter(i=>i>=0)}
+  function preview(start,end){
+    if($('pidResult').hidden)return
+    upper.preview(start,end)
+    lower.preview(start,end)
+  }
+  const signals=()=>$('pidResult').hidden?[]:[...upper.signals(),...lower.signals()]
+  return {draw,mark,state,preview,signals,columns:()=>Object.values(mapping()).filter(i=>i>=0)}
 }

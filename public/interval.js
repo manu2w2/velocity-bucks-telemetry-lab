@@ -84,36 +84,3 @@ export function histogram(box,move){
     }
   }
 }
-
-// Brush both plots in time coordinates. A single tap still chooses a sample.
-export function brush(canvas,getIndex,move,zoom,pause){
-  const band=document.createElement('span')
-  band.className='brush'
-  band.hidden=true
-  canvas.after(band)
-  const x=e=>Math.max(72,Math.min(canvas.clientWidth-12,e.clientX-canvas.getBoundingClientRect().left))
-  const at=px=>getIndex((px-72)/(canvas.clientWidth-84))
-  let drag
-  canvas.onpointerdown=e=>{
-    if(!e.isPrimary||e.button!==0)return
-    pause()
-    drag={id:e.pointerId,x:x(e)}
-    canvas.setPointerCapture(e.pointerId)
-  }
-  canvas.onpointermove=e=>{
-    if(drag?.id!==e.pointerId)return
-    const right=x(e),width=Math.abs(right-drag.x)
-    band.hidden=width<6
-    band.style.left=Math.min(drag.x,right)+'px'
-    band.style.width=width+'px'
-  }
-  canvas.onpointerup=e=>{
-    if(drag?.id!==e.pointerId)return
-    const a=drag.x,b=x(e)
-    drag=null;band.hidden=true
-    const left=at(Math.min(a,b)),right=at(Math.max(a,b))
-    if(Math.abs(a-b)<6||left===right)move(at(b))
-    else zoom(left,right)
-  }
-  canvas.onlostpointercapture=canvas.onpointercancel=()=>{drag=null;band.hidden=true}
-}

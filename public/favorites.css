@@ -1,0 +1,11 @@
+.record .identity{gap:8px}
+.record .favorite{
+  flex:none;width:38px;min-height:38px;padding:0;
+  background:transparent;border:1px solid transparent;border-radius:8px;
+  font:22px/1 system-ui;color:#bfc8ce;cursor:pointer
+}
+.record .favorite[aria-pressed=true]{color:var(--gold)}
+.record .favorite:hover,.record .favorite:focus-visible{
+  border-color:var(--gold);background:#372f18;color:#ffe18a
+}
+@media(pointer:coarse){.record .favorite{width:44px;min-height:44px}}

@@ -13,6 +13,9 @@
 <link rel="stylesheet" href="/studio.css">
 <link rel="stylesheet" href="/team.css">
 <link rel="stylesheet" href="/control.css">
+<link rel="stylesheet" href="/plot.css">
+<link rel="stylesheet" href="/favorites.css">
+<link rel="stylesheet" href="/navigation.css">
 </head><body>
 <a class="skip" href="#main">Saltar al contenido</a>
 <header><a href="/" aria-label="Velocity Bucks · Inicio"><img src="/logo.webp" alt=""><span class="identityText"><span id="brandName">VELOCITY BUCKS</span><span id="brandNumber">FTC &nbsp; #39347</span></span></a>
@@ -176,7 +179,23 @@
 <a href="#scope" id="fieldMode">Mapa y gráficas</a><a href="#charts" id="charts">Solo gráficas</a><a href="#control" id="controlMode">PID / FF</a>
 </div><button id="viewLink">Copiar instante</button></div>
 <div class="bar"><h2 id="scopeTitle">Replay y señales</h2><select id="group" aria-label="Ensayo o tramo"></select>
-<div class="tools"><button id="zoom">Acercar +</button><button id="out">Alejar −</button><button id="reset">Restablecer</button></div></div>
+</div>
+<div id="navTools" role="group" aria-label="Navegar por las gráficas">
+<div><button id="dragTime" aria-pressed="true">Mover</button><button id="boxTime" aria-pressed="false" title="Shift + arrastrar">Seleccionar</button></div>
+<div><button id="out" aria-label="Alejar">−</button><button id="zoom" aria-label="Acercar">+</button>
+<select id="spanTime" aria-label="Duración visible"><option value="">Ventana</option><option>0.5 s</option><option>1 s</option><option>5 s</option><option>10 s</option><option>30 s</option></select>
+<button id="reset" title="Restablecer vista">Todo</button></div>
+<div><button id="undoZoom" title="Deshacer (Ctrl Z)" aria-label="Deshacer" disabled>↶</button><button id="redoZoom" title="Rehacer (Ctrl Shift Z)" aria-label="Rehacer" disabled>↷</button></div>
+<div><button id="openSettings" aria-controls="settingsPanel">Ajustes</button><button id="focusTime" aria-pressed="false" title="Pantalla completa">⛶ Ampliar</button></div>
+</div>
+<dialog id="settingsPanel" aria-labelledby="settingsTitle">
+<div class="bar"><h3 id="settingsTitle">Ajustes de gráficas</h3><button id="closeSettings">Cerrar</button></div>
+<div id="plotSettings"></div>
+<h3>Controles</h3>
+<p>Usa la rueda o pellizca para acercar y alejar. Arrastra para moverte. Con Shift o Seleccionar, arrastra para ampliar un tramo. Doble clic recupera todo el ensayo.</p>
+<p>Con la gráfica activa, usa ← y → para cambiar de muestra, + y − para el zoom, Ctrl Z para deshacer y Ctrl Shift Z para rehacer.</p>
+<p>Selecciona una muestra y pulsa A. Repite con B. La desviación es poblacional y la pendiente se calcula entre los extremos.</p>
+</dialog>
 <div id="stayPanel" hidden><div class="bar"><div><b id="zoneLabel"></b><output id="stayNote"></output></div>
 <div class="tools"><a href="#heatmap" id="stayMap">Volver al mapa</a><div class="visits" role="group" aria-label="Recorrer visitas"><button id="stayPrev" aria-label="Visita anterior">←</button><button id="stayView">Centrar visita</button><button id="stayNext" aria-label="Visita siguiente">→</button></div>
 <button id="stayLongest">Más larga</button><button id="stayClose">Cerrar zona</button></div></div></div>
@@ -184,12 +203,14 @@
 <form id="rangeForm" class="tools">
 <label>Desde (s)<input type="number" step="any" required id="rangeFrom"></label>
 <label>Hasta (s)<input type="number" step="any" required id="rangeTo"></label>
-<button type="submit">Aplicar rango</button><button type="button" id="undoZoom" disabled>Deshacer</button>
+<button type="submit">Aplicar rango</button>
 </form></div><p role="status" class="stat" id="rangeError"></p>
 <div id="plotTools"><div class="bar profileLine"><div class="tools" id="signalSystems"><label for="systemFilter">Señales</label><select id="systemFilter" aria-label="Subsistema del replay"></select></div><a id="profileTag" href="#robots"></a></div>
 <div class="tools" id="systemValues"></div>
 <div id="presetBar" class="tools" role="group" aria-label="Pares de señales"></div></div>
 <div id="pinBar" class="tools"><button id="pin">Fijar referencia</button><button id="unpin" hidden>Quitar</button><output id="pinRead">Fija un instante y mueve el cursor para medir el cambio.</output></div>
+<div id="measureBar"><button id="pointA">Fijar A</button><button id="pointB">Fijar B</button><button id="clearAB" hidden>Limpiar</button><output id="measureRead">Elige dos muestras para medir el cambio.</output></div>
+<div id="measureTable" hidden></div>
 <div id="replayWorkspace" class="workspace"><div id="replay">
 <div class="bar"><h3>BIOBUZZ · 2026–27</h3><button id="expand" aria-controls="field" aria-pressed="false">Ampliar campo</button><select aria-label="Vista de recorrido" id="layer"><option value="trace">Recorrido</option><option value="route">Ruta completa</option><option value="trail">Estela de 3 s</option><option value="heat">Permanencia</option></select></div>
 <canvas class="field" id="field" aria-label="Posición y orientación registradas"></canvas>
@@ -230,16 +251,21 @@
 </div>
 </div>
 </div>
+<div id="overviewTime">
+<div class="bar"><b id="overviewName"></b><small>Arrastra la ventana o sus extremos</small></div>
+<div id="miniTrack"><canvas id="miniTime" aria-label="Vista general del tramo"></canvas><div id="miniWindow"><span></span><span></span></div><div id="miniCursor"></div></div>
+<div class="bar"><small id="miniFirst"></small><small id="miniLast"></small></div>
+</div>
 <div id="stateTrack" hidden>
 <div class="bar"><label for="discrete">Estados</label><select id="discrete" aria-label="Canal de estados"></select><output id="stateRead"></output>
 <div class="tools"><button id="statePrev" aria-label="Estado anterior">←</button><button id="stateNext" aria-label="Estado siguiente">→</button></div></div>
 <div id="stateLine"><canvas id="stateChart" aria-label="Cambios de estado en el intervalo"></canvas><i></i></div>
 </div>
-<div id="bandKey" class="tools"><span class="fault">● Registro</span><span class="stat">● Extremo</span><span class="shift">● Cambio</span><span class="data">● Datos</span></div><div id="rail" aria-label="Incidentes en el intervalo visible"></div>
-<div id="controls"><div class="tools"><button class="primary" id="play">Reproducir</button><button id="repeat" aria-pressed="false" title="Repetir intervalo visible">Repetir</button><select aria-label="Velocidad de reproducción" id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option></select> ×</div>
+<div id="bandKey" class="tools"><button id="eventBack">← Incidente</button><button id="eventForward">Incidente →</button><span class="fault">● Registro</span><span class="stat">● Extremo</span><span class="shift">● Cambio</span><span class="data">● Datos</span></div><div id="rail" aria-label="Incidentes en el intervalo visible"></div>
+<div id="stickyPlayer"><div id="controls"><div class="tools"><button class="primary" id="play">Reproducir</button><button id="repeat" aria-pressed="false" title="Repetir intervalo visible">Repetir</button><select aria-label="Velocidad de reproducción" id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option></select> ×</div>
 <div class="bar"><button id="prev" aria-label="Muestra anterior">←</button><output id="stamp"></output><button id="next" aria-label="Muestra siguiente">→</button></div>
-</div><input id="cursor" type="range" aria-label="Muestra seleccionada" min="0">
-<small>Toca una gráfica para ir a una muestra. Arrastra horizontalmente para ampliar el mismo intervalo en ambas señales y la cancha. Las estadísticas corresponden al intervalo visible. En la cancha, toca una ruta para ir a la muestra más cercana.</small>
+</div><input id="cursor" type="range" aria-label="Muestra seleccionada" min="0"></div>
+<small>Toca una gráfica para ir a una muestra. Arrastra para recorrer el tiempo. Usa la rueda o pellizca para ajustar el zoom. Las estadísticas corresponden al intervalo visible. En la cancha, toca una ruta para ir a la muestra más cercana.</small>
 <div class="tools exports"><button id="clip">Recorte CSV ↓</button><button id="wpilog">AdvantageScope · WPILOG ↓</button><a href="#guide-export">Qué incluye ↗</a><output id="logStatus" role="status"></output></div>
 </section>
 <section id="timeline">
@@ -297,13 +323,13 @@
 <li>En la gráfica de <code>hub_v</code> pulsa «Mín». El cursor, el chasis y las otras señales se sitúan en esa misma fila. Acerca la vista y revisa <code>loop_ms</code> antes y después. Una coincidencia temporal no confirma una avería.</li></ol>
 <h3>Conservar la selección</h3><p>La pestaña Análisis aparece cuando hay una sesión abierta. Puedes consultar la guía y regresar sin perder el instante.</p></details>
 <details id="guide-replay"><summary>Replay, señales y referencia</summary>
-<h3>Mover el cursor</h3><p>Elige un par de señales o cambia cada canal por separado. Una línea blanca sigue la muestra actual. Toca una gráfica o usa las flechas junto al tiempo para moverte una lectura. Arrastra horizontalmente para ampliar. «Deshacer» recupera el intervalo anterior. «Repetir» vuelve al principio del intervalo al llegar al final.</p>
+<h3>Mover el cursor</h3><p>Elige un par de señales o cambia cada canal por separado. Una línea blanca sigue la muestra actual. Toca una gráfica o usa las flechas junto al tiempo para moverte una lectura. Arrastra para desplazarte o usa Shift al arrastrar para ampliar. «Deshacer» recupera el intervalo anterior. «Repetir» vuelve al principio del intervalo al llegar al final.</p>
 <h3>Medir cambios</h3><p>Pulsa «Fijar referencia» y mueve el cursor. La línea turquesa y el contorno discontinuo marcan la referencia. Cada Δ resta el valor de referencia al actual. El rumbo usa la diferencia angular más corta. El recorrido suma las distancias entre centros válidos de muestras consecutivas. Se marca como parcial al encontrar huecos. El ruido de posición puede aumentar el resultado.</p>
 <h3>Explorar la cancha</h3><p>«Ruta completa» dibuja el intervalo visible y «Estela de 3 s» muestra el pasado inmediato. Toca un punto a menos de 6 pulgadas del trazo para buscar la muestra más cercana. Si hubo varias pasadas, usa las visitas del mapa para distinguirlas. La barra dorada marca el frente del robot.</p>
 <h3>Leer los estados</h3><p>La banda de estados muestra valores discretos del CSV. Cada cambio o interrupción inicia un tramo. Las flechas saltan al principio de los tramos adyacentes. El gris identifica un valor vacío. «Datos» permite buscar el texto original de cada columna.</p></details>
 <details id="guide-control"><summary>Gráficas y control PID / FF</summary>
 <h3>Trabajar sin mapa</h3>
-<p>Abre una sesión y elige «Solo gráficas» para ampliar ambas señales al ancho de la pantalla. Arrastra sobre una curva para acotar el intervalo y usa «Deshacer» para volver. «Mapa y gráficas» recupera la cancha si hay posición. En Comparar, el botón «Solo gráficas» también oculta las trayectorias.</p>
+<p>Abre una sesión y elige «Solo gráficas» para ampliar ambas señales al ancho de la pantalla. Activa «Seleccionar» y arrastra sobre una curva para acotar el intervalo y usa «Deshacer» para volver. «Mapa y gráficas» recupera la cancha si hay posición. En Comparar, el botón «Solo gráficas» también oculta las trayectorias.</p>
 <h3>Medir el seguimiento</h3>
 <p>En «PID / FF» selecciona objetivo y medición con la misma unidad y referencia. En los registros que incluyen <code>effective_target_ticks_s</code> y <code>control_ticks_s</code> se usan esos canales por defecto. Para otros registros comprueba la selección. El error es objetivo menos medición. En un ángulo que pasa de 359° a 0° debes usar canales continuos antes de calcular la diferencia.</p>
 <p>Cuando el registro incluye <code>standby</code>, «Solo control activo» conserva las filas con <code>standby=false</code> y, si se registra, <code>valid=true</code>. También acepta 0 y 1. La vista deja huecos durante la espera y mantiene el reloj original. Se activa inicialmente para el par de control efectivo si hay filas activas. Desmárcalo para analizar el ciclo completo.</p>

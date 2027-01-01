@@ -1,6 +1,9 @@
 import {zoneCenter,zoneSizes,zoneStays} from './geometry.js'
 import {instrument} from './instrument.js'
-import {brush,histogram,intervalRows} from './interval.js'
+import * as plot from './plot.js'
+import {navigation} from './navigation.js'
+import {zoom as windowZoom} from './gestures.js'
+import {histogram,intervalRows} from './interval.js'
 import {subsystemView} from './configure.js'
 import {wpilog} from './wpilog.js'
 import {grouped,presets,distanceIndex,deltaRead,routeSample,stateTrack} from './studio.js'
@@ -24,7 +27,14 @@ export function show(data,download,params){
   const time=i=>rows[i][t]
   const fraction=i=>time(end)===time(start)?(i-start)/(end-start||1):(time(i)-time(start))/(time(end)-time(start))
   const analysis=profile(data),{cuts}=analysis
-  const history=[]
+  const history=[],future=[]
+  let before,frame
+  function clearHistory(){
+    history.length=future.length=0
+    before=null
+    cancelAnimationFrame(frame)
+    frame=null
+  }
   const distances=distanceIndex(analysis.points,cuts)
   const states=stateTrack(data,analysis,move)
   let reference=null,mode,controller
@@ -57,11 +67,9 @@ export function show(data,download,params){
   }
   const player=replay(data,()=>({pos,start,end,reference,zone:showZone?zone:null}),i=>move(i,true),()=>plots.forEach(p=>{p.draw();p.mark()}))
   if(['route','trail','heat'].includes(params?.get('view')))$('layer').value=params.get('view')
-  const at=ratio=>time(start)===time(end)?Math.round(start+ratio*(end-start)):
-    nearest(rows,t,start,end,time(start)+ratio*(time(end)-time(start)))
-  const rail=timeline(data,event=>{
+  function jump(event){
     const k=groups.findIndex(g=>g.start<=event.at&&g.end>=event.at)
-    history.length=0
+    clearHistory()
     if(Number(group.value)!==k)reference=null
     group.value=k
     first=groups[k].start
@@ -74,7 +82,19 @@ export function show(data,download,params){
     render()
     $('play').focus({preventScroll:true})
     $('scope').scrollIntoView()
-  })
+  }
+  const rail=timeline(data,jump)
+  const read=()=>({first,last,start,end,pos,time,index:seconds=>nearest(rows,t,first,last,seconds)})
+  function signals(){
+    if(mode==='control')return controller.signals()
+    return plots.filter(p=>plot.visible(p.canvas)).map(p=>{
+      const i=Number(p.select.value)
+      return {name:stats[i].name,get:row=>row[i]}
+    })
+  }
+  const nav=navigation({rows,source,analysis,read,move,pause:player.pause,preview,commit,signals,jump})
+  nav.signal.addEventListener('abort',clearHistory)
+  $('plotSettings').replaceChildren()
   $('plots').replaceChildren()
   const plots=channels.slice(0,2).map((_,k)=>{
     const box=document.createElement('div')
@@ -95,57 +115,32 @@ export function show(data,download,params){
     indicator.hidden=true
     canvas.after(indicator)
     const histogramView=histogram(box,move)
-    brush(canvas,at,move,applyRange,player.pause)
-    function draw(){
-      const i=Number(select.value),s=summarize(rows,i,start,end,stats[i].name)
-      histogramView(rows,i,start,end,stats[i].name)
-      low.textContent='Mín '+fmt(s.min)
-      high.textContent='Máx '+fmt(s.max)
-      low.disabled=high.disabled=!s.count
-      low.onclick=()=>move(s.low)
-      high.onclick=()=>move(s.high)
-      find('small').textContent=(stats[i].name==='heading_deg'?'Media circular ':'Media ')+fmt(s.mean)+' · Sin dato '+s.missing
-      const w=canvas.clientWidth,h=canvas.clientHeight,d=window.devicePixelRatio||1
-      canvas.width=w*d;canvas.height=h*d
-      const ctx=canvas.getContext('2d')
-      ctx.scale(d,d)
-      ctx.fillStyle='#bec3c8';ctx.font='11px monospace'
-      canvas.setAttribute('aria-label',stats[i].name+' por tiempo en segundos')
-      if(!s.count){ctx.fillText('Sin datos en este intervalo',8,30);return}
-      const x=j=>72+fraction(j)*(w-84)
-      const y=n=>14+(s.max===s.min ? 0.5 : (s.max-n)/(s.max-s.min))*(h-42)
-      for(let j=0;j<=4;j++){
-        if(s.min===s.max&&j!==2)continue
-        const value=s.min+(s.max-s.min)*j/4
-        ctx.fillText(fmt(value),0,y(value)+4,66)
-        ctx.fillRect(72,y(value),w-84,.4)
+    nav.attach(canvas)
+    const view=plot.view(canvas,'Canal '+(k+1),k,redraw)
+    plot.fold(low.parentElement,'Estadísticas del intervalo')
+    function draw(preview=false){
+      const i=Number(select.value),name=stats[i].name
+      if(!preview){
+        const s=summarize(rows,i,start,end,name)
+        histogramView(rows,i,start,end,name)
+        low.textContent='Mín '+fmt(s.min)
+        high.textContent='Máx '+fmt(s.max)
+        low.disabled=high.disabled=!s.count
+        low.onclick=()=>move(s.low)
+        high.onclick=()=>move(s.high)
+        find('small').textContent=(name==='heading_deg'?'Media circular ':'Media ')+fmt(s.mean)+' · Sin dato '+s.missing
+        canvas.setAttribute('aria-label',name+' por tiempo en segundos')
       }
-      const ticks=w<450?2:5
-      for(let j=0;j<=ticks;j++){
-        ctx.textAlign=j===ticks?'right':j===0?'left':'center'
-        ctx.fillText(fmt(time(start)+(time(end)-time(start))*j/ticks)+' s',72+j*(w-84)/ticks,h-5,(w-84)/ticks)
-      }
-      ctx.strokeStyle=ctx.fillStyle=box.style.getPropertyValue('--signal')
-      ctx.lineWidth=1.5;ctx.beginPath()
-      let connected=false
-      for(let j=start;j<=end;j++){
-        const value=rows[j][i]
-        if(!Number.isFinite(value)){connected=false;continue}
-        const px=x(j),py=y(value)
-        if(!connected||cuts.has(j)||source[j]!==source[j-1]+1){
-          ctx.moveTo(px,py);ctx.fillRect(px-1.5,py-1.5,3,3)
-        }else ctx.lineTo(px,py)
-        connected=true
-      }
-      ctx.stroke()
+      view.draw([{name,color:box.style.getPropertyValue('--signal'),get:row=>row[i]}],data,cuts,start,end)
     }
+
     function mark(){
       find('strong').textContent=fmt(rows[pos][Number(select.value)])
       indicator.hidden=reference===null||reference<start||reference>end
       if(!indicator.hidden)indicator.style.left=(72+fraction(reference)*(canvas.clientWidth-84))+'px'
       find('i').style.left=(72+fraction(pos)*(canvas.clientWidth-84))+'px'
     }
-    return {draw,mark,select}
+    return {draw,mark,select,canvas}
   })
   const syncPreset=presets(plots,render)
   const updateValues=subsystemView(data,plots,render)
@@ -190,6 +185,7 @@ export function show(data,download,params){
   function move(index,playing=false){
     if(!playing)player.pause()
     pos=clamp(index,start,end)
+    nav.cursor()
     slider.value=pos
     $('stamp').textContent=fmt(time(pos))+' s · Fila '+(source[pos]+2)
     $('play').disabled=start===end
@@ -220,6 +216,7 @@ export function show(data,download,params){
     $('rangeFrom').value=+time(start).toFixed(6)
     $('rangeTo').value=+time(end).toFixed(6)
     $('undoZoom').disabled=!history.length
+    $('redoZoom').disabled=!future.length
     syncPreset()
     $('logStatus').textContent=''
     note()
@@ -231,22 +228,51 @@ export function show(data,download,params){
     $('out').disabled=start===first&&end===last
     if(mode==='control')controller.draw(start,end)
     else plots.forEach(p=>p.draw())
+    nav.draw()
     move(pos)
   }
-  function applyRange(a,b){
+  function preview(a,b){
     if(a===start&&b===end){$('rangeError').textContent='';return}
-    history.push({start,end,pos})
-    if(history.length>30)history.shift()
+    if(!before)before={start,end,pos}
     start=a;end=b
-    if(pos<start||pos>end)pos=start
+    pos=clamp(before.pos,start,end)
+    if(frame!=null)return
+    frame=requestAnimationFrame(()=>{
+      frame=null
+      nav.update()
+      $('period').textContent=fmt(time(start))+' – '+fmt(time(end))+' s'
+      if(mode==='control'){
+        controller.preview(start,end)
+        controller.mark(pos,fraction(pos))
+      }else plots.forEach(p=>{p.draw(true);p.mark()})
+    })
+  }
+  function commit(){
+    if(!before)return
+    cancelAnimationFrame(frame)
+    frame=null
+    if(before.start!==start||before.end!==end){
+      history.push(before)
+      if(history.length>30)history.shift()
+      future.length=0
+    }
+    before=null
     render()
   }
-  $('undoZoom').onclick=()=>{
-    if(!history.length)return
-    const before=history.pop()
-    start=before.start;end=before.end;pos=before.pos
+  function applyRange(a,b){
+    preview(a,b)
+    commit()
+  }
+  function restore(from,to){
+    commit()
+    if(!from.length)return
+    to.push({start,end,pos})
+    const state=from.pop()
+    start=state.start;end=state.end;pos=state.pos
     render()
   }
+  $('undoZoom').onclick=()=>restore(history,future)
+  $('redoZoom').onclick=()=>restore(future,history)
   $('rangeForm').onsubmit=e=>{
     e.preventDefault()
     const pair=intervalRows(rows,t,first,last,$('rangeFrom').valueAsNumber,$('rangeTo').valueAsNumber)
@@ -254,14 +280,20 @@ export function show(data,download,params){
     applyRange(...pair)
   }
   function zoom(scale){
-    if(last===first)return
-    const span=clamp(Math.round((end-start)*scale),1,last-first)
-    const a=clamp(pos-Math.floor(span/2),first,last-span)
-    applyRange(a,a+span)
+    const span=time(end)-time(start)||end-start||1
+    const pair=windowZoom(read(),span*scale,fraction(pos))
+    if(scale>1&&pair[0]===start&&pair[1]===end){
+      applyRange(Math.max(first,start-1),Math.min(last,end+1))
+    }else applyRange(...pair)
+  }
+  $('spanTime').onchange=e=>{
+    const seconds=parseFloat(e.target.value)
+    e.target.value=''
+    if(Number.isFinite(seconds))applyRange(...windowZoom({...read(),start:pos,end:pos},seconds))
   }
   group.onchange=()=>{
     reference=null
-    history.length=0
+    clearHistory()
     const g=groups[group.value]
     first=start=pos=g.start
     last=end=g.end
@@ -296,7 +328,7 @@ export function show(data,download,params){
       if(a.hash==='#'+mode)a.setAttribute('aria-current','page')
       else a.removeAttribute('aria-current')
     }
-    if(pid&&!controller)controller=instrument(data,cuts,params,{at,move,zoom:applyRange,pause:player.pause,refresh:redraw})
+    if(pid&&!controller)controller=instrument(data,cuts,params,{bind:nav.attach,move,zoom:applyRange,pause:player.pause,refresh:redraw})
   }
   function redraw(){
     if(!$('scope').clientWidth)return
@@ -309,6 +341,8 @@ export function show(data,download,params){
       plots.forEach(p=>{p.draw();p.mark()})
       player.draw(true)
     }
+    nav.invalidate()
+    nav.draw()
   }
   window.onbeforeprint=window.onafterprint=window.onresize=redraw
   function goVisit(index){
@@ -322,7 +356,7 @@ export function show(data,download,params){
     start=stay.begin;end=stay.end
     while(start>first&&time(start)>time(stay.begin)-3)start--
     while(end<last&&time(end)<time(stay.end)+3)end++
-    history.length=0
+    clearHistory()
     render()
   }
   $('stayPrev').onclick=()=>goVisit(visit-1)

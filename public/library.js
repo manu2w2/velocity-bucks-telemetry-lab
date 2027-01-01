@@ -30,11 +30,51 @@ export function sessionInfo(name){
 }
 export function library(toggle,save,updateComparison){
   let entries=[],selected=[],pool=[],recentIds=new Set(),mode='moving'
+  // Keep public identifiers only. Blocked storage falls back to the current tab.
+  const prefix='telemetry:'+site.number+':'
+  function read(key){
+    try{
+      const ids=JSON.parse(localStorage.getItem(prefix+key))
+      if(Array.isArray(ids))return ids.filter(id=>typeof id==='string')
+    }catch{}
+    return []
+  }
+  const notice=element('small','No se pudo guardar en este navegador. Los cambios solo durarán en esta pestaña.')
+  notice.hidden=true
+  notice.setAttribute('role','status')
+  $('pools').after(notice)
+  function write(key,ids){
+    try{localStorage.setItem(prefix+key,JSON.stringify([...ids]))}
+    catch{notice.hidden=false}
+  }
+  const favorites=new Set(read('favorites'))
+  let opened=read('opened')
+  function remember(id){
+    opened=[id,...opened.filter(other=>other!==id)].slice(0,20)
+    write('opened',opened)
+    if(mode==='opened')switchPool(mode)
+  }
+  for(const [key,label] of [['favorites','★ Favoritas'],['opened','Abiertas recientemente']]){
+    const button=element('button',label)
+    button.dataset.pool=key
+    button.setAttribute('aria-pressed','false')
+    $('pools').append(button)
+  }
+  const byOpening=new Option('Última apertura','opened')
+  byOpening.hidden=true
+  $('sort').add(byOpening)
   function switchPool(value){
+    byOpening.hidden=value!=='opened'
+    if(value==='opened'&&mode!==value)$('sort').value='opened'
+    if(value!=='opened'&&$('sort').value==='opened')$('sort').value='date'
     mode=value
     for(const button of $('pools').children)button.setAttribute('aria-pressed',String(button.dataset.pool===mode))
     $('poolNote').hidden=mode!=='moving'
-    pool=entries.filter(e=>mode==='all'||(recentIds.has(e.id)&&(mode==='recent'||e.stats?.moving)))
+    pool=entries.filter(e=>{
+      if(mode==='favorites')return favorites.has(e.id)
+      if(mode==='opened')return opened.includes(e.id)
+      return mode==='all'||(recentIds.has(e.id)&&(mode==='recent'||e.stats?.moving))
+    })
     updateComparison(pool.map(e=>e.id))
     filter()
   }
@@ -62,18 +102,20 @@ export function library(toggle,save,updateComparison){
       if(condition==='fault')return e.stats?.faults>0
       return true
     })
-    const score=e=>key==='date'?e.date:e.stats?.[key]??-1
+    const score=e=>key==='opened'?-opened.indexOf(e.id):key==='date'?e.date:e.stats?.[key]??-1
     matches.sort((a,b)=>score(b)-score(a)||b.date-a.date)
     $('archive').replaceChildren(...matches.map(e=>e.row))
     $('count').textContent=mode==='moving'&&!side&&!condition&&!needle?matches.length+' de los últimos '+recentIds.size+' TeleOp con movimiento sostenido':matches.length+' de '+pool.length+' registros'
     if(!matches.length){
       const clear=element('button',pool.length?'Restablecer filtros':'Ver archivo completo')
       clear.onclick=()=>{for(const id of ['search','side','condition'])$(id).value='';if(pool.length)filter();else switchPool('all')}
-      $('archive').append(element('p','No se encontraron coincidencias.'),clear)
+      const empty=mode==='favorites'?'Usa la estrella de una sesión para guardarla aquí.':
+        mode==='opened'?'Aquí aparecerán las últimas 20 sesiones públicas que abras en este navegador.':null
+      $('archive').append(element('p',(!pool.length&&empty)||'No se encontraron coincidencias.'),clear)
     }
   }
   for(const id of ['search','side','condition','sort'])$(id).oninput=filter
-  return {sync,load(files,metrics,recent){
+  return {sync,remember,load(files,metrics,recent){
     recentIds=new Set(recent)
     entries=files.map(id=>{
       const name=id.slice(51,-3),stats=metrics[id]
@@ -90,7 +132,27 @@ export function library(toggle,save,updateComparison){
       link.append(element('b',label),element('span',stamp||'Registro adicional'),element('small',name))
       if(stats?.active!=null)link.append(element('small',stats.pose?stats.active+' s en movimiento':'Sin posición','activity'))
       const identity=element('div',null,'identity')
-      identity.append(box,link)
+      const star=element('button',null,'favorite')
+      star.setAttribute('aria-label','Favorita · '+name)
+      function paintStar(){
+        const active=favorites.has(id)
+        star.textContent=active?'★':'☆'
+        star.title=active?'Quitar de favoritas':'Guardar en favoritas'
+        star.setAttribute('aria-pressed',String(active))
+      }
+      paintStar()
+      star.onclick=()=>{
+        if(favorites.has(id))favorites.delete(id)
+        else favorites.add(id)
+        write('favorites',favorites)
+        paintStar()
+        if(mode==='favorites'){
+          const next=row.nextElementSibling||row.previousElementSibling
+          switchPool(mode)
+          ;(next?.querySelector('.favorite')||$('pools').querySelector('[data-pool=favorites]')).focus()
+        }
+      }
+      identity.append(box,star,link)
       row.append(identity)
       function stat(title,value){
         const item=element('div',null,'measure')
@@ -115,6 +177,6 @@ export function library(toggle,save,updateComparison){
       return {id,row,date,side,search:(name+' '+stamp+' '+label).toLowerCase(),stats,box,derived}
     })
     sync(selected)
-    switchPool(!recent.length?'all':mode)
+    switchPool(!recent.length&&['moving','recent'].includes(mode)?'all':mode)
   }}
 }
