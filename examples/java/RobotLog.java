@@ -19,13 +19,29 @@ public final class RobotLog implements Closeable {
         "hub_v", "loop_ms", "pinpoint_ms", "fault"
     };
 
+    public RobotLog(File file) throws IOException {
+        this(file, COLUMNS);
+    }
+
     private final Map<String, Integer> index = new HashMap<>();
-    private final String[] values = new String[COLUMNS.length];
+    private final String[] values;
     private final BufferedWriter out;
     private long first, previous, flushed;
-    private boolean started;
+    private boolean started, closed;
 
-    public RobotLog(File file) throws IOException {
+    /** A fresh file per session. Time is generated automatically. */
+    public RobotLog(File file, String... columns) throws IOException {
+        if (columns == null || columns.length == 0 || columns.length > 255)
+            throw new IllegalArgumentException("Se requieren entre 1 y 255 canales");
+        values = new String[columns.length];
+        for (int i = 0; i < columns.length; i++) {
+            String key = columns[i];
+            if (key == null || !key.matches("[a-zA-Z_][a-zA-Z0-9_./-]{0,79}")
+                    || key.contains("..") || key.contains("//") || key.endsWith("/")
+                    || key.equals("seconds") || key.equals("tiempo_s") || key.equals("tiempo_sesion_s")
+                    || index.put(key, i) != null)
+                throw new IllegalArgumentException("Canal inválido o repetido: " + key);
+        }
         File dir = file.getAbsoluteFile().getParentFile();
         if (dir != null && !dir.isDirectory() && !dir.mkdirs() && !dir.isDirectory())
             throw new IOException("Directorio CSV no disponible");
@@ -34,10 +50,9 @@ public final class RobotLog implements Closeable {
                 new FileOutputStream(file), StandardCharsets.UTF_8), 65536);
         try {
             out.write("seconds");
-            for (int i = 0; i < COLUMNS.length; i++) {
-                index.put(COLUMNS[i], i);
+            for (int i = 0; i < columns.length; i++) {
                 out.write(',');
-                out.write(COLUMNS[i]);
+                out.write(columns[i]);
             }
             out.newLine();
         } catch (IOException error) {
@@ -52,6 +67,7 @@ public final class RobotLog implements Closeable {
 
     // Guarda un dato ya leído. Una columna desactivada devuelve false.
     public boolean put(String key, Object value) {
+        if (closed) throw new IllegalStateException("Registro cerrado");
         Integer i = index.get(key);
         if (i == null) return false;
         if (value == null) values[i] = null;
@@ -68,8 +84,17 @@ public final class RobotLog implements Closeable {
         return true;
     }
 
+    public void sample() throws IOException {
+        sample(System.nanoTime());
+    }
+
+    public void flush() throws IOException {
+        out.flush();
+    }
+
     // Usa el mismo reloj monótono durante todo el registro.
     public void sample(long nowNanos) throws IOException {
+        if (closed) throw new IOException("Registro cerrado");
         if (!started) {
             first = flushed = nowNanos;
             started = true;
@@ -94,6 +119,7 @@ public final class RobotLog implements Closeable {
     }
 
     @Override public void close() throws IOException {
+        closed = true;
         out.close();
     }
 }

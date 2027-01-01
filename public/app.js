@@ -130,7 +130,9 @@ $('json').onclick=()=>{
 }
 async function api(query='',body,name){
   const headers=body?{Authorization:'Bearer '+$('key').value.trim(),'X-Public':'yes','X-Name':name.replace(/[^\w.-]/g,'_')}:{}
-  const r=await fetch('/api/files'+query,{headers,body,method:body?'POST':'GET'})
+  const listing=!body&&(!query||query.startsWith('?cursor='))
+  const signal=listing?AbortSignal.timeout?.(15000):undefined
+  const r=await fetch('/api/files'+query,{headers,body,signal,method:body?'POST':'GET'})
   if(!r.ok)throw Error(r.status===401?'Revisa tu clave privada.':'Error de archivo ('+r.status+')')
   return r
 }
@@ -164,19 +166,32 @@ async function saveCSV(id,name,button){
   finally{button.disabled=false}
 }
 const additions=new Map()
+const retry=$('mapRetry')
+retry.querySelector('button').onclick=refresh
 async function refresh(){
+  retry.hidden=true
   $('reload').disabled=true
   try{
-    const index=fetch('/catalog.json').then(r=>r.json()).then(c=>{
+    const index=fetch('/catalog.json',{signal:AbortSignal.timeout?.(15000)}).then(r=>r.json()).then(c=>{
       banner(Object.keys(c),c)
       return c
     }).catch(()=>({}))
-    let cursor
     const files=[]
-    do{
-      const page=await (await api(cursor?'?cursor='+encodeURIComponent(cursor):'')).json()
-      files.push(...page.files);cursor=page.cursor
-    }while(cursor)
+    try{
+      let cursor
+      do{
+        const page=await (await api(cursor?'?cursor='+encodeURIComponent(cursor):'')).json()
+        files.push(...page.files);cursor=page.cursor
+      }while(cursor)
+    }catch{
+      const cached=await index,ids=Object.keys(cached)
+      if(!ids.length)throw Error('No catalog')
+      generalMap(ids,cached,latestTeleOp(ids))
+      $('count').textContent='No se pudo actualizar el índice.'
+      retry.querySelector('span').textContent='Mapa del catálogo incluido. Las sesiones pueden no estar disponibles.'
+      retry.hidden=false
+      return
+    }
     const metrics=await index
     files.sort((a,b)=>sessionInfo(b.slice(51,-3)).date-sessionInfo(a.slice(51,-3)).date||b.localeCompare(a))
     const recent=latestTeleOp(files)
@@ -208,7 +223,11 @@ async function refresh(){
     banner(files,metrics)
     archive.load(files,metrics,recent)
     generalMap(files,metrics,recent)
-  }catch{$('heatStatus').textContent=$('count').textContent='No se pudo actualizar el índice. Usa Actualizar para reintentar.'}
+  }catch{
+    $('heatStatus').textContent=$('count').textContent='No se pudo actualizar el índice.'
+    retry.querySelector('span').textContent='Comprueba tu conexión.'
+    retry.hidden=false
+  }
   finally{$('reload').disabled=false}
 }
 async function retrieve(id){

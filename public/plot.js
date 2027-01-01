@@ -1,3 +1,4 @@
+import {edge} from './resize.js'
 const fmt=x=>Number.isFinite(x)?String(+x.toPrecision(6)):'—'
 export const visible=canvas=>canvas.dataset.muted!=='true'
 
@@ -73,10 +74,12 @@ function settings(label,index,redraw){
   const field=document.createElement('fieldset')
   field.className=index<4?'regularAxis':'pidAxis'
   field.dataset.axis=index
-  field.innerHTML='<legend></legend><select aria-label="Escala vertical"><option value="auto">Automática</option><option value="fixed">Fijar escala actual</option><option value="custom">Personalizada</option></select><div hidden><label>Mínimo<input type="number" step="any"></label><label>Máximo<input type="number" step="any"></label></div><small role="status"></small>'
+  field.innerHTML='<legend></legend><select aria-label="Escala vertical"><option value="auto">Automática</option><option value="fixed">Fijar escala actual</option><option value="custom">Personalizada</option></select><div hidden><label>Mínimo<input type="number" step="any"></label><label>Máximo<input type="number" step="any"></label></div><label class="logScale"><input type="checkbox">Escala logarítmica</label><small role="status"></small>'
   field.querySelector('legend').textContent=label+' · Eje Y'
   const mode=field.querySelector('select'),fields=field.querySelector('div'),hint=field.querySelector('small')
   const [min,max]=field.querySelectorAll('input')
+  const log=field.querySelector('[type=checkbox]')
+  log.onchange=redraw
   parent.append(field)
   let bounds
   mode.onchange=()=>{
@@ -89,13 +92,25 @@ function settings(label,index,redraw){
     if(mode.value==='custom'){
       const m=min.valueAsNumber,n=max.valueAsNumber
       if(m<n&&Number.isFinite(n-m))bounds=[m,n]
-      else if(bounds){hint.textContent='El mínimo debe ser menor que el máximo.';return bounds}
+      else if(bounds){hint.textContent='El mínimo debe ser menor que el máximo.';return scale(...bounds,log.checked)}
     }
     if(mode.value==='auto'||!bounds)bounds=[a,b]
-    const message=mode.value==='fixed'?bounds.map(fmt).join(' … '):''
+    const result=scale(...bounds,log.checked)
+    const message=[mode.value==='fixed'?bounds.map(fmt).join(' … '):'',result.label].filter(Boolean).join(' · ')
     if(hint.textContent!==message)hint.textContent=message
-    return bounds
+    return result
   }
+}
+
+// Keep bounds, measurements, tolerance bands and cursor values in original units.
+export function scale(a,b,log){
+  const positive=log&&a>0
+  const forward=!log?v=>v:positive?v=>(v>0?Math.log10(v):Math.log10(a)-1):
+    v=>Math.sign(v)*Math.log1p(Math.abs(v))
+  const inverse=!log?v=>v:positive?v=>10**v:v=>Math.sign(v)*Math.expm1(Math.abs(v))
+  const low=forward(a),span=forward(b)-low
+  return {a,b,label:!log?'':positive?'Log₁₀':'Log simétrica · incluye cero y negativos',
+    fraction:v=>(forward(v)-low)/span,tick:f=>inverse(low+span*f)}
 }
 
 function paint(canvas,data,cuts,start,end,series,axis){
@@ -123,12 +138,17 @@ function paint(canvas,data,cuts,start,end,series,axis){
     return
   }
   if(lo===hi){const pad=Math.abs(lo)*.05||1;lo-=pad;hi+=pad}
-  const [a,b]=axis(lo,hi)
-  const y=v=>13+(h-40)*(b-v)/(b-a)
+  const {a,b,label,fraction,tick}=axis(lo,hi)
+  const y=v=>13+(h-40)*(1-fraction(v))
+  if(label){
+    ctx.textAlign='right'
+    ctx.fillText(label.split(' · ')[0],w-12,11,90)
+    ctx.textAlign='left'
+  }
   const count=Math.max(2,Math.min(10,Math.floor((h-40)/42)))
   for(let j=0;j<=count;j++){
-    const value=a+(b-a)*j/count
-    ctx.fillStyle='#bec5cb';ctx.fillText(String(+value.toFixed(Math.min(10,Math.max(0,1-Math.floor(Math.log10((b-a)/count)))))),2,y(value)+4,64)
+    const value=tick(j/count)
+    ctx.fillStyle='#bec5cb';ctx.fillText(label?fmt(value):String(+value.toFixed(Math.min(10,Math.max(0,1-Math.floor(Math.log10((b-a)/count)))))),2,y(value)+4,64)
     ctx.fillStyle='#ffffff19';ctx.fillRect(72,y(value),w-84,1)
   }
   if(a<0&&b>0){ctx.fillStyle='#ffffff44';ctx.fillRect(72,y(0),w-84,1)}
@@ -178,6 +198,14 @@ function paint(canvas,data,cuts,start,end,series,axis){
 
 export function view(canvas,label,index,redraw,legend){
   const axis=settings(label,index,redraw)
+  const box=canvas.closest('.plot,.controlPlot')
+  const handle=box.querySelector('.resizeEdge')||document.createElement('div')
+  box.append(handle)
+  edge(handle,'Altura de gráficas · '+label,false,()=>box.offsetHeight-58,()=>[150,600],value=>{
+    const height=document.querySelector('#plotSettings input[type=range]')
+    height.value=value===null?140:Math.round(value/10)*10
+    height.oninput()
+  })
   const marker=canvas.parentElement.querySelector('i')
   const pid=!!legend
   if(!pid){

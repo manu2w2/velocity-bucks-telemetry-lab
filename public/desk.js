@@ -1,3 +1,4 @@
+import {edge} from './resize.js'
 import {family} from './studio.js'
 const $=id=>document.getElementById(id)
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n))
@@ -65,6 +66,12 @@ export function desk({plots,data,channels,render,redraw,signal,params,plan}){
     cancelAnimationFrame(frame)
     frame=requestAnimationFrame(()=>{if(!signal.aborted&&root.clientWidth)redraw()})
   }
+  const area=$('replayWorkspace')
+  edge($('mapDivider'),'Ancho de la cancha',true,()=>$('replay').offsetWidth,()=>[276,area.clientWidth-360],value=>{
+    if(value===null)area.style.removeProperty('--field-size')
+    else area.style.setProperty('--field-size',value+'px')
+    resize()
+  })
   const observer=new ResizeObserver(resize)
   observer.observe($('stage'));observer.observe($('miniTrack'))
   signal.addEventListener('abort',()=>{observer.disconnect();cancelAnimationFrame(frame)})

@@ -71,7 +71,7 @@ export function navigation({rows,source,analysis,read,move,pause,preview,commit,
     }
   },{signal})
   scope.onkeydown=e=>{
-    if(e.target.matches('input,select,textarea,[contenteditable],.grip')||e.altKey||$('settingsPanel').open)return
+    if(e.target.matches('input,select,textarea,[contenteditable],.grip,.resizeEdge')||e.altKey||$('settingsPanel').open)return
     const ctrl=e.ctrlKey||e.metaKey
     if(ctrl&&e.key.toLowerCase()==='z')$(e.shiftKey?'redoZoom':'undoZoom').click()
     else if(ctrl)return

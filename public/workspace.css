@@ -189,7 +189,7 @@ body:not(.working){padding-inline:var(--gutter)}
 
 /* Heat map and comparison results reserve room for their scale and transport. */
 #heatmap #heatBadge,#heatmap #heatStatus{margin:0}
-#heatmap #heatLayout>div:first-child{max-width:min(100%,max(270px,100dvh - 292px));margin:0 auto;width:100%}
+#heatmap #heatLayout>div:first-child{margin:0 auto;width:100%}
 #heatmap #heatField{max-width:100%;margin-bottom:8px}
 #heatmap #heatScale .ramp{margin-top:4px}
 #heatmap #heatTicks,#heatmap #heatPoint{font-variant-numeric:tabular-nums}
@@ -466,3 +466,23 @@ body:not(.working){padding-inline:var(--gutter)}
  #workTabs,#deskHead,#timeDock{display:none!important}
  #scope #stage #replay{container-type:normal;display:block}
 }
+
+.resizeEdge{display:grid;place-items:center;touch-action:none;user-select:none;z-index:3}
+.resizeEdge::after{content:"";border-radius:5px;background:var(--muted);opacity:.6}
+.resizeEdge:is(:hover,:active,:focus-visible)::after{background:var(--gold);opacity:1}
+.resizeEdge.vertical{cursor:col-resize;width:14px}
+.resizeEdge.vertical::after{width:4px;height:46px}
+.resizeEdge.horizontal{cursor:row-resize;position:absolute;bottom:-5px;left:0;right:0;height:16px}
+.resizeEdge.horizontal::after{height:4px;width:46px}
+#mapFrame,#scope #stage :is(.plot,.controlPlot){position:relative}
+#heatmap #heatLayout #mapFrame{align-self:start;max-width:min(100%,var(--map-size,max(270px,100dvh - 292px)));padding-bottom:14px}
+#mapDivider{display:none}
+@media screen and (min-width:1024px){
+ #scope[data-view=scope]:not(.wide) #stage #replayWorkspace:not(:has(#field[hidden])){
+   gap:0;grid-template-columns:clamp(276px,var(--field-size,min(34%,700px,max(276px,100% - 646px))),100% - 360px) 14px minmax(0,1fr)
+ }
+ #scope[data-view=scope]:not(.wide) #replayWorkspace:not(:has(#field[hidden])) #mapDivider{display:grid}
+}
+#scope #plotSettings .logScale{display:flex;align-items:center;gap:8px;cursor:pointer}
+#plotSettings .logScale input{width:18px;height:18px}
+@media print{.resizeEdge{display:none}}

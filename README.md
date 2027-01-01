@@ -1,7 +1,22 @@
 # Velocity Bucks · Telemetría
 La licencia MIT cubre el código del analizador web y su API. No incluye la marca, el logo, los registros ni el software del robot. Las dependencias y fuentes conservan sus propias licencias.
 
-La web oficial se publica en [telemetria.manuelrodz.work](https://telemetria.manuelrodz.work/). El proyecto de Vercel `biobuzz-telemetria` está conectado a la rama `main` de este repositorio privado. La [versión para otros equipos](https://github.com/manu2w2/ftc-telemetry-lab) se mantiene por separado.
+La [web oficial](https://telemetria.manuelrodz.work/) se despliega desde main de [velocity-bucks-telemetry-lab](https://github.com/manu2w2/velocity-bucks-telemetry-lab). Para crear una instalación propia usa la [edición independiente](https://github.com/manu2w2/ftc-telemetry-lab) con configuración neutra, sin logo y sin datos del equipo.
+
+## Registrar CSV desde Java
+
+Instala [Telemetry Log 1.0.0](logger/README.md) en TeamCode mediante Gradle o un JAR local. Usa una instancia por sesión, llama a put para los canales que quieras guardar y a sample una vez por fila. Abre el CSV en «Analizar mi CSV». La [guía Java](https://telemetria.manuelrodz.work/#guide-java) también permite generar una clase por perfil.
+
+## Versión estable y contribuciones
+
+Ambas ediciones admiten [contribuciones por pull request](CONTRIBUTING.md). Solo main de la edición oficial está conectada al despliegue de Velocity Bucks. Revisa los cambios en una rama y conserva configuración, catálogo e identidad del equipo al integrar mejoras externas.
+
+1. Con Node 24, Python 3 y JDK 21 ejecuta `npm ci --ignore-scripts`, `npm run logger`, `npm test` y `python package_source.py`. Revisa los archivos generados. El ZIP usa FORK.md como README, configuración de ejemplo y catálogo vacío.
+2. Sincroniza el ZIP en una rama de la edición independiente. Revisa el diff para conservar las contribuciones externas. Comprueba la [seguridad](SECURITY.md), las licencias y la demo antes de aceptar el PR.
+3. Para main usa PR, comprobación test, conversaciones resueltas y bloqueo de borrado y force push. CODEOWNERS solicita revisión al mantenedor. Con un único mantenedor, la regla permite integrar su propio PR una vez superadas las comprobaciones.
+4. Etiqueta cada versión aceptada de la distribución independiente con vMAJOR.MINOR.PATCH. Conserva el JAR de cada versión en su release. Verifica la web y la descarga después de integrar en main oficial.
+
+Comparte [el mapa público](https://telemetria.manuelrodz.work/#heatmap) o usa «Copiar enlace al mapa». Para diagnosticar problemas abre el enlace sin sesión y comprueba la página, el catálogo y GET /api/files. Un HEAD de la API devuelve 405. Si el índice falla, el mapa usa el catálogo incluido y permite reintentar. Consulta [la guía de uso](FORK.md) para redimensionar paneles y ajustar la escala.
 
 Con Node 24, ejecuta `npm ci` y `npm test`. Usa `npm start` para ver recorridos de prueba y `vercel dev` para probar la API con tu configuración local. Vercel sirve `public/` y las funciones de `api/`. Los registros se conservan en el almacén privado de Vercel Blob y se distribuyen desde la API de lectura pública. Define `TELEMETRY_KEY` como secreto de entorno para autorizar las publicaciones. Nunca guardes claves en Git ni en archivos de `public/`.
 
@@ -76,7 +91,7 @@ La implementación usa como referencia el [lector de WPILib](https://github.wpil
 
 ## Publicación de Velocity
 
-El repositorio privado velocity-bucks-telemetry-lab corresponde a la raíz del proyecto web. La rama main se destina al proyecto Vercel biobuzz-telemetria. Los CSV se conservan en el almacenamiento de la instalación. Quedan fuera de Git junto con la configuración local, las claves y las credenciales.
+El repositorio oficial velocity-bucks-telemetry-lab corresponde a la raíz del proyecto web. La rama main se destina al proyecto Vercel biobuzz-telemetria. Los CSV se conservan en el almacenamiento de la instalación. Quedan fuera de Git junto con la configuración local, las claves y las credenciales.
 
 La web ofrece perfiles locales en /#robots y clases personalizables en /#guide-java. Los ejemplos del directorio examples/java representan el perfil inicial. Para generar la portada y la distribución independiente ejecuta python package_source.py después de actualizar el catálogo. El paquete usa una lista explícita de archivos y sustituye la configuración, el banner y las referencias históricas por versiones neutras. Verifica el ZIP con npm test en una copia separada antes de sincronizarlo con el repositorio público https://github.com/manu2w2/ftc-telemetry-lab.
 

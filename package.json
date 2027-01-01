@@ -1,11 +1,13 @@
 {
   "private": true,
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "@vercel/blob": "^3.0.1"
   },
   "scripts": {
-    "test": "node data.test.js && node api.test.js && node --test gestures.test.js navigation.test.js recommendations.test.js",
+    "test": "node data.test.js && node api.test.js && node --test plot.test.js gestures.test.js navigation.test.js recommendations.test.js",
+    "logger": "node logger/build.js",
     "start": "node preview.js"
   }
 }

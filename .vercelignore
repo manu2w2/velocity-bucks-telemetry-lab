@@ -10,4 +10,5 @@ FORK.md
 *.wpilog
 *.csv.gz
 examples/
+logger/
 .git/
