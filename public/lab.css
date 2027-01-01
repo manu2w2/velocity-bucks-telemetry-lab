@@ -97,9 +97,9 @@ h3{font:700 23px Rajdhani,sans-serif;text-transform:uppercase;margin:0}
   }
   #comparison.wide:has(#multiScale:not([hidden])) #routes{max-width:none}
 }
-#comparison.signalsOnly .workspace,#scope:has(#field[hidden]) .workspace{display:block}
+#comparison.signalsOnly .workspace{display:block}
 #scope:has(#field[hidden]) #replay .bar{display:none}
-#comparison.signalsOnly #comparePlots,#scope:has(#field[hidden]) #plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr));gap:20px}
+#comparison.signalsOnly #comparePlots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr));gap:20px}
 #comparison.signalsOnly #comparePlots{order:0}
 #comparison.signalsOnly #comparePlots>.plot:only-child{grid-column:1/-1}
 #differences{border-left:2px solid var(--gold);padding-left:16px}

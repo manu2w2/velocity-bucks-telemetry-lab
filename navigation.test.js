@@ -51,3 +51,12 @@ test('overview, markers and incident navigation integrate with the session marku
   get('clearAB').onclick()
   assert.equal(get('measureTable').hidden,true)
 })
+
+import {unit,label} from './public/desk.js'
+test('signal labels distinguish compatible units and unknown channels',()=>{
+  assert.equal(unit('target_ticks_per_second'),'ticks/s')
+  assert.equal(unit('error_ticks_s'),unit('target_ticks_per_second'))
+  assert.notEqual(unit('hub_v'),unit('loop_ms'))
+  assert.equal(unit('unknown_channel'),'')
+  assert.equal(label('hub_v'),'Voltaje del Hub · V')
+})
