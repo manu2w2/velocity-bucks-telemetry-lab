@@ -1,8 +1,12 @@
-# FTC Telemetry Lab
+# FTC Telemetry Lab v0.2.0
 
 Analyze FTC practice logs, replay routes and compare signals in your browser. Run a local demo or host a separate instance for your team.
 
 [Source](https://github.com/manu2w2/ftc-telemetry-lab) · [Java logger](logger/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+
+## Versioning
+
+This release is **Telemetry Lab v0.2.0**. The [Telemetry Log Java library](logger/README.md) is versioned separately. Keep the Gradle dependency at 1.0.0 for this release.
 
 ## Run the demo
 

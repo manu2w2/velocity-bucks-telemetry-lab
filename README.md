@@ -1,10 +1,14 @@
-# Velocity Bucks Telemetry Lab
+# Velocity Bucks Telemetry Lab v0.2.0
 
 [Live site](https://telemetria.manuelrodz.work/) · [Heatmap](https://telemetria.manuelrodz.work/#heatmap) · [User guide](https://telemetria.manuelrodz.work/#docs) · [Java logger](logger/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 Review FTC practice sessions, compare routes and diagnose recorded signals. The [official repository](https://github.com/manu2w2/velocity-bucks-telemetry-lab) deploys from main to the Vercel project `biobuzz-telemetria`. To host your own site, start with the [standalone edition](https://github.com/manu2w2/ftc-telemetry-lab) and its [setup instructions](FORK.md). It uses neutral settings and excludes team data and branding.
 
 The MIT license covers the analyzer and API. Team branding, logos, logs and robot software are excluded. Dependencies, fonts and the field image retain their respective licenses.
+
+## Versioning
+
+This release is **Telemetry Lab v0.2.0**. The [Telemetry Log Java library](logger/README.md) is versioned separately. Keep the Gradle dependency at 1.0.0 for this release.
 
 ## Start locally
 
@@ -19,7 +23,7 @@ Both editions accept pull requests. Only official main deploys to Velocity Bucks
 1. With Node 24, JDK 21 and Python 3, run `npm ci --ignore-scripts`, `npm run logger`, `npm test` and `python package_source.py`. Review generated files. The ZIP uses FORK.md as its README, example settings, an empty catalog and no team history.
 2. Test a clean extraction with `npm test`. Sync only the standalone package to a branch of the independent repository. Review changes against its main branch to preserve external contributions. Verify licenses, the demo and security before merging.
 3. Both main branches require a PR, the test check and resolved conversations. Deletion and force pushes are blocked. CODEOWNERS requests maintainer review. The sole maintainer can merge their own PR after checks pass.
-4. Tag standalone releases as `vMAJOR.MINOR.PATCH` and attach the corresponding JAR. Verify the site and downloads after merging into official main.
+4. Tag web releases as `vMAJOR.MINOR.PATCH` in both repositories. Keep the separate Telemetry Log release and its JAR available for Gradle. Verify the site and downloads after merging into official main.
 
 The packager uses an explicit allowlist. It excludes credentials, environment files, raw sessions, derived metrics and branded images. The API and interface are shared. The field license and notices ship with the ZIP.
 
