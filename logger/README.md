@@ -1,10 +1,10 @@
 # Telemetry Log 1.0.0
 
-Biblioteca Java 8 sin dependencias para escribir una sesión en CSV UTF-8. No requiere red, cuenta ni SDK para compilar. El OpMode decide qué datos registrar y dónde crear el archivo.
+Write one UTF-8 CSV per practice session from Java 8. The library has no external dependencies. It runs offline and leaves sensor access, file placement and sampling frequency to your OpMode.
 
-## Instalación con Gradle
+## Install with Gradle
 
-En el bloque de repositorios de dependencias del proyecto (en proyectos FTC suele ser el build.gradle raíz, dentro de allprojects.repositories), agrega este repositorio Ivy. Si usas repositorios centralizados, colócalo en dependencyResolutionManagement.repositories de settings.gradle.
+Add this Ivy repository to the dependency repositories for your FTC project. Most FTC projects use `allprojects.repositories` in the root `build.gradle`. If you centralize repositories, use `dependencyResolutionManagement.repositories` in `settings.gradle`.
 
 ```groovy
 ivy {
@@ -15,17 +15,19 @@ ivy {
 }
 ```
 
-En TeamCode/build.gradle, dentro de dependencies, agrega una línea y sincroniza Gradle.
+Add this line inside `dependencies` in `TeamCode/build.gradle` and sync Gradle.
 
 ```groovy
 implementation 'io.github.manu2w2:telemetry-log:1.0.0'
 ```
 
-Para trabajar sin conexión, descarga [telemetry-log-1.0.0.jar](https://github.com/manu2w2/ftc-telemetry-lab/releases/download/v1.0.0/telemetry-log-1.0.0.jar) y comprueba su SHA-256 con el publicado en la versión. Colócalo en TeamCode/libs y usa `implementation files('libs/telemetry-log-1.0.0.jar')` en lugar de la dependencia remota. Elige un solo método.
+### Install offline
 
-## Uso en un LinearOpMode
+Download [telemetry-log-1.0.0.jar](https://github.com/manu2w2/ftc-telemetry-lab/releases/download/v1.0.0/telemetry-log-1.0.0.jar) and compare its SHA-256 digest with the [release notes](https://github.com/manu2w2/ftc-telemetry-lab/releases/tag/v1.0.0). Place it in `TeamCode/libs` and use `implementation files('libs/telemetry-log-1.0.0.jar')`. Choose one installation method to avoid duplicate classes.
 
-Agrega los imports al comienzo del archivo. El ejemplo utiliza el directorio de datos de FTC SDK 12.0.0. Cambia la ruta si tu entorno usa otra carpeta escribible.
+## Record a session in a LinearOpMode
+
+Add these imports at the top of your file. This example uses the FTC SDK 12.0.0 data directory. Choose another writable directory if your environment requires it.
 
 ```java
 import io.github.manu2w2.telemetry.TelemetryLog;
@@ -34,7 +36,7 @@ import java.io.File;
 import java.io.IOException;
 ```
 
-Dentro de runOpMode, después de esperar el inicio, el siguiente bloque registra el tiempo de ciclo y un contador. En tu código existente abre el archivo una vez, integra put y sample en el ciclo que ya tienes y ciérralo al finalizar.
+Place this block in `runOpMode` after waiting for the start signal. It records an iteration counter and the time between samples. If you already have a control loop, open the file once, call `put` and `sample` inside that loop, and close the log when the session ends.
 
 ```java
 File file = new File(AppUtil.ROBOT_DATA_DIR,
@@ -44,24 +46,24 @@ try (TelemetryLog log = new TelemetryLog(file, "iteration", "loop_ms")) {
     while (opModeIsActive()) {
         log.put("iteration", iteration++);
         log.sample();
-        sleep(25); // Solo para limitar la frecuencia de esta demo.
+        sleep(25); // Limit the sample rate in this demo only.
     }
 } catch (IOException error) {
-    telemetry.addData("Error CSV", error.getMessage());
+    telemetry.addData("CSV error", error.getMessage());
     telemetry.update();
 }
 ```
 
-Copia el CSV del directorio de datos y ábrelo en **Sesiones → Analizar mi CSV**. Para ver una ruta incluye center_x_in, center_y_in y heading_deg con lecturas reales en pulgadas y grados. La biblioteca no sube archivos ni consulta sensores.
+Copy the CSV to your computer and open **Sesiones → Analizar mi CSV** (Sessions → Analyze my CSV). For a route, also record `center_x_in`, `center_y_in` and `heading_deg` in inches and degrees. The logger neither reads sensors nor uploads files.
 
-## Contrato y límites
+## API and limits
 
-- Una instancia por archivo y un hilo por instancia. El constructor crea las carpetas necesarias y rechaza sobrescribir archivos. Acepta de 1 a 255 nombres únicos según las reglas del editor de perfiles. El tiempo está reservado.
-- `tracks(key)` consulta si se registrará el canal. `put(key, value)` devuelve false para nombres desconocidos. La última escritura del ciclo gana. Los booleanos se codifican como 1 y 0. Los nulos, números no finitos y datos omitidos dejan celdas vacías. Los textos se limitan a 128 caracteres y se escapan.
-- `sample()` toma System.nanoTime(). Si tu ciclo ya tiene una marca monótona, usa `sample(nowNanos)` con el mismo reloj durante toda la sesión. Cada muestra escribe una fila y limpia sus valores. El tiempo empieza en cero. loop_ms se calcula desde la segunda fila si lo incluyes y no lo rellenas.
-- `flush()` vacía el búfer Java. También se vacía al tomar muestras aproximadamente cada segundo y al llamar a `close()`. Usa try-with-resources. Un cierre abrupto puede perder datos. La escritura es síncrona y puede introducir latencia. Mide el tiempo de ciclo en tu hardware y define cómo continuar si falla el almacenamiento. No copies el sleep de la demo al control.
-- Divide sesiones largas. El analizador acepta hasta 150 000 filas, 5 millones de celdas y 32 MB por archivo. El registrador no hace rotación automática.
+- Use one instance per file from a single thread. The constructor creates missing directories and refuses to overwrite an existing file. Supply 1–255 unique channel names that follow the profile editor rules. Time columns are reserved.
+- `tracks(key)` checks whether a channel is configured. `put(key, value)` returns false for unknown names. The last value written in a cycle wins. Booleans become 1 or 0. Nulls, nonfinite numbers and missing readings leave empty cells. Text is escaped and limited to 128 characters.
+- `sample()` uses `System.nanoTime()`. If you already have a monotonic timestamp, use `sample(nowNanos)` with the same clock throughout. Each call writes a row and clears its readings. Time starts at zero. From the second sample onward, the logger fills in `loop_ms` if you requested it and did not supply a value.
+- `flush()` clears the Java buffer. The logger also flushes about once per second while sampling and on `close()`. Use try-with-resources. An abrupt shutdown can lose buffered data. Writes are synchronous. Measure loop latency on your hardware, plan for storage errors and leave the demo delay out of your control loop.
+- Split long sessions yourself. The analyzer accepts up to 150,000 rows, five million cells and 32 MB per file. The logger does not rotate files automatically.
 
-## Compilar y probar
+## Build and test
 
-Desde la raíz del repositorio, con Node 24 y el bin de JDK 21 en PATH, ejecuta `npm run logger`. Se compila con --release 8, se crea el JAR en logger/build y se verifica un CSV con el analizador web. La fuente principal es TelemetryLog.java. El proceso también actualiza public/logger.js y examples/java/RobotLog.java para mantener la descarga por perfil. Incluye estos cambios en el mismo PR. Las pruebas de escritorio no validan el almacenamiento o la latencia del Control Hub.
+From the repository root, with Node 24 and the JDK 21 binaries on PATH, run `npm run logger`. It compiles with `--release 8`, creates the JAR in `logger/build` and checks a generated CSV with the web analyzer. Edit `TelemetryLog.java` as the source of truth. Include the regenerated `public/logger.js` and `examples/java/RobotLog.java` in the same pull request. Desktop tests cannot verify storage or latency on a Control Hub.

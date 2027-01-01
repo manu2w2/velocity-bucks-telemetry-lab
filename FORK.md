@@ -1,103 +1,112 @@
-# Telemetry Lab para FTC
+# FTC Telemetry Lab
 
-Este código permite desplegar una instancia independiente. El nombre, logotipo, datos, infraestructura y software del robot de Velocity Bucks quedan fuera de la licencia MIT. No se incluye una cuenta, conexión, clave ni acceso de escritura del equipo original.
+Analyze FTC practice logs, replay routes and compare signals in your browser. Run a local demo or host a separate instance for your team.
 
-## Código abierto y versión estable
+[Source](https://github.com/manu2w2/ftc-telemetry-lab) · [Java logger](logger/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
 
-[Repositorio público](https://github.com/manu2w2/ftc-telemetry-lab) · [Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md) · [Licencia MIT](LICENSE)
+## Run the demo
 
-Cualquier persona puede hacer un fork, modificarlo y alojar una versión propia. La [edición oficial de Velocity Bucks](https://github.com/manu2w2/velocity-bucks-telemetry-lab) se mantiene por separado. Un cambio en un fork o en esta rama pública no actualiza el sitio del equipo. Para instalar una versión publicada, elige una etiqueta de versión cuando esté disponible. El campo y otros recursos de terceros conservan sus licencias. El valor `private: true` evita publicar accidentalmente el paquete en npm.
+1. Clone the repository or extract the ZIP. Open the directory containing `package.json`.
+2. With Node 24, run `npm start` and visit [localhost](http://127.0.0.1:4173/). This read-only preview creates two synthetic routes in memory, marked by the `synthetic` column. It needs no credentials. The field image is local. Google Fonts has system fallbacks.
+3. Open the heatmap, select a cell and replay a visit. In **Sesiones** (Sessions), select both CSVs to compare them. Use **Analizar mi CSV** (Analyze my CSV) for a private file. It stays in your browser.
+4. Run `npm ci --ignore-scripts` and `npm test` to verify the analyzer and API rejection paths.
 
-## Probar en tu computadora
+## Open source and releases
 
-1. Clona el repositorio o descomprime el ZIP y abre la carpeta que contiene package.json.
-2. Con Node.js 24, ejecuta npm start y abre http://127.0.0.1:4173. La vista previa crea dos recorridos sintéticos en memoria, indicados por la columna synthetic. Solo permite lectura y no necesita credenciales. El campo es local. Las fuentes web se piden a Google y tienen alternativas del sistema.
-3. Prueba el mapa general, elige una celda y abre una de sus visitas. En Sesiones puedes marcar ambos CSV y comparar. Para ver un registro tuyo usa «Analizar mi CSV». El archivo permanece en tu navegador.
-4. Con npm ci y npm test puedes verificar el analizador y las respuestas de rechazo de la API.
+Fork, modify and host your own copy. The [official Velocity Bucks site](https://github.com/manu2w2/velocity-bucks-telemetry-lab) deploys separately. Standalone changes and forks cannot update it directly. Use a tagged release for a stable version. The `private: true` flag prevents accidental publication to npm.
 
-## Configurar el equipo
+The MIT license covers the analyzer and API. Team names, logos, logs, infrastructure and robot software are outside its scope. This package includes no team accounts, credentials or write access. Keep LICENSE and the Apache 2.0 notices for the BIOBUZZ field image from Pedro Pathing Visualizer. Other third-party assets retain their licenses.
 
-Edita public/site.js antes de desplegar. El navegador puede leer este archivo completo. No pongas secretos en él.
+## Configure your team
 
-| Campo | Uso |
+Edit `public/site.js` before deploying. Everything in this file is public. Keep credentials on the server.
+
+| Setting | Purpose |
 |---|---|
-| name, number, initials | Identidad del equipo, número FTC e iniciales del chasis. |
-| home, logo, accent | Sitio del equipo, ruta local de su logo y color de acento. Coloca el logo en public y usa una ruta como /equipo.webp. |
-| origin, zone | URL de tu propia instancia para las herramientas de descarga e índice y zona horaria IANA de los registros. |
-| robot | width y length en pulgadas. pivotMm y leftMm sitúan el punto medido hacia delante y hacia la izquierda en milímetros. Usa cero si se registra el centro. |
-| columns | Diccionario de nombre original a nombre estándar del analizador. Los nombres deben quedar únicos. |
-| timeScale, positionScale, headingScale | Multiplicadores para convertir tiempo a segundos, posición a pulgadas y ángulo a grados. Se aplican en toda la instancia. |
-| historyRuns | Número de sesiones de tu referencia histórica. Déjalo en cero hasta generar tu propia referencia. |
-| publicUploads | Solo permite la publicación cuando se activa y el servidor tiene los secretos adecuados. La lectura es pública. |
+| `name`, `number`, `initials` | Team name, FTC number and chassis initials |
+| `home`, `logo`, `accent` | Team website, local logo path such as `/team.webp` under public, and accent color |
+| `origin`, `zone` | Your instance URL for download and indexing tools, and the IANA time zone for log timestamps |
+| `robot` | Width and length in inches. `pivotMm` and `leftMm` locate the logged point relative to the center, positive forward and left. Use zero for center coordinates. |
+| `columns` | Original headers mapped to analyzer names. Resulting names must be unique. |
+| `timeScale`, `positionScale`, `headingScale` | Instance-wide multipliers for time, position and heading |
+| `historyRuns` | Number of reference sessions. Keep zero until you build a baseline. |
+| `publicUploads` | Enables uploads when configured with server secrets. Reading is public. |
+| `featured` | Optional CSV filename with an indexed path for the welcome banner. The demo uses a synthetic route. |
 
-Si tu registro expresa el tiempo en milisegundos, posición en centímetros y rumbo en radianes, adapta las siguientes propiedades en la configuración.
+For milliseconds, centimeters and radians, use these settings.
 
-    columns:{time_ms:'seconds',x:'pivot_x_in',y:'pivot_y_in',theta:'heading_deg',voltage:'hub_v'},
-    timeScale:0.001, positionScale:1/2.54, headingScale:180/Math.PI
+```js
+columns:{time_ms:'seconds',x:'pivot_x_in',y:'pivot_y_in',theta:'heading_deg',voltage:'hub_v'},
+timeScale:0.001, positionScale:1/2.54, headingScale:180/Math.PI
+```
 
-El tiempo se mide en segundos relativos. La cancha utiliza coordenadas cartesianas en pulgadas desde la esquina inferior izquierda, con cero grados hacia +X y giro positivo antihorario. El origen y los ejes deben coincidir antes de mezclar registros. El campo interior mide 141.5 pulgadas por lado. La posición es opcional para analizar señales. Para el mapa se requieren posiciones X, Y y rumbo completos. El gráfico usa la posición del centro, que puede diferir del punto registrado.
+The analyzer uses relative seconds and Cartesian inches from the lower-left corner of the 141.5-inch field. Heading starts along +X and increases counterclockwise. Match origins and axes before combining logs. Signal charts work without position. Maps require X, Y and heading to locate the robot center.
 
-## Formato de entrada
+## CSV input
 
-CSV UTF-8, separador coma, punto decimal, encabezado único, una muestra por línea. Admite hasta 32 MB, 150 000 filas, 256 columnas y 5 millones de celdas. Usa seconds, tiempo_sesion_s o tiempo_s y al menos un canal numérico. Se reconocen hub_v, loop_ms, fault y ensayo. Un ejemplo sintético mínimo es el siguiente.
+Use UTF-8, commas, decimal points, unique headers and one sample per line. Limits are 32 MB, 150,000 rows, 256 columns and five million cells. Include `seconds`, `tiempo_sesion_s` or `tiempo_s` and at least one numeric signal. Recognized columns include `hub_v`, `loop_ms`, `fault` and `ensayo`.
 
-    seconds,pivot_x_in,pivot_y_in,heading_deg,hub_v,loop_ms,fault
-    0,20,30,0,12.8,25,
-    0.025,20.2,30.1,1.5,12.7,25,
-    0.050,20.5,30.2,2,12.7,25,
+```csv
+seconds,pivot_x_in,pivot_y_in,heading_deg,hub_v,loop_ms,fault
+0,20,30,0,12.8,25,
+0.025,20.2,30.1,1.5,12.7,25,
+0.050,20.5,30.2,2,12.7,25,
+```
 
-Usa nombres teleop-red-<marca de tiempo en milisegundos>.csv o teleop-blue-<marca de tiempo en milisegundos>.csv para que se detecten la alianza y la fecha. El mapa general reúne el archivo completo. La lista inicial muestra solo las prácticas con movimiento sostenido de las 20 más recientes. Puedes elegir «Archivo completo» para abrir registros de cualquier duración.
+Name files `teleop-red-<timestamp-in-ms>.csv` or `teleop-blue-<timestamp-in-ms>.csv` for automatic alliance and date detection. The general map uses the entire archive. The initial list shows sustained movement among the latest 20 TeleOp logs. Choose **Archivo completo** (Full archive) to see all durations.
 
-## Publicar una instancia propia
+## Host your own instance
 
-Crea un proyecto independiente en Vercel con la carpeta public como salida y api/files.js como función. La opción npm start es solo para pruebas locales. Las sesiones de demostración nunca se suben. Sin almacenamiento, la instancia puede analizar CSV locales. Para publicar registros conecta tu propio Vercel Blob privado exclusivo para archivos que sí deseas compartir públicamente. Configura TELEMETRY_KEY en las variables secretas del proyecto con un valor largo y aleatorio, comprueba la conexión de Blob y activa publicUploads. Nunca confirmes archivos .env en Git. La API de lectura expone todos los CSV admitidos. No hay autenticación de lectores ni aislamiento entre equipos en una misma instancia.
+Create a separate Vercel project with `public` as its output directory and `api/files.js` as a function. Use `npm start` for local testing only. Demo sessions are never uploaded. Local CSV analysis works without storage.
 
-El servicio admite cuerpos gzip de hasta 4.2 MB. La carga requiere la clave del equipo y confirmación expresa. No publiques información sensible. Las herramientas download.js y catalog.test.js consultan el origen de public/site.js. Usa node download.js list para listar, node download.js ID para descargar sin sobrescribir y node catalog.test.js para regenerar el índice antes del siguiente despliegue. Con una carpeta de originales como argumento también se verifican sus bytes. Los CSV sin índice se analizan bajo demanda en el navegador. La referencia opcional se genera con node history.test.js RUTA_CSV y requiere al menos dos registros válidos del equipo.
+For publishing, connect a dedicated private Vercel Blob store containing only files intended for public access. Set a long random `TELEMETRY_KEY` in the project secrets, verify the Blob connection and enable `publicUploads`. Never commit `.env` files. **All supported CSVs in this store are publicly readable.** The instance has no reader authentication or per-team isolation.
 
-El ZIP descargable se genera con python package_source.py antes de desplegar. Incluye solo los archivos de la lista permitida y restaura la configuración neutra. El código está bajo MIT. Conserva LICENSE y los avisos Apache 2.0 de la imagen de BIOBUZZ procedente de Pedro Pathing Visualizer. Los cálculos ayudan a revisar telemetría y requieren validación física antes de sacar conclusiones sobre el robot.
+Uploads require the team key, explicit confirmation and a gzip body up to 4.2 MB. Review files for sensitive information. The following commands use the origin in `public/site.js` where applicable.
 
-## Comparar el uso de la cancha
+| Command | Result |
+|---|---|
+| `node download.js list` | List available files |
+| `node download.js ID` | Download a session without overwriting files |
+| `node catalog.test.js` | Rebuild the index before deployment. Pass a directory of originals to verify bytes. Browsers analyze unindexed CSVs on demand. |
+| `node history.test.js CSV_DIRECTORY` | Generate an optional reference from at least two valid team logs |
+| `python package_source.py` | Build a ZIP from the allowlist with neutral settings |
 
-- Usa «% por práctica» para que una sesión larga no domine el resultado. En cada CSV se divide el tiempo de la zona entre el tiempo válido en la cancha. Se promedian los porcentajes de todos los CSV con tiempo medible, incluidos los que nunca visitaron esa zona. Un recorrido muy corto pesa tanto como uno completo. Para comparar prácticas completas conviene filtrar por movimiento y alianza.
-- Elige «Diferencia A/B» y dos prácticas que compartan origen, unidades y orientación del campo. El mapa resta el porcentaje de A al de B. Por ejemplo, pasar del 3 % al 8 % da +5 puntos porcentuales. El azul indica mayor presencia relativa en A, el dorado en B. La escala simétrica de raíz cuadrada se ajusta al máximo absoluto del par. Consulta los números al comparar distintos pares. Un cambio de presencia puede deberse a una ruta, una espera o un error de localización.
-- Puedes agrupar las celdas de 3 pulgadas en zonas de 6, 12 o 24 pulgadas. Cada archivo cuenta una vez por zona. Si excluyes la espera inicial se descuenta el tiempo hasta abandonar la primera celda de 3 pulgadas, incluso al elegir una zona mayor. Las visitas posteriores se conservan. El CSV de la cuadrícula incluye los centros, los segundos acumulados, el recuento de archivos y el porcentaje medio. Al comparar dos sesiones incluye ambos identificadores, sus porcentajes y la diferencia.
-- Selecciona una zona con las flechas o un toque y despliega sus sesiones. El replay se centra en la visita continua más larga y añade hasta tres segundos de contexto por lado. Puedes recorrer las demás visitas o volver al mapa. Cada intervalo se atribuye a la posición de su primera muestra. Una pérdida de datos interrumpe la visita. El enlace del mapa guarda la selección y los filtros. El grupo de los últimos 20 se actualiza con cada carga.
+Downloads link to the base project on GitHub. To serve your own distribution, update the ZIP links in `public/index.html` to `/analizador.zip`. Check `site.example.js` and exclusion rules before publishing.
 
-## Aislar un intervalo
+## Record telemetry and configure profiles
 
-Arrastra horizontalmente sobre una gráfica o indica dos tiempos en segundos del tramo. Los extremos se ajustan a las muestras más cercanas. El zoom actualiza las dos señales, la cancha, los incidentes visibles y el recorte CSV. «Deshacer» recupera la selección anterior del mismo tramo.
+Install [Telemetry Log 1.0.0](logger/README.md) through Gradle or a local JAR. It runs offline on Java 8. The guide covers channels, file location and closing a session.
 
-El histograma de cada señal utiliza las lecturas numéricas visibles, con el mismo peso por muestra. Los percentiles P5, mediana y P95 se calculan por rango más próximo. Cada pulsación de una barra salta a otra lectura de ese intervalo de valores. Los ángulos se agrupan según su valor registrado, por lo que un giro que cruza ±180° puede aparecer en ambos extremos. Estos resultados requieren interpretación y verificación física.
+1. Open `/#robots` and select **Nuevo robot** (New robot). Set dimensions, pose origin and subsystems. Save to apply changes. Export the profile as JSON to share settings without samples.
+2. For a standalone class, download `RobotLog.java` and `TelemetryExample.java` from `/#guide-java` or see [examples/java](examples/java). The logger uses Java 8 and the example targets FTC SDK 12.0.0. Replace each `value_` placeholder with an existing reading and uncomment that line. The example reads voltage only when `hub_v` is enabled. Omit the demo delay in your control loop.
+3. Use `center_x_in`, `center_y_in` and `heading_deg` for explicit center coordinates. The profile interprets `pivot_x_in` and `pivot_y_in`. If Pinpoint already reports the center, set both offsets to zero. Pod offsets belong in the localizer.
+4. Check units, heading and logging overhead in a short hardware test. Compare can assign a different profile to each local file. The shared archive uses the host team’s geometry.
 
-## Guía y exportación de datos
+## Share and export
 
-Abre /#docs en tu instancia para consultar los ocho temas. Puedes definir featured en site.example.js con el nombre de un CSV cuya trayectoria esté disponible en el índice. La versión de demostración selecciona un recorrido sintético. Conserva las columnas originales de tiempo, posición y rumbo o configura sus equivalencias.
+Open `/#docs` for the searchable guide. Use Ctrl+K or ⌘K, the chapter index and section links. Editor changes stay in the browser. Share a public URL ending in `/#heatmap` or use **Copiar enlace al mapa** (Copy map link) to preserve filters. A 127.0.0.1 link works only on your own machine. If the live index fails, the app tries the bundled catalog and offers a retry. An empty installation needs sessions to draw the general map.
 
-Para pasar a AdvantageScope, abre un ensayo, elige los dos canales y el estado, ajusta el intervalo y descarga WPILOG. Se exportan también voltaje, ciclo y pose cuando existen. La conversión de la pose presupone el sistema de coordenadas Pedro del campo de 141,5 pulgadas y el desplazamiento de pivote configurado para tu equipo. Verifica en cancha el centro y el rumbo antes de interpretar la trayectoria. La exportación se genera en el navegador y no necesita un servidor de telemetría.
+For AdvantageScope, choose a trial, channels, state and interval, then download WPILOG. The browser includes voltage, loop time and pose when available. Pose conversion assumes Pedro coordinates on a 141.5-inch field and the configured pivot offset. Verify center and heading on the field. No telemetry server is required.
 
-## Registrar desde una biblioteca Java
+## Compare field usage
 
-Instala [Telemetry Log 1.0.0](logger/README.md) mediante Gradle o un JAR local. Solo necesitas Java 8 en el destino. La biblioteca escribe un CSV compatible con «Analizar mi CSV» y no necesita acceso a internet durante el registro. Consulta la guía para configurar columnas, elegir la carpeta y cerrar la sesión.
+- Select **% por práctica** (mean share per session) to give each file equal weight. For each CSV the analyzer divides time in a zone by valid field time, then averages across all sessions with measurable time, including zero visits. A short route weighs as much as a complete run. Filter by movement and alliance when comparing full practices.
+- Choose **Diferencia A/B** (A/B difference) for two sessions with matching units, origin and orientation. The map subtracts A’s share from B’s. Moving from 3% to 8% gives +5 percentage points. Blue favors A and gold favors B. A symmetric square-root scale adapts to the pair’s largest absolute difference. Compare numbers across pairs. A change can reflect a different route, a wait or a localization error.
+- Group 3-inch cells into 6-, 12- or 24-inch zones. A file counts once per zone. Excluding the initial wait removes time until the robot first leaves its starting 3-inch cell, even at a coarser resolution. Later visits count. The grid CSV includes centers, accumulated seconds, file counts and mean shares. Pair comparisons include both IDs, shares and the difference.
+- Tap a zone or use the arrow keys, then expand its session list. Replay centers on the longest uninterrupted visit with up to three seconds of context on either side. Step through other visits or return to the map. Each interval belongs to its first sample’s cell. A gap ends a visit. Shared map links retain the selection and filters. The latest 20 sessions change with new uploads.
 
-## Perfiles de robot y registro en Java
+## Resize panels and inspect an interval
 
-1. Entra a /#robots y selecciona «Nuevo robot». Configura dimensiones, origen de la pose y subsistemas. Guarda para aplicar y exporta un JSON para compartir el perfil. Este archivo no contiene muestras.
-2. En /#guide-java descarga RobotLog.java y TelemetryExample.java. También encontrarás una versión con las columnas de ejemplo en [examples/java](examples/java). La clase de registro usa Java 8 y el OpMode de ejemplo se comprobó con FTC SDK 12.0.0. En TelemetryExample.java se genera una línea de ejemplo por cada canal activo. Sustituye las variables con prefijo value_ por lecturas ya disponibles y elimina las dos barras de esas líneas. El ejemplo solo lee el voltaje si incluyes hub_v. No copies las pausas de la demostración al ciclo de control.
-3. Usa center_x_in, center_y_in y heading_deg si el CSV identifica explícitamente el centro. Los nombres pivot_x_in y pivot_y_in se interpretan según el perfil. Los campos pivotMm y leftMm representan el punto registrado respecto al centro, con signos positivos hacia delante e izquierda. Si Pinpoint ya entrega el centro, usa cero en ambos. Los offsets de los pods están en el localizador.
-4. Comprueba en una prueba corta las unidades, el rumbo y el impacto del registro en el tiempo de ciclo. En Comparar, cada CSV local puede tener su propio perfil. En la instalación pública se utiliza la geometría del equipo para el catálogo compartido.
+Drag the bottom edge of the map or a chart. Charts share a height. On desktop, drag the vertical divider in Replay to change the field width. Focus a handle and use the arrow keys for fine adjustments. Press Home or double-click to restore automatic sizing.
 
-La navegación de la guía incluye un índice, búsqueda con Ctrl+K o ⌘K, enlaces entre capítulos y secciones enlazables. Las modificaciones del editor se guardan en el navegador. Los enlaces de descarga apuntan al código base en GitHub. Para ofrecer tu propia distribución ejecuta python package_source.py y cambia los enlaces ZIP de public/index.html a /analizador.zip. Revisa site.example.js y las reglas de exclusión antes de distribuir una versión personalizada.
+In Replay, Charts or Control, open **Ajustes** (Settings) and check **Escala logarítmica** (Log scale) for the desired axis. Positive bounds use log₁₀. Other ranges use sign(y) × ln(1 + |y|). Automatic bounds can change the transform. Fix the limits when comparing ranges. Time, statistics and exported values keep their original units.
 
-## Compartir y ajustar la vista
+Use selection mode to drag horizontally across a chart, or enter two times in seconds within the trial. Endpoints snap to the nearest samples. Zoom updates the signals, field, visible incidents and CSV clip together. **Deshacer** (Undo) restores the previous selection in that trial.
 
-Comparte la URL completa con /#heatmap al final o usa «Copiar enlace al mapa» para conservar filtros. Una dirección 127.0.0.1 solo sirve en tu computadora. Si falla el índice, la web intenta mostrar el catálogo incluido y ofrece reintentar. Una instalación nueva sin catálogo necesita sesiones para dibujar el mapa general.
+Each histogram gives equal weight to visible numeric readings. P5, median and P95 use nearest rank. Click a bar repeatedly to cycle through matching readings. Angles are grouped as recorded, so a turn across ±180° may span both ends of the histogram. Verify your interpretation on the actual robot.
 
-Arrastra el borde inferior del mapa o de las gráficas. La altura de las gráficas se comparte entre canales. En Replay de escritorio también puedes desplazar la división vertical. Con el borde enfocado, usa las flechas y pulsa Inicio para volver a Auto. Un doble clic también restablece el tamaño.
+## Charts and control diagnostics
 
-En Replay, Gráficas y Control, abre Ajustes y marca Escala logarítmica en el eje deseado. Con ambos límites positivos se usa log₁₀. Para los demás intervalos se usa signo(y) × ln(1 + |y|). Al cambiar el intervalo automático puede cambiar la transformación. Fija los límites para comparar con la misma escala. El tiempo, las estadísticas y los archivos exportados conservan los valores originales.
+`#charts` and `#control` share Replay’s time range, cursor and states. You can also hide the field in Compare. Tracking needs time and two numeric channels with compatible units. Edit the selection or use recognized pairs such as `setpoint` and `measurement`, `target` and `actual`, or effective control channels in ticks per second.
 
-## Gráficas y diagnóstico de control
-
-Las vistas #charts y #control comparten con Replay el intervalo, el cursor y los estados. En Comparar también se puede ocultar la cancha. Para estudiar el seguimiento hacen falta dos columnas numéricas con unidades compatibles, además del tiempo. La selección de canales es editable. Se reconocen setpoint y measurement, target y actual, y las columnas de control efectivo en ticks por segundo. El ejemplo `seconds,setpoint,measurement,applied_v,ff_v,p_v,i_v,d_v` incluye términos opcionales de salida en voltios. Usa los aportes por muestra en lugar de las ganancias.
-
-Los indicadores describen las muestras válidas del intervalo. Probar ajustes recalcula la suma ponderada de los términos registrados sin simular la planta ni mandar órdenes. Consulta /#guide-control para conocer los criterios de escalón, bandas y cobertura. Los cálculos independientes de la vista están en public/control.js y se prueban con npm test.
+The header `seconds,setpoint,measurement,applied_v,ff_v,p_v,i_v,d_v` includes optional voltage contributions. Record each term’s contribution per sample instead of a gain. The panel summarizes valid samples in the current interval. The adjustment preview reweights recorded terms without simulating the plant or sending commands. See `/#guide-control` for step detection, bands and coverage. `npm test` exercises the calculations in `public/control.js`.

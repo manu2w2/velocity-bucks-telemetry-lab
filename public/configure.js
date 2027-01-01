@@ -66,7 +66,7 @@ export function configure(download,changed){
     const robot=activeRobot(),systems=enabled(robot)
     $('robotLabel').textContent=robot.name
     $('robotDelete').disabled=robots().length<2
-    $('javaProfile').textContent=robot.name+' · '+systems.length+' subsistemas · '+systems.flatMap(s=>s.channels).length+' canales'
+    $('javaProfile').textContent=robot.name+' · '+systems.length+' subsystems · '+systems.flatMap(s=>s.channels).length+' channels'
     $('javaPreview').textContent=javaSource(robot)
     $('opPreview').textContent=opMode(robot)
     fill(robot)
@@ -139,13 +139,13 @@ export function configure(download,changed){
     $(id+'Copy').onclick=async()=>{
       try{
         await navigator.clipboard.writeText($(id).textContent)
-        $('copyJavaNote').textContent=file+' copiado.'
+        $('copyJavaNote').textContent=file+' copied.'
       }catch{
         const range=document.createRange()
         range.selectNodeContents($(id))
         const selection=window.getSelection()
         selection.removeAllRanges();selection.addRange(range)
-        $('copyJavaNote').textContent='Código seleccionado. Usa Ctrl+C o ⌘C.'
+        $('copyJavaNote').textContent='Code selected. Press Ctrl+C or ⌘C.'
       }
     }
   }

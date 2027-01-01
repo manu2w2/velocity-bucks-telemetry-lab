@@ -1,30 +1,30 @@
-# Auditoría de Velocity Bucks Telemetry Lab
+# Velocity Bucks Telemetry Lab audit
 
-La revisión abarca catálogo, descarga y publicación, procesamiento de CSV, cálculos, gráficas, cancha, comparación, presentación móvil y distribución del código. Los registros se usaron como datos de entrada. Quedan fuera el control físico y el firmware.
+This review covers the catalog, downloads, publishing, CSV processing, calculations, charts, field, comparisons, mobile layout and source distribution. Logs served as inputs. Firmware and physical control were outside the scope.
 
-## Hallazgos y cambios aplicados
+## Findings and fixes
 
-| Prioridad | Hallazgo | Corrección |
+| Priority | Finding | Fix |
 |---|---|---|
-| Alta | Una descarga tardía podía sustituir la sesión local abierta después. | Se acepta únicamente el resultado de la solicitud vigente. El enlace compartido solo existe para registros públicos. |
-| Alta | Diferencias de validación entre servidor y cliente. | Un lector compartido comprueba formato, cabeceras y límites. La publicación exige una serie numérica adicional, autorización y confirmación explícita. Las filas descartadas bloquean la publicación. |
-| Alta | El historial estadístico cruzaba interrupciones. Los promedios de rumbo podían invertir la dirección en ±180°. | Reinicio de ventanas al interrumpirse la serie, media circular de heading_deg y diferencia angular corta. |
-| Media | El cálculo y la creación de listas largas competían con el dibujo. | Se analiza cada CSV en un Web Worker y se muestran los incidentes en grupos de 100. Se pausa el replay al ocultarse la pestaña. |
-| Media | El orden de subida dificultaba encontrar una práctica. | Fecha del nombre, filtros de alianza, posición y fault, métricas por archivo y selección directa de dos a cinco sesiones. |
-| Media | La cancha ocupaba espacio al faltar posición. | Las gráficas aprovechan el ancho completo. La comparación conserva los recorridos disponibles y señala los ausentes. |
-| Media | Era difícil reproducir una observación concreta. | Enlaces por fila original, rango, canales y capa, resumen imprimible e indicadores de incidentes por categoría. |
-| Media | Faltaban restricciones de recursos en navegador y un paquete reproducible. | Política de seguridad de contenido, permisos mínimos del navegador y ZIP generado desde una lista de archivos explícita. |
+| High | A late download could replace a newer local session. | Accept only the current request’s result. Share links are limited to public logs. |
+| High | Server and client validation differed. | A shared reader checks format, headers and limits. Publishing requires another numeric signal, authorization and explicit confirmation. Skipped rows block publication. |
+| High | Statistical windows crossed gaps and heading averages could reverse at ±180°. | Reset windows at gaps, average heading circularly and use the shortest angular difference. |
+| Medium | Parsing and long lists competed with rendering. | Parse CSVs in a Web Worker, load incidents in batches of 100 and pause hidden tabs. |
+| Medium | Upload order obscured practice dates. | Use filename dates, alliance, position and fault filters, file metrics and direct comparison of two to five sessions. |
+| Medium | The field occupied space without pose data. | Expand charts to full width. Comparison keeps available routes and identifies missing ones. |
+| Medium | Specific observations were hard to reproduce. | Link to original rows, ranges, channels and layers. Provide printable summaries and incident markers by category. |
+| Medium | Browser resource restrictions and reproducible packaging were missing. | Apply CSP, minimal browser permissions and an explicit ZIP allowlist. |
 
-## Base técnica
+## Design references
 
-El [procesamiento fuera del hilo principal](https://web.dev/articles/off-main-thread) orientó la separación entre lectura y dibujo. Los [límites de las funciones de Vercel](https://vercel.com/docs/functions/limitations) motivan el tope conservador de 4.2 MB por petición comprimida. La [guía de CSP de MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy) respalda limitar scripts, workers y conexiones al mismo origen.
+[Off-main-thread processing](https://web.dev/articles/off-main-thread) guided separation of parsing and drawing. [Vercel function limits](https://vercel.com/docs/functions/limitations) informed the conservative 4.2 MB compressed request limit. [MDN’s CSP guide](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy) informed same-origin scripts, workers and connections.
 
-Se usaron las guías W3C sobre [tamaño de controles](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) y [gráficas complejas](https://www.w3.org/WAI/tutorials/images/complex/) para añadir foco visible, navegación, lecturas textuales y una lista equivalente a las marcas pequeñas del eje temporal. La revisión no certifica conformidad WCAG.
+W3C guidance on [target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) and [complex graphics](https://www.w3.org/WAI/tutorials/images/complex/) guided visible focus, keyboard navigation, text readings and a list equivalent to small timeline markers. This review does not certify WCAG compliance.
 
-## Comprobaciones reproducibles y límites
+## Reproducible checks and limits
 
-- npm test cubre el lector, discontinuidades, medias, alineaciones, geometría, permanencia y 10 respuestas de rechazo del API en memoria.
-- node history.test.js RUTA_CSV valida 30 TeleOp con 176 296 muestras, 25 registros con posición y 12 episodios fault. Compara lotes de cinco en cuatro modos y reconstruye la referencia agregada.
-- node catalog.test.js RUTA_CSV verifica los bytes de las descargas frente a los archivos de origen antes de generar las métricas. El corte de la auditoría incluye además un CSV derivado con varios ensayos.
-- Las lecturas y descargas son públicas. La clave compartida para publicar no identifica autores individuales. Revisar siempre el contenido completo antes de subirlo.
-- Los indicios estadísticos requieren contexto. El historial es fijo, las escalas de permanencia se recalculan por intervalo y la trayectoria depende de la localización registrada. Los mapas deben compararse por segundos, además de por color.
+- `npm test` covers parsing, gaps, averages, alignment, geometry, dwell time and in-memory API rejection cases.
+- `node history.test.js CSV_DIRECTORY --verify-velocity` checks the reference dataset of 30 TeleOp logs, 176,296 samples, 25 logs with pose and 12 fault episodes. It compares batches of five in four modes and rebuilds the aggregate baseline.
+- `node catalog.test.js CSV_DIRECTORY` verifies downloaded bytes against originals before generating metrics. The audit snapshot also includes a derived multi-trial CSV.
+- Reading and downloading are public. The shared upload key cannot identify individual authors. Review the entire file before uploading.
+- Statistical clues require context. The baseline is fixed, dwell scales adapt to the interval and routes depend on recorded localization. Compare seconds as well as colors.

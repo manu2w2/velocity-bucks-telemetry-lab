@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-// Una instancia por sesión. Llama desde un solo hilo.
+// Use one instance per session from a single thread.
 public final class TelemetryLog implements Closeable {
     private final Map<String, Integer> index = new HashMap<>();
     private final String[] values;
@@ -54,7 +54,7 @@ public final class TelemetryLog implements Closeable {
         return index.containsKey(key);
     }
 
-    // Guarda un dato ya leído. Una columna desactivada devuelve false.
+    // Store an existing reading. Disabled channels return false.
     public boolean put(String key, Object value) {
         if (closed) throw new IllegalStateException("Registro cerrado");
         Integer i = index.get(key);
@@ -81,7 +81,7 @@ public final class TelemetryLog implements Closeable {
         out.flush();
     }
 
-    // Usa el mismo reloj monótono durante todo el registro.
+    // Use the same monotonic clock throughout the session.
     public void sample(long nowNanos) throws IOException {
         if (closed) throw new IOException("Registro cerrado");
         if (!started) {
@@ -98,7 +98,7 @@ public final class TelemetryLog implements Closeable {
         for (int i = 0; i < values.length; i++) {
             out.write(',');
             if (values[i] != null) out.write(values[i]);
-            values[i] = null; // Un dato ausente no hereda el valor anterior.
+            values[i] = null; // Missing readings never inherit the last value.
         }
         out.newLine();
         if (nowNanos - flushed >= 1000000000L) {

@@ -10,7 +10,7 @@ const link=(title,id)=>{
 export function guide(){
   const search=$('guideSearch'),nav=$('chaptersNav')
   let part
-  const sections={'guide-start':'Primeros pasos','guide-control':'Análisis','guide-export':'Desarrollo'}
+  const sections={'guide-start':'Getting started','guide-control':'Analysis','guide-export':'Development'}
   const entries=Array.from(document.querySelectorAll('#docs .chapters>details'),details=>{
     const title=details.querySelector('summary').textContent.trim()
     if(sections[details.id])part=sections[details.id]
@@ -37,7 +37,7 @@ export function guide(){
   function filter(){
     const term=normalize(search.value.trim())
     let count=0
-    mobile.replaceChildren(new Option('Selecciona un tema',''))
+    mobile.replaceChildren(new Option('Select a topic',''))
     for(const {a,article} of entries){
       a.hidden=!normalize(article.textContent).includes(term)
       if(!a.hidden){
@@ -50,7 +50,7 @@ export function guide(){
       while(a?.tagName==='A'&&a.hidden)a=a.nextElementSibling
       h.hidden=a?.tagName!=='A'
     }
-    $('guideCount').textContent=count===1?'1 tema':count?count+' temas':'Sin resultados. Prueba con mapa o CSV.'
+    $('guideCount').textContent=count===1?'1 topic':count?count+' topics':'No results. Try map or CSV.'
   }
   search.oninput=filter
   search.onkeydown=e=>{
