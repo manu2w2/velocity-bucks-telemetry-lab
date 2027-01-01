@@ -181,6 +181,7 @@ export function desk({plots,data,channels,render,redraw,signal,params}){
   function assign(index,col){
     const p=plots[index]
     if(!p||!channels.some(s=>String(s.i)===String(col)))return
+    $('layoutNote').textContent=''
     p.select.value=col;remember(nameOf(p))
     dest.value=index
     if(innerWidth<1280)toggle('left',false)

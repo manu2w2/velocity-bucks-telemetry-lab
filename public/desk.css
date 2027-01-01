@@ -9,7 +9,7 @@ body:not(.working) #scope{display:none}
 body:not(:has(#report:not([hidden]))) #anotherCsv{display:none}
 #pidResult:has(.expanded) .controlPlot:not(.expanded){display:none}
 #scope:has(#pidResult[hidden])[data-view=control] #pidOptions #trial{display:none}
-body.working{padding:0;overflow:hidden}
+@media screen{html:has(body.working){overflow:hidden} body.working{height:100dvh;overflow:clip;margin:0;padding:0}}
 .working :is(header,footer),.working #report>:not(#scope){display:none}
 .working #main{display:grid;height:100dvh;grid-template-rows:auto minmax(0,1fr)}
 .working #workTabs{position:static;display:flex;gap:22px;padding:0 16px;margin:0;overflow:auto;flex-wrap:nowrap;z-index:auto}
@@ -76,11 +76,13 @@ body.working{padding:0;overflow:hidden}
 #scope #replay h3{font-size:15px;margin:3px}
 #scope #replay .bar{gap:6px}
 #scope.chartsOnly #replayWorkspace,#scope.wide #replayWorkspace{grid-template-columns:minmax(0,1fr)}
-#scope #plots,#scope #pidResult{min-height:0;min-width:0;display:grid;gap:8px;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(175px,1fr);align-self:stretch}
+#scope #stage #plots,#scope #stage #pidResult{min-height:0;min-width:0;display:grid;gap:8px;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(175px,1fr);align-self:stretch}
 #scope #control{display:flex;flex-direction:column}
 #scope #pidResult{flex:1}
-#scope:is([data-layout=split],[data-layout=quad]):not(.maxPlot) #plots{grid-template-columns:repeat(2,minmax(0,1fr))}
-#scope.wide #plots{display:none}
+#scope:is([data-layout=split],[data-layout=quad]):not(.maxPlot) #stage #plots{grid-template-columns:repeat(2,minmax(0,1fr))}
+#scope.wide #stage #plots{display:none}
+#scope #stage #replayWorkspace:has(#field[hidden]),#scope.chartsOnly #stage #replayWorkspace{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#scope #stage #replay:has(#field[hidden]),#scope.chartsOnly #stage #replay{display:none}
 #scope #stage :is(.plot,.controlPlot){min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);margin:0;padding:6px 10px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
 #scope #stage .plot.dropHere{border-color:var(--gold)}
 #scope #stage :is(.plot,.controlPlot)>.bar{gap:6px;min-width:0;padding-bottom:5px}
@@ -254,7 +256,7 @@ body.working{padding:0;overflow:hidden}
  #scope #replayWorkspace{grid-template-columns:1fr;grid-auto-rows:minmax(310px,auto)}
  #scope #replay .field{max-width:340px}
  #scope #stage #replay{overflow:visible}
- #scope #stage #replayWorkspace:not(:has(#replay[hidden])){display:block}
+ #scope #stage #replayWorkspace:not(:has(#replay[hidden],#field[hidden])){display:block}
  #scope #stage #plots,#scope #stage #pidResult{grid-auto-rows:minmax(210px,1fr)}
  #scope #stage #plots .plot>.bar{flex-wrap:wrap}
  .working #workTabs{gap:16px;padding-inline:10px}
@@ -264,7 +266,7 @@ body.working{padding:0;overflow:hidden}
  #scope #navTools :is(button,select){font-size:12px;padding:4px 5px}
  #scope #navTools :is(#undoZoom,#redoZoom,#zoom,#out){width:29px}
  #scope #navTools>div{gap:2px}
- #scope #stage #plots{grid-template-columns:minmax(0,1fr)}
+ #scope[data-layout]:not(.maxPlot) #stage #plots{grid-template-columns:minmax(0,1fr)}
  #timeDock,#scope.focusTime #timeDock{grid-template-columns:minmax(0,1fr);grid-template-areas:"overview" "play";padding:4px 8px}
  #timeDock #overviewTime .bar,#timeDock #rail,#timeDock #cursor,#timeDock #visibleTime,#timeDock #controls #repeat{display:none}
  #timeDock #miniTrack{height:30px}
