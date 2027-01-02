@@ -429,7 +429,7 @@
 <p>Check the starting pose, dimensions, units, orientation and physical measurements. A boundary crossing alone cannot identify the source of an error.</p></details>
 <details id="guide-java"><summary>Java library and FTC template</summary>
 <h3>Telemetry Log library</h3>
-<p>With Maven Central configured, add the dependency below to <code>TeamCode/build.gradle</code> once the release is available. The setup guide includes a GitHub fallback and offline instructions.</p>
+<p>If your project uses <code>mavenCentral()</code>, add this line inside <code>dependencies</code> in <code>TeamCode/build.gradle</code> and sync Gradle. Remove any previous Telemetry Log Ivy configuration or local JAR dependency.</p>
 <pre tabindex="0">implementation 'io.github.manu2w2:telemetry-log:1.0.0'</pre>
 <p><a href="https://github.com/manu2w2/ftc-telemetry-lab/blob/main/logger/README.md">Set up Gradle ↗</a> · <a href="https://github.com/manu2w2/ftc-telemetry-lab/releases/download/v1.0.0/telemetry-log-1.0.0.jar">Download JAR 1.0.0 ↓</a></p>
 <p>Import <code>io.github.manu2w2.telemetry.TelemetryLog</code>. Create a new file per session. This example uses a reading already available to your OpMode.</p>
