@@ -2,7 +2,15 @@
 
 [Live site](https://telemetria.manuelrodz.work/) · [Heatmap](https://telemetria.manuelrodz.work/#heatmap) · [User guide](https://telemetria.manuelrodz.work/#docs) · [Java logger](logger/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-Review FTC practice sessions, compare routes and diagnose recorded signals. The [official repository](https://github.com/manu2w2/velocity-bucks-telemetry-lab) deploys from main to the Vercel project `biobuzz-telemetria`. To host your own site, start with the [standalone edition](https://github.com/manu2w2/ftc-telemetry-lab) and its [setup instructions](FORK.md). It uses neutral settings and excludes team data and branding.
+Review FTC practice sessions, compare routes and diagnose recorded signals in your browser.
+
+Developed and maintained by **FTC Team #39347, Velocity Bucks**. [@manu2w2](https://github.com/manu2w2) reviews contributions.
+
+## Try Telemetry Lab
+
+- **Explore a practice.** Open the [heatmap](https://telemetria.manuelrodz.work/#heatmap), select a cell and choose a visit to replay that part of the route.
+- **Analyze your own log.** On the [live site](https://telemetria.manuelrodz.work/), choose **Analizar mi CSV** (Analyze my CSV). The file stays in your browser. See [CSV requirements](#inputs-and-initial-selection) for supported time columns and file limits.
+- **Host your own site.** Follow the [setup instructions](FORK.md) for the [standalone edition](https://github.com/manu2w2/ftc-telemetry-lab). It uses neutral settings and excludes team data and branding.
 
 The MIT license covers the analyzer and API. Team branding, logos, logs and robot software are excluded. Dependencies, fonts and the field image retain their respective licenses.
 
@@ -14,11 +22,13 @@ This release is **Telemetry Lab v0.2.0**. The [Telemetry Log Java library](logge
 
 With Node 24, run `npm ci --ignore-scripts`, `npm test` and `npm start`. Open [the demo](http://127.0.0.1:4173/) for synthetic routes. Use `vercel dev` with a separate local configuration to test the API. Vercel serves `public/` and the functions under `api/`.
 
+## Record a practice in TeamCode
+
 Install [Telemetry Log 1.0.0](logger/README.md) in TeamCode with Gradle or a local JAR. Create one instance per session, call `put` for each reading and `sample` once per row. Open the file with **Analizar mi CSV** (Analyze my CSV). The [Java guide](https://telemetria.manuelrodz.work/#guide-java) also generates a single class from a [robot profile](https://telemetria.manuelrodz.work/#robots). [Examples](examples/java) use the starter profile.
 
 ## Stable releases
 
-Both editions accept pull requests. Only official main deploys to Velocity Bucks. Preserve site settings, branding and the catalog when integrating external work.
+Both editions accept pull requests. Only `main` in the [official repository](https://github.com/manu2w2/velocity-bucks-telemetry-lab) deploys to the Vercel project `biobuzz-telemetria`. Preserve site settings, branding and the catalog when integrating external work.
 
 1. With Node 24, JDK 21 and Python 3, run `npm ci --ignore-scripts`, `npm run logger`, `npm test` and `python package_source.py`. Review generated files. The ZIP uses FORK.md as its README, example settings, an empty catalog and no team history.
 2. Test a clean extraction with `npm test`. Sync only the standalone package to a branch of the independent repository. Review changes against its main branch to preserve external contributions. Verify licenses, the demo and security before merging.

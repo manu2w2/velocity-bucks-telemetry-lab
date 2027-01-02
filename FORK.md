@@ -2,6 +2,8 @@
 
 Analyze FTC practice logs, replay routes and compare signals in your browser. Run a local demo or host a separate instance for your team.
 
+Developed and maintained by **FTC Team #39347, Velocity Bucks**. [@manu2w2](https://github.com/manu2w2) reviews contributions.
+
 [Source](https://github.com/manu2w2/ftc-telemetry-lab) · [Java logger](logger/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
 
 ## Versioning
