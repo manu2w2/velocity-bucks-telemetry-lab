@@ -4,7 +4,19 @@ Telemetry Log has its own version number. Telemetry Lab v0.2.0 uses the 1.0.0 li
 
 Write one UTF-8 CSV per practice session from Java 8. The library has no external dependencies. It runs offline and leaves sensor access, file placement and sampling frequency to your OpMode.
 
-## Install with Gradle
+## Install from Maven Central
+
+Check [version 1.0.0 on Central](https://repo.maven.apache.org/maven2/io/github/manu2w2/telemetry-log/1.0.0/) first. If the release is pending or your mirror has not synced, use the GitHub fallback below. Choose one installation method.
+
+When your project already uses `mavenCentral()`, add only this line inside `dependencies` in `TeamCode/build.gradle` and sync Gradle.
+
+```groovy
+implementation 'io.github.manu2w2:telemetry-log:1.0.0'
+```
+
+Otherwise add `mavenCentral()` to your dependency repositories. No publisher credentials are needed. Maintainers can follow the [publishing guide](PUBLISHING.md).
+
+## GitHub Releases fallback
 
 Add this Ivy repository to the dependency repositories for your FTC project. Most FTC projects use `allprojects.repositories` in the root `build.gradle`. If you centralize repositories, use `dependencyResolutionManagement.repositories` in `settings.gradle`.
 

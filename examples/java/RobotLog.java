@@ -10,7 +10,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-// Use one instance per session from a single thread.
+/**
+ * Buffered UTF-8 CSV writer for one telemetry session, used from a single thread.
+ * The first column is elapsed time in seconds. Close with try-with-resources.
+ */
 public final class RobotLog implements Closeable {
     private static final String[] COLUMNS = {
         "pivot_x_in", "pivot_y_in", "heading_deg", "vx_ips", "vy_ips", "turn_dps", "strafe", "forward", "turn", "drive_ms",
@@ -29,7 +32,13 @@ public final class RobotLog implements Closeable {
     private long first, previous, flushed;
     private boolean started, closed;
 
-    /** A fresh file per session. Time is generated automatically. */
+    /**
+     * Creates a new log and writes its header. Parent directories are created as needed.
+     * @param file new output file
+     * @param columns one to 255 unique channel names, excluding time
+     * @throws IllegalArgumentException if the channel list is invalid
+     * @throws IOException if the file already exists or cannot be created or written
+     */
     public RobotLog(File file, String... columns) throws IOException {
         if (columns == null || columns.length == 0 || columns.length > 255)
             throw new IllegalArgumentException("Se requieren entre 1 y 255 canales");
@@ -61,11 +70,22 @@ public final class RobotLog implements Closeable {
         }
     }
 
+    /**
+     * Checks the configured channels.
+     * @param key channel name
+     * @return true if the channel is configured
+     */
     public boolean tracks(String key) {
         return index.containsKey(key);
     }
 
-    // Store an existing reading. Disabled channels return false.
+    /**
+     * Sets the next value for a channel. The last write before sampling wins.
+     * @param key channel name
+     * @param value reading, or null for a blank cell
+     * @return false for an unknown channel
+     * @throws IllegalStateException if the log is closed
+     */
     public boolean put(String key, Object value) {
         if (closed) throw new IllegalStateException("Registro cerrado");
         Integer i = index.get(key);
@@ -84,15 +104,28 @@ public final class RobotLog implements Closeable {
         return true;
     }
 
+    /**
+     * Writes one row using the monotonic system clock.
+     * @throws IOException if the clock fails to advance or writing fails
+     */
     public void sample() throws IOException {
         sample(System.nanoTime());
     }
 
+    /**
+     * Flushes buffered rows to the underlying stream.
+     * @throws IOException if the stream cannot be flushed
+     */
     public void flush() throws IOException {
         out.flush();
     }
 
-    // Use the same monotonic clock throughout the session.
+    /**
+     * Writes a row and clears pending readings. Use one clock for the whole session.
+     * When configured and missing, loop_ms is computed after the first row.
+     * @param nowNanos strictly increasing timestamp in nanoseconds
+     * @throws IOException if the timestamp fails to advance or writing fails
+     */
     public void sample(long nowNanos) throws IOException {
         if (closed) throw new IOException("Registro cerrado");
         if (!started) {
