@@ -6,17 +6,18 @@ Write one UTF-8 CSV per practice session from Java 8. The library has no externa
 
 ## Install from Maven Central
 
-Check [version 1.0.0 on Central](https://repo.maven.apache.org/maven2/io/github/manu2w2/telemetry-log/1.0.0/) first. If the release is pending or your mirror has not synced, use the GitHub fallback below. Choose one installation method.
-
-When your project already uses `mavenCentral()`, add only this line inside `dependencies` in `TeamCode/build.gradle` and sync Gradle.
+In an FTC project with `mavenCentral()`, add one line inside `dependencies` in `TeamCode/build.gradle` and sync Gradle.
 
 ```groovy
 implementation 'io.github.manu2w2:telemetry-log:1.0.0'
 ```
 
-Otherwise add `mavenCentral()` to your dependency repositories. No publisher credentials are needed. Maintainers can follow the [publishing guide](PUBLISHING.md).
+If your project does not yet use `mavenCentral()`, add it to your dependency repositories. [Telemetry Log 1.0.0 on Maven Central](https://repo.maven.apache.org/maven2/io/github/manu2w2/telemetry-log/1.0.0/) is publicly readable. No account or token is required.
 
-## GitHub Releases fallback
+**Migrating from GitHub Releases?** Keep the dependency line, remove the Telemetry Log Ivy block and sync again. If you previously installed a local JAR, remove that file dependency to avoid duplicate classes.
+
+<details>
+<summary>Optional fallback for projects that cannot access Maven Central</summary>
 
 Add this Ivy repository to the dependency repositories for your FTC project. Most FTC projects use `allprojects.repositories` in the root `build.gradle`. If you centralize repositories, use `dependencyResolutionManagement.repositories` in `settings.gradle`.
 
@@ -29,13 +30,11 @@ ivy {
 }
 ```
 
-Add this line inside `dependencies` in `TeamCode/build.gradle` and sync Gradle.
+Use the same dependency line shown above.
 
-```groovy
-implementation 'io.github.manu2w2:telemetry-log:1.0.0'
-```
+</details>
 
-### Install offline
+## Install offline
 
 Download [telemetry-log-1.0.0.jar](https://github.com/manu2w2/ftc-telemetry-lab/releases/download/v1.0.0/telemetry-log-1.0.0.jar) and compare its SHA-256 digest with the [release notes](https://github.com/manu2w2/ftc-telemetry-lab/releases/tag/v1.0.0). Place it in `TeamCode/libs` and use `implementation files('libs/telemetry-log-1.0.0.jar')`. Choose one installation method to avoid duplicate classes.
 
@@ -81,3 +80,5 @@ Copy the CSV to your computer and open **Sesiones → Analizar mi CSV** (Session
 ## Build and test
 
 From the repository root, with Node 24 and the JDK 21 binaries on PATH, run `npm run logger`. It compiles with `--release 8`, creates the JAR in `logger/build` and checks a generated CSV with the web analyzer. Edit `TelemetryLog.java` as the source of truth. Include the regenerated `public/logger.js` and `examples/java/RobotLog.java` in the same pull request. Desktop tests cannot verify storage or latency on a Control Hub.
+
+For maintainers, see the [Maven Central publishing guide](PUBLISHING.md).
