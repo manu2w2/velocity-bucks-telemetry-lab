@@ -6,7 +6,7 @@ Analyze FTC practice logs, replay routes and compare signals in your browser. Ru
 
 ## Versioning
 
-This release is **Telemetry Lab v0.2.0**. The [Telemetry Log Java library](logger/README.md) is versioned separately. Keep the Gradle dependency at 1.0.0 for this release.
+This release is **Telemetry Lab v0.2.0**. The [Telemetry Log Java library](logger/README.md) is versioned separately. Use `implementation 'io.github.manu2w2:telemetry-log:1.0.0'` with the [installation guide](logger/README.md). See [Maven Central publishing](logger/PUBLISHING.md) for release checks.
 
 ## Run the demo
 

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>io.github.manu2w2</groupId>
+  <artifactId>telemetry-log</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>Telemetry Log</name>
+  <description>Dependency-free Java 8 CSV session logger for FTC Telemetry Lab.</description>
+  <url>https://github.com/manu2w2/ftc-telemetry-lab/tree/main/logger</url>
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/license/mit/</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+  <developers>
+    <developer>
+      <id>manu2w2</id>
+      <name>manu2w2</name>
+      <url>https://github.com/manu2w2</url>
+    </developer>
+  </developers>
+  <scm>
+    <connection>scm:git:https://github.com/manu2w2/ftc-telemetry-lab.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/manu2w2/ftc-telemetry-lab.git</developerConnection>
+    <url>https://github.com/manu2w2/ftc-telemetry-lab</url>
+  </scm>
+</project>

@@ -14,6 +14,7 @@ catalog.test.js download.js api/files.js public/style.css public/app.js public/d
 public/control.js public/instrument.js public/control.css
 public/recommendations.js public/workspace.css recommendations.test.js
 logger/TelemetryLog.java logger/Smoke.java logger/build.js logger/README.md
+logger/pom.xml logger/central.py logger/PUBLISHING.md .github/workflows/central.yml
 public/logger.js public/robots.js public/java.js public/configure.js public/guide.js public/team.css
 public/banner.js public/studio.js public/studio.css public/wpilog.js
 public/desk.js public/desk.css public/navigation.js public/navigation.css public/gestures.js gestures.test.js navigation.test.js public/plot.js public/plot.css public/resize.js public/favorites.css
